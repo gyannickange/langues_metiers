@@ -25,4 +25,15 @@ class UserMailerTest < ActionMailer::TestCase
       %w[#d4af37 #111827 #f3f4f6].each { |old| assert_not_includes html, old, "#{path} contains #{old}" }
     end
   end
+
+  test "otp_email follows the mockup: indigo header band, monospace code, sign-off" do
+    user = User.new(otp_code: "123456", email: "alice@Insertrix.com")
+    html = UserMailer.with(user: user).otp_email.then { |mail| mail.html_part ? mail.html_part.body.decoded : mail.body.decoded }
+
+    assert_match(/padding: 32px 40px; background-color: #1e2a5a;/, html)
+    assert_match(/Insertrix<span style="color: #e8a33d;">\.<\/span>/, html)
+    assert_match(/monospace;">\s*123456\s*<\/span>/, html)
+    assert_includes html, "À bientôt,"
+    assert_match(/<strong style="color: #1e2a5a;">L&#39;équipe Insertrix<\/strong>/, html)
+  end
 end

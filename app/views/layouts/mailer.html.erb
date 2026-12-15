@@ -10,29 +10,29 @@
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f3ec; padding: 40px 0;">
       <tr>
         <td align="center">
-          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); overflow: hidden;">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; background-color: #ffffff; border: 1px solid #e6e0d6; border-radius: 12px; overflow: hidden;">
             <!-- Header -->
             <tr>
-              <td align="center" style="padding: 40px 40px 20px 40px;">
-                <h1 style="color: #1e2a5a; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">
-                  Insertrix<span style="color: #b4472f;">.</span>
+              <td align="left" style="padding: 32px 40px; background-color: #1e2a5a;">
+                <h1 style="color: #ffffff; font-size: 28px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">
+                  Insertrix<span style="color: #e8a33d;">.</span>
                 </h1>
               </td>
             </tr>
             
             <!-- Content -->
             <tr>
-              <td style="padding: 0 40px 10px 40px;">
+              <td style="padding: 40px 40px 10px 40px;">
                 <%= yield %>
               </td>
             </tr>
 
             <!-- Footer -->
             <tr>
-              <td style="padding: 30px 40px; background-color: #fbf9f5; border-top: 1px solid #f7f3ec; text-align: center;">
+              <td style="padding: 30px 40px; background-color: #fbf9f5; border-top: 1px solid #e6e0d6; text-align: center;">
                 <p style="color: #5b6475; font-size: 14px; margin: 0;">
-                  À bientôt,<br>
-                  <strong style="color: #5b6475;">L'équipe Insertrix</strong>
+                  <%= t("mailer.sign_off") %><br>
+                  <strong style="color: #1e2a5a;"><%= t("mailer.team") %></strong>
                 </p>
               </td>
             </tr>
@@ -43,7 +43,7 @@
             <tr>
               <td align="center" style="padding: 20px 0;">
                 <p style="color: #5b6475; font-size: 12px; margin: 0;">
-                  Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre.
+                  <%= t("mailer.automatic") %>
                 </p>
               </td>
             </tr>

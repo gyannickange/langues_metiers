@@ -255,3 +255,7 @@ en:
     priority:
       hint: "We use it to present job prospects, never to rule out a career."
     submit: "Save and continue"
+  mailer:
+    sign_off: "See you soon,"
+    team: "The Insertrix team"
+    automatic: "This e-mail was sent automatically, please do not reply."

@@ -137,6 +137,23 @@ fr:
       pdf_secondary: MÉTIER COMPLÉMENTAIRE
       pdf_fit: ADÉQUATION %{level}
       pdf_other_tracks: AUTRES PISTES À EXPLORER
+    pdf:
+      badge: RAPPORT DE DIAGNOSTIC
+      title_line1: REPOSITIONNEMENT
+      title_line2: STRATÉGIQUE
+      issued_on: ÉMIS LE %{date}
+      participant: PARTICIPANT
+      location: LOCALISATION
+      diploma: DIPLÔME
+      status: STATUT
+      sectors: SECTEURS ASSOCIÉS
+      affinity_short: Affinité
+      forces_title: FORCES PRINCIPALES
+      forces_empty: Aucune compétence clé renseignée
+      axes_title: AXES DE DÉVELOPPEMENT
+      axes_empty: Aucun axe renseigné
+      first_action: PREMIÈRE ACTION RECOMMANDÉE
+      ranking_note: Les métiers sont classés selon ce qui vous attire ; vos compétences indiquent s’ils sont accessibles dès maintenant.
     interest_scale:
       low: Je n'aimerais pas du tout
       high: J'aimerais beaucoup

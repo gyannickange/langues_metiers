@@ -499,3 +499,7 @@ fr:
     priority:
       hint: "Nous l'utilisons pour présenter les débouchés, jamais pour écarter un métier."
     submit: "Enregistrer et continuer"
+  mailer:
+    sign_off: "À bientôt,"
+    team: "L'équipe Insertrix"
+    automatic: "Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre."

@@ -137,6 +137,23 @@ en:
       pdf_secondary: COMPLEMENTARY CAREER
       pdf_fit: "%{level} FIT"
       pdf_other_tracks: OTHER TRACKS TO EXPLORE
+    pdf:
+      badge: DIAGNOSTIC REPORT
+      title_line1: STRATEGIC
+      title_line2: REPOSITIONING
+      issued_on: ISSUED ON %{date}
+      participant: PARTICIPANT
+      location: LOCATION
+      diploma: DEGREE
+      status: STATUS
+      sectors: RELATED SECTORS
+      affinity_short: Affinity
+      forces_title: KEY STRENGTHS
+      forces_empty: No key skill entered
+      axes_title: DEVELOPMENT PATHS
+      axes_empty: No development path entered
+      first_action: RECOMMENDED FIRST STEP
+      ranking_note: Careers are ranked by what appeals to you most; your skills show whether they are within reach right now.
     interest_scale:
       low: I would not like it at all
       high: I would like it a lot
