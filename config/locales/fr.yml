@@ -458,3 +458,38 @@ fr:
             - "Mentions légales"
             - "Cookies"
       copyright: "© 2024 Insertrix. Tous droits réservés."
+  onboarding:
+    title: "Finalisez votre inscription"
+    home_label: "Accueil Insertrix"
+    heading: "Finalisez votre profil"
+    intro: "Quelques informations suffisent pour adapter votre diagnostic et vos recommandations."
+    errors_heading: "Vérifiez les informations suivantes"
+    fields:
+      first_name: "Prénom"
+      last_name: "Nom"
+      city: "Ville"
+      country: "Pays"
+      diploma: "Diplôme principal"
+      employment_status: "Situation actuelle"
+    placeholders:
+      first_name: "Ex : Aminata"
+      last_name: "Ex : Diallo"
+      city: "Ex : Abidjan"
+      country: "Ex : Côte d'Ivoire"
+    diploma_prompt: "Sélectionnez votre plus haut niveau d'étude"
+    diplomas:
+      baccalaureat: "Baccalauréat"
+      licence: "Licence"
+      master: "Master"
+      doctorat: "Doctorat"
+      other: "Autres diplômes"
+      self_taught: "Autodidacte"
+    statuses:
+      student: "Étudiant(e)"
+      job_seeker: "En recherche d'emploi"
+      employed: "En emploi"
+      freelance: "Freelance / Indépendant(e)"
+      entrepreneur: "Entrepreneur(e)"
+    priority:
+      hint: "Nous l'utilisons pour présenter les débouchés, jamais pour écarter un métier."
+    submit: "Enregistrer et continuer"

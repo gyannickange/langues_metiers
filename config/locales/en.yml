@@ -214,3 +214,38 @@ en:
       phone_placeholder: "Ex: 0701234567"
       operator: "Operator"
       momo_submit: "Pay by Mobile Money — %{price}"
+  onboarding:
+    title: "Complete your registration"
+    home_label: "Insertrix home"
+    heading: "Complete your profile"
+    intro: "A few details are enough to tailor your diagnostic and your recommendations."
+    errors_heading: "Please check the following information"
+    fields:
+      first_name: "First name"
+      last_name: "Last name"
+      city: "City"
+      country: "Country"
+      diploma: "Highest degree"
+      employment_status: "Current situation"
+    placeholders:
+      first_name: "e.g. Aminata"
+      last_name: "e.g. Diallo"
+      city: "e.g. Abidjan"
+      country: "e.g. Côte d'Ivoire"
+    diploma_prompt: "Select your highest level of education"
+    diplomas:
+      baccalaureat: "High school diploma"
+      licence: "Bachelor's degree"
+      master: "Master's degree"
+      doctorat: "Doctorate"
+      other: "Other degrees"
+      self_taught: "Self-taught"
+    statuses:
+      student: "Student"
+      job_seeker: "Looking for a job"
+      employed: "Employed"
+      freelance: "Freelance / Self-employed"
+      entrepreneur: "Entrepreneur"
+    priority:
+      hint: "We use it to present job prospects, never to rule out a career."
+    submit: "Save and continue"

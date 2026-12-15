@@ -18,10 +18,33 @@ class OnboardingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Finalisez votre profil"
     assert_select "form[action='#{onboarding_path}']" do
-      assert_select "input[required]", count: 4
-      assert_select "select[required]", count: 2
+      assert_select "input[type='text'][required]", count: 4
+      assert_select "select[required]", count: 1
+      assert_select "input[type='radio'][name='user[employment_status]'][required]", count: 1
       assert_select "button[type='submit']", text: /Enregistrer et continuer/
     end
+  end
+
+  test "situation is picked from pills that keep the stored French values" do
+    get onboarding_path
+
+    assert_select "fieldset legend", text: I18n.t("onboarding.fields.employment_status")
+    assert_select "input[type='radio'][name='user[employment_status]']", count: 5
+    assert_select "input[type='radio'][name='user[employment_status]'][value=\"En recherche d'emploi\"]", count: 1
+    assert_select "select[name='user[diploma]'] option[value='Baccalauréat']", text: "Baccalauréat"
+    assert_select "#priority-hint", text: I18n.t("onboarding.priority.hint")
+    assert_select "div.sticky button[type='submit']", count: 1
+  end
+
+  test "the chosen situation is checked again when the form is re-rendered" do
+    @user.update_column(:email, "")
+
+    patch onboarding_path, params: { user: { first_name: "A", last_name: "B", city: "Abidjan", country: "CI",
+                                             diploma: "Master", employment_status: "En emploi" } }
+
+    assert_response :unprocessable_entity
+    assert_select "input[type='radio'][value='En emploi'][checked]", count: 1
+    assert_select "select[name='user[diploma]'] option[value='Master'][selected]", count: 1
   end
 
   test "shows an accessible error summary when the user update fails" do
