@@ -86,15 +86,13 @@ fr:
       - Seul(e)
       - Avec aisance
     skills:
-      step: Étape 3 sur 4
       title: Ce que vous savez faire
       intro: Pour chaque situation, indiquez jusqu'où vous savez déjà le faire. Il n'y a pas de bonne réponse.
       empty: Aucune situation à évaluer à cette étape. Vous pouvez continuer directement.
-      submit: Continuer →
+      submit: Continuer vers la validation
       incomplete: Veuillez répondre à toutes les situations.
     validation:
-      step: Étape 4 sur 4
-      title: Ces affirmations vous ressemblent-elles ?
+      title: Ces affirmations vous ressemblent-elles ?
       intro: Évaluez chaque affirmation de 1 (pas du tout moi) à 5 (tout à fait moi).
       submit: Confirmer et continuer vers le paiement
     results:
@@ -121,7 +119,27 @@ fr:
     interest_scale:
       low: Je n'aimerais pas du tout
       high: J'aimerais beaucoup
+      title: Vos affinités
       intro: Pour chaque activité, indiquez si vous aimeriez la faire, de 1 (je n'aimerais pas du tout) à 5 (j'aimerais beaucoup).
+    disc_step:
+      title: Comment travaillez-vous ?
+      intro: Évaluez chaque affirmation de 1 (pas du tout moi) à 5 (tout à fait moi).
+    steps:
+      home_label: Accueil Insertrix
+      label: Étapes du diagnostic
+      counter: Étape %{step} sur %{total}
+      names:
+        interest: Intérêts
+        disc: Personnalité
+        skills: Compétences
+        validation: Validation
+      continue: Continuer
+      scale_low: Pas du tout moi
+      scale_high: Tout à fait moi
+      out_of_five: " sur 5"
+      progress:
+        one: "%{count} réponse sur %{total}"
+        other: "%{count} réponses sur %{total}"
   onboarding:
     priority:
       legend: Ce qui compte le plus pour vous

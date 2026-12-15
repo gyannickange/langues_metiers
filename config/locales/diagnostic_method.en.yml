@@ -86,14 +86,12 @@ en:
       - On my own
       - With ease
     skills:
-      step: Step 3 of 4
       title: What you can do
       intro: For each situation, say how far you can already do it. There is no right answer.
       empty: No situation to rate at this step. You can continue straight away.
-      submit: Continue →
+      submit: Continue to validation
       incomplete: Please answer every situation.
     validation:
-      step: Step 4 of 4
       title: Do these statements sound like you?
       intro: Rate each statement from 1 (not me at all) to 5 (totally me).
       submit: Confirm and continue to payment
@@ -121,7 +119,27 @@ en:
     interest_scale:
       low: I would not like it at all
       high: I would like it a lot
+      title: Your interests
       intro: For each activity, say whether you would like doing it, from 1 (I would not like it at all) to 5 (I would like it a lot).
+    disc_step:
+      title: How do you work?
+      intro: Rate each statement from 1 (not me at all) to 5 (totally me).
+    steps:
+      home_label: Insertrix home
+      label: Diagnostic steps
+      counter: Step %{step} of %{total}
+      names:
+        interest: Interests
+        disc: Personality
+        skills: Skills
+        validation: Validation
+      continue: Continue
+      scale_low: Not me at all
+      scale_high: Totally me
+      out_of_five: " out of 5"
+      progress:
+        one: "%{count} answer out of %{total}"
+        other: "%{count} answers out of %{total}"
   onboarding:
     priority:
       legend: What matters most to you

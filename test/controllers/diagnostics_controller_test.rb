@@ -74,7 +74,7 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     get validation_diagnostic_path(diagnostic_with_finalists(c1, c2))
 
     assert_response :success
-    assert_select "h1", text: "Ces affirmations vous ressemblent-elles ?"
+    assert_select "h1", text: "Ces affirmations vous ressemblent-elles\u00A0?"
     assert_select "fieldset", count: 4
     assert_select "input[type='submit'][value*='paiement']"
     assert_no_match(/#{Regexp.escape(c1.title)}|#{Regexp.escape(c2.title)}/, response.body)
@@ -498,6 +498,39 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "fieldset", count: 2
     assert_select "input[type='radio'][name='skill_levels[langues_etrangeres]']", count: 4
     assert_select "input[type='radio'][name='skill_levels[numerique]']", count: 4
+  end
+
+  test "questionnaire steps share the mockup header and sticky action bar" do
+    sign_in @user
+    q = @assessment.diagnostic_questions.create!(kind: :interest, text: "Q?", academic_field_slug: "langues", position: 1)
+    @assessment.diagnostic_questions.create!(kind: :disc, text: "D1", disc_type: "D", position: 2)
+    @assessment.diagnostic_questions.create!(kind: :disc, text: "D2", disc_type: "I", position: 3)
+    d = Diagnostic.create!(user: @user, status: :in_progress, assessment: @assessment)
+    d.diagnostic_answers.create!(diagnostic_question: q, dimension_slug: "langues", answer_value: "3", points_awarded: 3)
+
+    get disc_diagnostic_path(d)
+
+    assert_select "header.sticky", text: /Étape 2 sur 4/
+    assert_select "header ol li", count: 4
+    assert_select "header ol li[aria-current='step']", text: /Personnalité/
+    assert_select "header ol li span.bg-primary", count: 2
+    assert_select "form[data-controller='diagnostic-progress'][data-diagnostic-progress-total-value='2']"
+    assert_select "form[data-diagnostic-progress-one-value='%{count} réponse sur %{total}']"
+    assert_select "div.sticky [data-diagnostic-progress-target='counter']", text: "0 réponse sur 2"
+    assert_select "input[type='submit'][value='Continuer'][data-incomplete='true']:not([disabled])", count: 1
+  end
+
+  test "GET skills counts already saved levels and offers them as buttons" do
+    sign_in @user
+    d, _c1, _c2 = diagnostic_with_retained_careers
+    d.update!(skill_levels: { "langues_etrangeres" => 2 })
+
+    get skills_diagnostic_path(d)
+
+    assert_select "header ol li[aria-current='step']", text: /Compétences/
+    assert_select "input[type='radio'][name='skill_levels[langues_etrangeres]'][value='2'][checked].peer.sr-only", count: 1
+    assert_select "[data-diagnostic-progress-target='counter']", text: "1 réponse sur 2"
+    assert_select "input[type='submit'][value='Continuer vers la validation'][data-incomplete]", count: 1
   end
 
   test "GET skills redirects to disc when the pool hasn't been computed yet" do
