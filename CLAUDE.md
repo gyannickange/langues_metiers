@@ -70,6 +70,6 @@ Expected format:
 
 ## Local environment
 
-- Ruby 3.4.3 (`.ruby-version`) via rvm: `export PATH="$HOME/.rvm/rubies/ruby-3.4.3/bin:$PATH"` before `bundle exec` or `bin/rails`. The system ruby (2.6) does not work, and the rvm default ruby is 3.4.4.
+- Ruby 3.3.14 (`.ruby-version`) is installed with rbenv, not rvm: `export PATH="$HOME/.rbenv/versions/3.3.14/bin:$PATH"` before `bundle exec`, `bin/rails` or `bin/dev`. The shell loads rvm, which lacks 3.3.14 and falls back to the system ruby (2.6), which does not work.
 - Run the app: `bin/dev` (web, Tailwind watch, Solid Queue via `Procfile.dev`).
 - Tests (Minitest): `bin/rails test <files>`, `bin/rails test:system` for system tests. If part of the suite already fails on `main`, compare against `main` (`git stash`) before blaming your change.
