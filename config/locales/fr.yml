@@ -316,6 +316,17 @@ fr:
       skills: "Compétences recherchées"
       careers: "Métiers accessibles"
       question: "Poser une question"
+  careers_page:
+    title: "Insertrix - Métiers"
+    heading: "Exemples de métiers accessibles après repositionnement"
+    intro: "Ces métiers sont proposés selon tes intérêts, ce que tu sais déjà faire et les affirmations qui te ressemblent."
+    filter_label: "Filtrer par filière"
+    all_fields: "Toutes les filières"
+    disc_label: "Profils DISC"
+    empty: "Aucun métier publié dans cette filière pour le moment."
+    cta_title: "Lequel de ces métiers est fait pour toi ?"
+    cta_text: "Le diagnostic en retient deux, à partir de tes intérêts, de ce que tu sais déjà faire et des affirmations qui te ressemblent."
+    cta: "Faire mon diagnostic"
   diagnostics:
     new:
       title: "Diagnostic de Repositionnement Stratégique"

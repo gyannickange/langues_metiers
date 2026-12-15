@@ -187,6 +187,17 @@ en:
       skills: "In-demand skills"
       careers: "Accessible careers"
       question: "Ask a question"
+  careers_page:
+    title: "Insertrix - Careers"
+    heading: "Examples of careers within reach after repositioning"
+    intro: "These careers are suggested from your interests, what you can already do and the statements that sound like you."
+    filter_label: "Filter by field of study"
+    all_fields: "All fields"
+    disc_label: "DISC profiles"
+    empty: "No published career in this field yet."
+    cta_title: "Which of these careers is right for you?"
+    cta_text: "The diagnostic picks two, from your interests, what you can already do and the statements that sound like you."
+    cta: "Start my diagnostic"
   diagnostics:
     new:
       title: "Strategic Repositioning Diagnostic"
