@@ -190,6 +190,44 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Stratège de projet"
   end
 
+  test "GET results follows the mockup: fit levels, other tracks, numbered axes and first action" do
+    sign_in @user
+    main = Career.create!(title: "Chargé de communication", status: :published, required_skills: [], first_action: "Contacter trois agences.")
+    main.trajectories.create!(axe_1: "Premier axe", axe_2: "Deuxième axe", axe_3: "")
+    complement = Career.create!(title: "Interprète", status: :published, required_skills: [])
+    other = Career.create!(title: "UX Writer", status: :published, required_skills: [])
+    d = Diagnostic.create!(
+      user: @user, status: :completed, assessment: @assessment,
+      primary_career: main, complementary_career: complement, completed_at: Time.zone.local(2026, 12, 15, 10),
+      score_data: {
+        "retained_careers" => [
+          { "career_id" => main.id, "fit_level" => "tres_forte", "affirmation_level" => "tres_forte", "skills_ready" => true },
+          { "career_id" => complement.id, "fit_level" => "forte", "affirmation_level" => "forte", "skills_ready" => false },
+          { "career_id" => other.id, "fit_level" => "a_explorer", "affirmation_level" => "a_explorer", "skills_ready" => false }
+        ],
+        "other_tracks" => [ other.id ]
+      }
+    )
+
+    Diagnostics::GeneratePdfService.stub(:call, ->(_diagnostic) { }) do
+      get results_diagnostic_path(d)
+    end
+
+    assert_response :success
+    assert_select "header span", text: "Rapport émis le 15.12.2026"
+    assert_select "section.bg-secondary" do
+      assert_select "h2", text: "Chargé de communication"
+      assert_select ".text-highlight", text: "Adéquation très forte"
+      assert_select "dl dt", count: 2
+      assert_select "dd", text: "Déjà là"
+    end
+    assert_select "#secondary-career", text: "Interprète"
+    assert_select ".text-fit-good", text: "Adéquation forte"
+    assert_select "#other-tracks-title + ul li", text: /UX Writer.*Vous attire moins pour l’instant/m
+    assert_equal %w[01 02], css_select("ol li span[aria-hidden]").map { |node| node.text.strip }
+    assert_select "section.bg-highlight-100 p", text: "Contacter trois agences."
+  end
+
   test "GET results explains the recommendation and labels recorded Likert answers" do
     sign_in @user
     question = @assessment.diagnostic_questions.create!(
@@ -215,7 +253,9 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Pourquoi ce métier vous correspond"
-    assert_includes response.body, "Comment lire votre résultat"
+    assert_select "li", text: /Dominant/ do
+      assert_select "span.bg-disc-d", text: "D"
+    end
     assert_includes response.body, "Plutôt moi"
     assert_select "p", text: /Les langues m'attirent\./
     assert_includes response.body, "Votre intérêt pour Langues et Géographie"

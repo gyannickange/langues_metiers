@@ -96,6 +96,27 @@ en:
       intro: Rate each statement from 1 (not me at all) to 5 (totally me).
       submit: Confirm and continue to payment
     results:
+      title: Your career orientation
+      issued_on: Report issued on %{date}
+      sectors_label: Related sectors
+      other_tracks_explore_hint: Appeals to you less for now
+      why_title: Why this career suits you
+      why_unavailable: The detailed analysis is not available for this older diagnostic, but the recommended career can still be seen above.
+      work_style_title: Your way of working
+      disc_note: This profile describes your work style. It did not rule out any career.
+      key_skills_title: Key skills for this career
+      key_skills_empty: No key skill has been entered for this career yet.
+      axes_title: Development paths
+      axes_empty: No development path has been entered for this career yet.
+      first_action_title: Recommended first step
+      answers_label: Your personal reading
+      answers_title: See the answers taken into account
+      answers_intro: Here are your answers as they were recorded. For rated questions, the label always comes with the value from 1 to 5.
+      pdf_download: Download my PDF report
+      pdf_pending_title: Generating your report
+      pdf_pending_text: The download will be available here as soon as it is ready.
+      pdf_error: Unable to check the PDF status.
+      pdf_retry: Try again
       primary_label: Main career
       secondary_label: Complementary career
       affinity_label: Affinity with the career

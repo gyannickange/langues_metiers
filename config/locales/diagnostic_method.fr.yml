@@ -96,6 +96,27 @@ fr:
       intro: Évaluez chaque affirmation de 1 (pas du tout moi) à 5 (tout à fait moi).
       submit: Confirmer et continuer vers le paiement
     results:
+      title: Votre orientation professionnelle
+      issued_on: Rapport émis le %{date}
+      sectors_label: Secteurs associés
+      other_tracks_explore_hint: Vous attire moins pour l’instant
+      why_title: Pourquoi ce métier vous correspond
+      why_unavailable: Le détail de l’analyse n’est pas disponible pour ce diagnostic ancien, mais le métier recommandé reste consultable ci-dessus.
+      work_style_title: Votre manière de travailler
+      disc_note: Ce profil décrit votre style de travail. Il n’a écarté aucun métier.
+      key_skills_title: Compétences clés du métier
+      key_skills_empty: Aucune compétence clé n'est encore renseignée pour ce métier.
+      axes_title: Axes de développement
+      axes_empty: Aucun axe de développement n'est encore renseigné pour ce métier.
+      first_action_title: Première action recommandée
+      answers_label: Votre lecture personnelle
+      answers_title: Voir les réponses prises en compte
+      answers_intro: Voici vos réponses telles qu’elles ont été enregistrées. Pour les questions graduées, le libellé accompagne toujours la valeur de 1 à 5.
+      pdf_download: Télécharger mon rapport PDF
+      pdf_pending_title: Génération du rapport en cours
+      pdf_pending_text: Le téléchargement sera disponible ici dès qu'il sera prêt.
+      pdf_error: Impossible de vérifier l'état du PDF.
+      pdf_retry: Réessayer
       primary_label: Métier principal
       secondary_label: Métier complémentaire
       affinity_label: Affinité avec le métier

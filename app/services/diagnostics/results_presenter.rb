@@ -93,10 +93,6 @@ module Diagnostics
       factors
     end
 
-    def reading_guide
-      "Votre résultat croise plusieurs signaux : il ne s’agit ni d’une note scolaire, ni d’un test où chaque réponse est simplement vraie ou fausse."
-    end
-
     def score_explanation_available?
       score_data = diagnostic.score_data
       score_data.is_a?(Hash) && score_data["retained_careers"].is_a?(Array) &&
@@ -144,6 +140,14 @@ module Diagnostics
           value: answer.answer_value,
           label: response_label(question, answer.answer_value)
         }
+      end
+    end
+
+    # Dominant DISC types as [letter, name] pairs, shown as work-style chips.
+    def dominant_disc_types
+      Array(score_data_hash["dominant_disc_types"]).filter_map do |type|
+        name = Diagnostics::Vocabulary::DISC_TYPES[type.to_s]
+        [ type.to_s, name ] if name
       end
     end
 
