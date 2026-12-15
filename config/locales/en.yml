@@ -62,6 +62,8 @@ en:
       dashboard: "Dashboard"
       profile: "Profile"
       logout: "Logout"
+      label: "Main navigation"
+      open_menu: "Open main menu"
 
     hero:
       title_part1: "Transform your degree into a"
@@ -69,6 +71,9 @@ en:
       title_part3: "clear and strategic."
       description: "A structured diagnostic to identify your real positioning, your untapped potential and the professions aligned with the current market — including in digital sectors."
       cta: "Start my diagnostic"
+      badge: "WE GUIDE YOUR PATH"
+      how_link: "How it works →"
+      image_alt: "Young graduate building her career path"
     problem:
       title: "Why do so many graduates remain undervalued?"
       description: "You have a degree. You have skills. But you don't have a clear positioning strategy."
@@ -98,10 +103,19 @@ en:
         impact: "Organizational Impact"
       footer: "These careers are suggested from your interests, what you can already do and the statements that sound like you."
       empty: "New career paths will be available here soon."
+      more: "See more →"
+      skills_label: "Key skills"
     solution:
       badge: "The Solution"
       subtitle: "In under 30 minutes, change your vision of the future and get a concrete roadmap for your career."
       report: "Restitution in the form of a personalized report."
+      action_plan: "A short action plan"
+      report_label: "Insertrix · Diagnostic report"
+    report:
+      title: "Sample report"
+      subtitle: "Preview of the final generated report"
+      header: "Diagnostic Report · Insertrix"
+      fields: "Humanities · Letters & Languages"
     how_it_works:
       title: "How it works"
       steps:
@@ -115,16 +129,64 @@ en:
     target:
       title: "Who is this diagnostic for?"
       subtitle: "Whether you are at the beginning or already in place, this diagnostic is the essential tool to clarify your added value."
+      image_alt: "Our audience"
+      items:
+        - title: "Students"
+          description: "Finishing their university studies"
+        - title: "Young graduates"
+          description: "Currently out of work"
+        - title: "Professionals"
+          description: "Looking to move into digital roles"
+        - title: "Humanities profiles"
+          description: "Letters, humanities, law"
     pricing:
       title: "Invest in your clarity"
       subtitle: "Transparent pricing"
       essential: "Essential Diagnostic"
       premium: "Premium Roadmap"
       order: "Order"
+      price_label: "Promotional price: %{standard} CFA francs, now free"
+      free_note: "Free during the test phase"
+      premium_badge: "Premium"
+      on_quote: "On quote"
+      book: "Book a meeting"
+      premium_items:
+        - "Everything in the Essential Diagnostic"
+        - "Detailed 6-12 month plan"
+        - "Skills to develop"
+        - "Digital tools to master"
+        - "Concrete implementation steps"
     final:
       title: "A professional trajectory is structured. It is not improvised."
       subtitle: "Time is your most precious resource. Don't waste it in random directions."
       cta: "Do my strategic diagnostic now"
+      title_part1: "A career path is built."
+      title_part2: "It is not improvised."
+      instant: "Instant report"
+      personalised: "100% personalised"
+  footer:
+    tagline: "Clear, credible career guidance suited to the working realities of French-speaking Africa."
+    navigation: "Navigation"
+    services: "Services"
+    resources: "Resources"
+    contact: "Contact"
+    city: "Cotonou, Benin"
+    rights: "All rights reserved."
+    terms: "Terms and conditions"
+    privacy: "Privacy policy"
+    cookies: "Cookies"
+    links:
+      home: "Home"
+      fields: "Fields of study"
+      cle: "CLE programme"
+      about: "About"
+      how: "How it works"
+      report: "Sample report"
+      pricing: "Pricing"
+      new_diagnostic: "New diagnostic"
+      skills: "In-demand skills"
+      careers: "Accessible careers"
+      question: "Ask a question"
   diagnostics:
     new:
       title: "Strategic Repositioning Diagnostic"

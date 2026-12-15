@@ -64,6 +64,17 @@ class DesignTokensTest < ActiveSupport::TestCase
     end
   end
 
+  test "home page mockup colours are tokens that keep text readable" do
+    theme = block("@theme inline")
+    %w[secondary-950 highlight-100 ink-700 ink-500 sand-50 sand-200].each do |name|
+      assert_match(/--color-#{name}:\s*var\(--#{name}\)/, theme)
+    end
+    assert_contrast("ink-700", "background", 4.5)
+    assert_contrast("ink-500", "background", 4.5)
+    assert_contrast("secondary", "highlight-100", 4.5)
+    assert_contrast("secondary-200", "secondary-950", 4.5)
+  end
+
   test "fit level badges reach 4.5:1" do
     %w[fit-strong fit-good fit-explore].each { |level| assert_contrast(level, "#{level}-bg", 4.5) }
   end

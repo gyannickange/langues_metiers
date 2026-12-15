@@ -15,7 +15,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Trouve ta"
-    assert_select "h2", text: "Pourquoi tant de diplômés peinent-ils à s'en sortir professionnellement ?"
+    assert_select "h2", text: "Pourquoi tant de diplômés peinent-ils à s'en sortir professionnellement ?"
     assert_select "p", text: /De récentes études menées par l'Organisation Internationale du Travail/
     assert_select "p", text: /Environ 25 minutes, à ton rythme\./
     assert_not_includes response.body, "Beaucoup de profils académiques possèdent ces bases"
@@ -31,7 +31,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[data-mobile-menu-target='button'][aria-controls='mobile-menu'][aria-expanded='false']"
     assert_select "#mobile-menu[data-mobile-menu-target='menu']"
     assert_select "a.w-full.sm\\:w-auto", minimum: 2
-    assert_select ".h-\\[360px\\].sm\\:h-\\[500px\\].lg\\:h-\\[868px\\]", count: 1
+    assert_select "img[class~='aspect-[2/3]']", count: 1
     assert_select ".py-16.md\\:py-24", minimum: 8
     assert_select ".flex-col.sm\\:flex-row", minimum: 2
   end
@@ -40,8 +40,9 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select ".lp-action-primary", minimum: 4
-    assert_select ".lp-action-secondary", minimum: 1
+    assert_select ".lp-action-primary", minimum: 2
+    assert_select ".lp-action-highlight", minimum: 2
+    assert_select ".lp-action-outline", minimum: 2
     assert_select ".shadow-2xl", count: 0
     assert_select ".backdrop-blur-md", count: 0
     assert_select ".blur-3xl", count: 0
@@ -58,7 +59,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#contact']", minimum: 2
     assert_select "section#public"
     assert_select "footer#contact"
-    assert_select "img[alt]:not([alt=''])", minimum: 3
+    assert_select "img[alt]:not([alt=''])", minimum: 2
     assert_select "footer", text: /#{Date.current.year} Insertrix/
     assert_select "footer input[type='email']", count: 0
     assert_select "footer button", text: "S'abonner", count: 0
@@ -104,8 +105,30 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "form[action='#{destroy_user_session_path}'][method='post']", minimum: 2 do
       assert_select "input[name='_method'][value='delete']", minimum: 1
-      assert_select "button.lp-action-secondary", text: "Déconnexion"
+      assert_select "button.lp-action-outline", text: "Déconnexion"
     end
+  end
+
+  test "GET index follows the Claude Design home mockup" do
+    skill = Skill.create!(name: "Rédaction multilingue", slug: "redaction_multilingue")
+    Career.create!(title: "Rédacteur", status: :published, academic_field_slug: "langues", required_skills: [ skill.slug ])
+
+    get root_path
+
+    assert_response :success
+    assert_select "span", text: "NOUS GUIDONS VOTRE PARCOURS"
+    assert_select "h1 span.text-primary", text: "trajectoire professionnelle"
+    assert_select "a[href='#process']", text: "Comment ça marche →"
+    assert_select "section#market.bg-secondary"
+    assert_select "section#process.bg-background"
+    assert_select "section#public.bg-secondary"
+    assert_select "section#pricing.bg-background"
+    assert_select "section#cta.bg-secondary-900 h2 span.text-highlight", text: "Elle ne s'improvise pas."
+    assert_select "footer#contact.bg-secondary-950"
+    assert_select "section#careers article[data-career-card] li", text: "Rédaction multilingue"
+    assert_select "header nav a", text: "Nouveau Diagnostic", count: 0
+    assert_select "header nav a", text: "CLE", count: 0
+    assert_select "header nav a[href='#{new_user_session_path}']", text: "Connexion", minimum: 1
   end
 
   private

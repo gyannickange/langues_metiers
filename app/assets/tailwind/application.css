@@ -74,6 +74,14 @@
   --secondary-700: #2b396b;
   --secondary-800: #1e2a5a;
   --secondary-900: #0f1846;
+  --secondary-950: #0a1033;
+
+  /* Home page (Claude Design mockup): pale ochre pill, body greys, sand surfaces */
+  --highlight-100: #f8e3bf;
+  --ink-700: #3b4256;
+  --ink-500: #5b6475;
+  --sand-50: #fbf9f5;
+  --sand-200: #f1ede5;
 
   /* CLE palette (scopable per-page via --primary/--secondary overrides) */
   --primary-cle: #13809a;
@@ -292,6 +300,12 @@
   --color-secondary-700: var(--secondary-700);
   --color-secondary-800: var(--secondary-800);
   --color-secondary-900: var(--secondary-900);
+  --color-secondary-950: var(--secondary-950);
+  --color-highlight-100: var(--highlight-100);
+  --color-ink-700: var(--ink-700);
+  --color-ink-500: var(--ink-500);
+  --color-sand-50: var(--sand-50);
+  --color-sand-200: var(--sand-200);
 
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
@@ -459,6 +473,14 @@
   @apply inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-6 py-3 font-semibold text-white transition-colors duration-150 hover:bg-secondary-700 active:bg-secondary-900 focus:outline-none focus:ring-2 focus:ring-secondary-600 focus:ring-offset-2;
 }
 
+.lp-action-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-secondary bg-transparent px-5 py-3 font-semibold text-secondary transition-colors duration-150 hover:bg-secondary hover:text-white focus:outline-none focus:ring-2 focus:ring-secondary-600 focus:ring-offset-2;
+}
+
+.lp-action-highlight {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-highlight px-6 py-3 font-semibold text-highlight-foreground transition-colors duration-150 hover:bg-highlight-100 focus:outline-none focus:ring-2 focus:ring-highlight focus:ring-offset-2 focus:ring-offset-secondary;
+}
+
 .lp-section-title {
   @apply text-balance text-3xl font-bold leading-tight tracking-tight text-secondary md:text-4xl;
 }
@@ -522,18 +544,7 @@
 
   [data-home-motion-target="hero"] h1 {
     font-size: 3.75rem;
-    line-height: 1.1;
-  }
-
-  #market h2,
-  #public h2 {
-    font-size: 3.75rem;
-    line-height: 1.1;
-  }
-
-  #cta h2 {
-    font-size: 4.5rem; /* text-7xl */
-    line-height: 1;
+    line-height: 1.05;
   }
 }
 

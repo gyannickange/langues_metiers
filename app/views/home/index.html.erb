@@ -1,492 +1,301 @@
 <% content_for :header do %>
   <%= render 'shared/lp_header' %>
 <% end %>
+<% diagnostic_entry_path = user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path) %>
+<% check_mark = capture do %><span aria-hidden="true" class="font-bold">✓</span><% end %>
 
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 01 — PROBLÈME                                              %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section class="py-16 md:py-24 bg-background relative overflow-hidden">
+<%# Layout, colours and sizes follow the "Accueil" artboard of the Claude Design mockup. %>
 
-  <div class="container mx-auto px-6 relative z-10">
-    <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 items-center">
+<%# ═══ 01 — PROBLEM ═══ %>
+<section class="leading-[normal] bg-white">
+  <div data-home-motion-target="group" class="mx-auto flex max-w-[1264px] flex-col gap-12 px-5 py-16 sm:px-8 md:py-24 lg:flex-row lg:gap-16">
+    <div data-motion-item style="--motion-index: 0" class="flex min-w-0 flex-1 flex-col gap-5 lg:flex-[1_1_460px]">
+      <h2 class="m-0 text-[30px] leading-[1.15] text-secondary md:text-[40px]"><%= t("home.problem.title") %></h2>
+      <% Array(t("home.problem.description")).each do |paragraph| %>
+        <p class="m-0 text-[17px] leading-[1.65] text-ink-700"><%= paragraph %></p>
+      <% end %>
+    </div>
 
-      <div data-motion-item style="--motion-index: 0">
-        <h2 class="lp-section-title lg:text-5xl mb-8">
-          <%= t('home.problem.title') %>
-        </h2>
-
-        <div class="space-y-4 text-gray-600 text-lg leading-relaxed mb-8">
-          <% Array(t('home.problem.description')).each do |paragraph| %>
-            <p><%= paragraph %></p>
-          <% end %>
-        </div>
-
-        <div class="border-l-2 border-primary pl-7 mb-10">
-          <h3 class="text-xs font-bold text-secondary/50 uppercase tracking-wide mb-4"><%= t('home.problem.subtitle') %></h3>
-          <ul class="space-y-3">
-            <% t('home.problem.items').each do |item| %>
-              <li class="flex items-start gap-3 text-gray-500 text-sm">
-                <svg class="w-4 h-4 text-red-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
-                <%= item %>
-              </li>
-            <% end %>
-          </ul>
-        </div>
-
-        <blockquote class="text-lg sm:text-xl italic text-secondary/70 leading-relaxed">
-          "<%= t('home.problem.quote') %>"
-        </blockquote>
-      </div>
-
-      <div data-motion-item style="--motion-index: 1" class="relative">
-        <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-[0_30px_80px_rgba(30,42,90,0.12)]">
-          <%= image_tag "img-1.webp", alt: "Jeune diplômé réfléchissant à son positionnement professionnel", class: "w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000" %>
-        </div>
-        <div class="absolute -bottom-5 -left-5 w-24 h-24 rounded-full border-2 border-primary/20 bg-background"></div>
-        <div class="absolute -top-4 -right-4 w-10 h-10 rounded-full bg-primary/12"></div>
-      </div>
-
+    <div data-motion-item style="--motion-index: 1" class="flex min-w-0 flex-1 flex-col gap-4 lg:flex-[1_1_420px]">
+      <span class="text-[14px] font-semibold uppercase tracking-[0.08em] text-ink-500"><%= t("home.problem.subtitle") %></span>
+      <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0">
+        <% t("home.problem.items").each do |item| %>
+          <li class="rounded-2xl bg-background p-4 text-[15px] font-semibold text-secondary sm:p-[22px] sm:text-[17px]"><%= item %></li>
+        <% end %>
+      </ul>
+      <p class="m-0 mt-3 border-t-2 border-primary pt-5 font-display text-[20px] font-semibold leading-[1.4] text-secondary sm:text-[22px]">« <%= t("home.problem.quote") %> »</p>
     </div>
   </div>
 </section>
 
-
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 02 — MARCHÉ                                                %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="market" class="surface-dark py-16 md:py-24 bg-secondary text-white relative overflow-hidden">
-
-  <div class="absolute inset-0 pointer-events-none opacity-[0.03]"
-    style="background-image: radial-gradient(circle, var(--highlight) 1px, transparent 1px); background-size: 40px 40px;"></div>
-
-  <div class="container mx-auto px-6 relative z-10">
-    <div class="max-w-3xl mb-20">
-      <h2 class="text-balance text-3xl font-bold leading-tight md:text-5xl mb-5">
-        <%= t('home.market.title') %>
-      </h2>
-      <p class="text-white/75 text-lg md:text-xl leading-relaxed"><%= t('home.market.subtitle') %></p>
+<%# ═══ 02 — MARKET ═══ %>
+<section id="market" class="leading-[normal] bg-secondary text-white">
+  <div class="mx-auto flex max-w-[1264px] flex-col gap-12 px-5 py-16 sm:px-8 md:py-24">
+    <div class="flex max-w-[680px] flex-col gap-3">
+      <h2 class="m-0 text-[30px] text-white md:text-[40px]"><%= t("home.market.title") %></h2>
+      <p class="m-0 text-[18px] leading-[1.6] text-secondary-200"><%= t("home.market.subtitle") %></p>
     </div>
 
-    <div data-home-motion-target="group" class="grid lg:grid-cols-3 gap-px bg-white/[0.08] rounded-2xl overflow-hidden">
+    <div data-home-motion-target="group" class="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-white/15 bg-white/15 md:grid-cols-3">
       <% [
-        { num: "01", title: t('home.market.features.analysis'), icon: "troubleshoot", desc: t('home.market.features.digital') },
-        { num: "02", title: t('home.market.features.structured'), icon: "account_tree", desc: t('home.market.features.operational') },
-        { num: "03", title: t('home.market.features.tools'), icon: "terminal", desc: t('home.market.features.data') }
-      ].each_with_index do |item, i| %>
-        <div data-motion-item style="--motion-index: <%= i %>" class="bg-secondary p-10 hover:bg-white/[0.05] transition-colors duration-300 group">
-          <div class="text-[5rem] font-bold text-white/[0.04] leading-none mb-5 group-hover:text-primary/10 transition-colors duration-300"><%= item[:num] %></div>
-          <span class="material-icons text-primary !text-3xl mb-5 block"><%= item[:icon] %></span>
-          <h3 class="text-base font-bold text-white mb-3 leading-snug"><%= item[:title] %></h3>
-          <p class="text-white/35 text-sm leading-relaxed"><%= item[:desc] %></p>
+        [ "01", t("home.market.features.analysis"), t("home.market.features.digital") ],
+        [ "02", t("home.market.features.structured"), t("home.market.features.operational") ],
+        [ "03", t("home.market.features.tools"), t("home.market.features.data") ]
+      ].each_with_index do |(number, title, description), index| %>
+        <div data-motion-item style="--motion-index: <%= index %>" class="flex flex-col gap-3.5 bg-secondary p-7 sm:p-9">
+          <span class="font-display text-[15px] font-bold text-highlight"><%= number %></span>
+          <h3 class="m-0 text-[22px] text-white"><%= title %></h3>
+          <p class="m-0 text-[16px] text-secondary-200"><%= description %></p>
         </div>
       <% end %>
     </div>
   </div>
 </section>
 
-
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 03 — MÉTIERS                                               %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="careers" class="py-16 md:py-24 bg-white relative overflow-hidden">
-  <div class="container mx-auto px-6">
-
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-6">
-      <h2 class="lp-section-title lg:text-5xl">
-        <%= t('home.metiers.title') %>
-      </h2>
-      <%= link_to careers_path, class: "lp-action-primary shrink-0 self-end" do %>
-        <span>Voir plus</span>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-        </svg>
-      <% end %>
+<%# ═══ 03 — CAREERS ═══ %>
+<section id="careers" class="leading-[normal] bg-white">
+  <div class="mx-auto flex max-w-[1264px] flex-col gap-10 px-5 py-16 sm:px-8 md:py-24">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="m-0 max-w-[720px] text-[30px] leading-[1.15] text-secondary md:text-[40px]"><%= t("home.metiers.title") %></h2>
+      <%= link_to t("home.metiers.more"), careers_path, class: "inline-flex min-h-11 items-center text-[16px] font-semibold text-primary no-underline hover:text-primary-600" %>
     </div>
 
-    <div data-home-motion-target="group" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div data-home-motion-target="group" class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <% skill_labels = Diagnostics::Vocabulary.skill_labels_by_slug %>
       <% @random_careers.each_with_index do |career, index| %>
-        <%= render "shared/career_card", career: career, index: index, heading_tag: :h3 %>
+        <article data-career-card data-motion-item style="--motion-index: <%= index %>" class="flex flex-col gap-3.5 rounded-[20px] border border-border bg-sand-50 p-[26px]">
+          <span class="font-display text-[14px] font-bold text-primary"><%= format("%02d", index + 1) %></span>
+          <h3 class="m-0 text-[22px] leading-[1.25] text-secondary"><%= career.title %></h3>
+          <% skills = career.required_skills.uniq.first(3).filter_map { |slug| skill_labels[slug] } %>
+          <% if skills.any? %>
+            <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="<%= t("home.metiers.skills_label") %>">
+              <% skills.each do |skill| %>
+                <li class="rounded-full bg-secondary-100 px-[9px] py-[5px] text-[12px] font-semibold text-secondary-600"><%= skill %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </article>
       <% end %>
     </div>
 
     <% if @random_careers.empty? %>
-      <p class="text-center text-gray-400 text-sm py-10"><%= t('home.metiers.empty') %></p>
+      <p class="m-0 text-center text-[15px] text-ink-500"><%= t("home.metiers.empty") %></p>
     <% end %>
 
-    <p class="text-center text-gray-400 text-sm italic mt-10"><%= t('home.metiers.footer') %></p>
+    <p class="m-0 text-[15px] leading-[1.6] text-ink-500"><%= t("home.metiers.footer") %></p>
   </div>
 </section>
 
+<%# ═══ 04 — SOLUTION ═══ %>
+<section class="leading-[normal] bg-secondary-900 text-white">
+  <div data-home-motion-target="group" class="mx-auto flex max-w-[1264px] flex-col gap-12 px-5 py-16 sm:px-8 md:py-24 lg:flex-row lg:items-center lg:gap-16">
+    <div data-motion-item style="--motion-index: 0" class="flex min-w-0 flex-1 flex-col gap-6 lg:flex-[1_1_440px]">
+      <span class="self-start rounded-full bg-highlight px-3.5 py-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-highlight-foreground"><%= t("home.solution.badge") %></span>
+      <h2 class="m-0 text-[28px] leading-[1.2] text-white md:text-[38px]"><%= t("home.solution.subtitle") %></h2>
+      <ul class="m-0 flex list-none flex-col gap-3.5 p-0 text-[17px]">
+        <% (t("home.method.solution_items") + [ t("home.solution.action_plan") ]).each do |item| %>
+          <li class="flex items-center gap-3"><span class="text-highlight"><%= check_mark %></span><%= item %></li>
+        <% end %>
+      </ul>
+      <p class="m-0 text-[16px] text-secondary-200"><%= t("home.solution.report") %></p>
+    </div>
 
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 04 — SOLUTION                                              %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section class="surface-dark py-16 md:py-24 bg-secondary-900 relative overflow-hidden">
+    <div data-motion-item style="--motion-index: 1" class="min-w-0 flex-1 overflow-hidden rounded-3xl bg-white text-foreground lg:flex-[1_1_420px]">
+      <div class="flex flex-col items-start gap-3 bg-secondary px-5 py-6 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7">
+        <div class="flex min-w-0 flex-col gap-1">
+          <span class="text-[13px] text-secondary-200"><%= t("home.solution.report_label") %></span>
+          <span class="font-semibold"><%= t("home.method.sample_primary") %></span>
+        </div>
+        <span class="shrink-0 rounded-full bg-highlight px-3 py-2 text-[13px] font-bold text-highlight-foreground"><%= t("diagnostics.fit_levels.badge_prefixed", level: Diagnostics::FitLevel.label("tres_forte").downcase) %></span>
+      </div>
 
-  <div class="absolute right-0 top-0 w-[420px] h-[420px] bg-primary/3 rounded-full blur-[120px] pointer-events-none -mr-40 -mt-40"></div>
-
-  <div class="container mx-auto px-6 relative z-10">
-    <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 items-center">
-
-      <%# Left: solution description %>
-      <div data-motion-item style="--motion-index: 0">
-        <span class="inline-block bg-primary text-secondary text-[0.62rem] font-black px-4 py-1.5 rounded-full mb-6 uppercase tracking-[0.18em]"><%= t('home.solution.badge') %></span>
-        <p class="text-white/75 text-lg mb-10 leading-relaxed"><%= t('home.solution.subtitle') %></p>
-
-        <div class="grid sm:grid-cols-2 gap-3.5 mb-10">
-          <% (t("home.method.solution_items") + [ "Plan d'action synthétique" ]).each do |item| %>
-            <div class="flex items-center gap-3">
-              <span class="w-5 h-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
-                <span class="material-icons text-primary !text-xs">check</span>
-              </span>
-              <span class="text-white/55 text-sm"><%= item %></span>
+      <div class="flex flex-col gap-5 px-5 py-6 sm:px-7">
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <% [
+            [ t("home.method.affinity"), Diagnostics::FitLevel.label("tres_forte"), "text-fit-strong" ],
+            [ t("home.method.skills"), Diagnostics::FitLevel.skills_label(true), "text-fit-strong" ],
+            [ t("home.method.complementary"), t("home.method.sample_complementary"), "text-secondary" ]
+          ].each do |label, value, tone| %>
+            <div class="flex flex-col gap-1 rounded-xl bg-background p-3">
+              <span class="text-[12px] text-ink-500"><%= label %></span>
+              <span class="text-[14px] font-semibold <%= tone %>"><%= value %></span>
             </div>
           <% end %>
         </div>
 
-        <div class="p-4 bg-white/[0.05] rounded-xl border border-white/[0.08] flex items-center gap-3">
-          <span class="material-icons text-primary !text-base">description</span>
-          <span class="text-primary text-sm font-medium"><%= t('home.solution.report') %></span>
-        </div>
-      </div>
-
-      <%# Right: realistic report preview %>
-      <div data-motion-item style="--motion-index: 1">
-        <div class="bg-white rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.3)] overflow-hidden">
-
-          <%# Report header bar %>
-          <div class="surface-dark bg-secondary px-7 py-5 flex justify-between items-center">
-            <div>
-              <div class="text-primary text-[0.58rem] font-bold tracking-[0.2em] uppercase">Insertrix · Rapport de diagnostic</div>
-              <div class="text-white/35 text-xs mt-0.5"><%= t("home.method.sample_primary") %></div>
-            </div>
-            <span class="shrink-0 rounded-full bg-highlight px-3 py-1 text-[0.62rem] font-bold text-highlight-foreground"><%= t("diagnostics.fit_levels.badge_prefixed", level: Diagnostics::FitLevel.label("tres_forte").downcase) %></span>
-          </div>
-
-          <%# Report body %>
-          <div class="p-7 space-y-5">
-
-            <%# Summary chips %>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="bg-fit-strong-bg rounded-xl p-3 text-center">
-                <div class="text-[0.52rem] font-bold text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.affinity") %></div>
-                <div class="text-[0.7rem] font-black text-fit-strong leading-tight"><%= Diagnostics::FitLevel.label("tres_forte") %></div>
+        <div class="flex flex-col gap-3">
+          <span class="text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-500"><%= t("home.method.skills_title") %></span>
+          <% scale = Diagnostics::SkillScale.labels %>
+          <% t("home.method.sample_skills").zip([ 3, 2, 2, 1 ]).each do |label, level| %>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex justify-between gap-3 text-[14px]">
+                <span><%= label %></span>
+                <span class="font-semibold"><%= scale[level] %></span>
               </div>
-              <div class="bg-fit-strong-bg rounded-xl p-3 text-center">
-                <div class="text-[0.52rem] font-bold text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.skills") %></div>
-                <div class="text-[0.7rem] font-black text-fit-strong"><%= Diagnostics::FitLevel.skills_label(true) %></div>
-              </div>
-              <div class="bg-background rounded-xl p-3 text-center">
-                <div class="text-[0.52rem] font-bold text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.complementary") %></div>
-                <div class="text-[0.7rem] font-black text-secondary"><%= t("home.method.sample_complementary") %></div>
-              </div>
-            </div>
-
-            <%# Skill bars %>
-            <div class="space-y-2.5">
-              <div class="text-[0.58rem] font-black text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.skills_title") %></div>
-              <% scale = Diagnostics::SkillScale.labels %>
-              <% t("home.method.sample_skills").zip([ 3, 2, 2, 1 ]).each do |label, level| %>
-                <div>
-                  <div class="flex justify-between gap-3 text-[0.6rem] mb-1">
-                    <span class="text-gray-500 font-medium"><%= label %></span>
-                    <span class="font-bold text-secondary"><%= scale[level] %></span>
-                  </div>
-                  <div class="grid grid-cols-3 gap-1" aria-hidden="true">
-                    <% 1.upto(Diagnostics::SkillScale::MAX) do |segment| %>
-                      <div class="h-1.5 rounded-full <%= segment <= level ? "bg-primary" : "bg-gray-100" %>"></div>
-                    <% end %>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-
-            <%# Trajectories %>
-            <div class="surface-dark bg-secondary rounded-xl p-5">
-              <div class="text-[0.58rem] font-black text-primary uppercase tracking-wider mb-3.5">Trajectoires recommandées</div>
-              <div class="space-y-2.5">
-                <% ["Chargé d'études junior", "Consultant data ONG", "Chargé de com. digitale"].each do |traj| %>
-                  <div class="flex items-center gap-2.5 text-white/55 text-xs">
-                    <span class="w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0"></span>
-                    <%= traj %>
-                  </div>
+              <div class="grid grid-cols-4 gap-1" aria-hidden="true">
+                <% 0.upto(Diagnostics::SkillScale::MAX) do |segment| %>
+                  <div class="h-1.5 rounded-[3px] <%= segment <= level ? "bg-primary" : "bg-sand-200" %>"></div>
                 <% end %>
               </div>
             </div>
-
-          </div>
+          <% end %>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
-
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 05 — MÉTHODE                                               %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="process" class="py-16 md:py-24 bg-background">
-  <div class="container mx-auto px-6">
-
-    <div class="text-center mb-20">
-      <h2 class="lp-section-title lg:text-5xl mx-auto">
-        <%= t('home.how_it_works.title') %>
-      </h2>
-      <div class="w-14 h-[2px] bg-primary mx-auto mt-6"></div>
-    </div>
-
-    <div data-home-motion-target="group" class="grid md:grid-cols-3 gap-12 max-w-5xl mx-auto relative">
-      <%# Connecting line — desktop %>
-      <div class="hidden md:block absolute top-[2.9rem] left-[calc(1/6*100%+3rem)] right-[calc(1/6*100%+3rem)] h-px bg-primary/15"></div>
-
-      <% [
-        { step: "01", title: t('home.how_it_works.steps.step1'), desc: t('home.how_it_works.steps.step1_desc') },
-        { step: "02", title: t('home.how_it_works.steps.step2'), desc: t('home.how_it_works.steps.step2_desc') },
-        { step: "03", title: t('home.how_it_works.steps.step3'), desc: t('home.how_it_works.steps.step3_desc') }
-      ].each_with_index do |item, i| %>
-        <div data-motion-item style="--motion-index: <%= i %>" class="text-center group relative">
-          <div class="w-24 h-24 rounded-full border-2 border-primary/20 bg-background flex items-center justify-center mx-auto mb-8 group-hover:bg-primary group-hover:border-primary transition-all duration-400 relative z-10">
-            <span class="text-3xl font-bold text-secondary/35 group-hover:text-primary-foreground transition-colors duration-300"><%= item[:step] %></span>
-          </div>
-          <h3 class="text-2xl font-bold text-secondary mb-4 group-hover:text-primary transition-colors duration-300"><%= item[:title] %></h3>
-          <p class="text-gray-400 text-sm leading-relaxed max-w-xs mx-auto"><%= item[:desc] %></p>
+<%# ═══ 05 — HOW IT WORKS ═══ %>
+<section id="process" class="leading-[normal] bg-background">
+  <div class="mx-auto flex max-w-[1264px] flex-col gap-12 px-5 py-16 sm:px-8 md:py-24">
+    <h2 class="m-0 text-center text-[30px] text-secondary md:text-[40px]"><%= t("home.how_it_works.title") %></h2>
+    <div data-home-motion-target="group" class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <% 1.upto(3) do |step| %>
+        <% last = step == 3 %>
+        <div data-motion-item style="--motion-index: <%= step - 1 %>" class="flex flex-col items-center gap-4 p-2 text-center">
+          <span class="flex h-[88px] w-[88px] items-center justify-center rounded-full border-2 font-display text-[26px] font-bold <%= last ? "border-primary bg-primary text-white" : "border-primary-200 bg-white text-primary" %>"><%= format("%02d", step) %></span>
+          <h3 class="m-0 text-[24px] text-secondary"><%= t("home.how_it_works.steps.step#{step}") %></h3>
+          <p class="m-0 max-w-[300px] text-[16px] leading-[1.6] text-ink-700"><%= t("home.how_it_works.steps.step#{step}_desc") %></p>
         </div>
       <% end %>
     </div>
-
   </div>
 </section>
 
-
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 06 — EXEMPLE DE RESTITUTION                                %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="report" class="py-16 md:py-24 bg-white">
-  <div class="container mx-auto px-6">
-
-    <div class="text-center mb-16">
-      <h2 class="lp-section-title lg:text-4xl mx-auto">Exemple de Restitution</h2>
-      <p class="lp-section-copy text-sm mt-3">Aperçu du rapport final généré</p>
+<%# ═══ 06 — SAMPLE REPORT ═══ %>
+<section id="report" class="leading-[normal] bg-white">
+  <div class="mx-auto flex max-w-[1024px] flex-col gap-8 px-5 py-16 sm:px-8 md:py-24">
+    <div class="flex flex-col gap-2.5 text-center">
+      <h2 class="m-0 text-[30px] text-secondary md:text-[40px]"><%= t("home.report.title") %></h2>
+      <p class="m-0 text-[17px] text-ink-500"><%= t("home.report.subtitle") %></p>
     </div>
 
     <div data-home-motion-target="group">
-      <div data-motion-item class="max-w-3xl mx-auto bg-white rounded-3xl shadow-[0_20px_80px_rgba(30,42,90,0.07)] border border-gray-100 overflow-hidden">
-
-        <%# Header %>
-        <div class="surface-dark bg-secondary px-6 sm:px-10 py-7 flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:items-center">
-          <div>
-            <h2 class="text-sm font-black text-white uppercase tracking-tight">Rapport de Diagnostic · Insertrix</h2>
-            <p class="text-white/35 text-xs mt-0.5">Sciences Humaines · Lettres &amp; Langues</p>
+      <div data-motion-item class="overflow-hidden rounded-3xl border border-border">
+        <div class="flex flex-col items-start gap-4 bg-secondary px-6 py-7 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-9">
+          <div class="flex flex-col gap-1">
+            <span class="font-display text-[20px] font-semibold"><%= t("home.report.header") %></span>
+            <span class="text-[14px] text-secondary-200"><%= t("home.report.fields") %></span>
           </div>
-          <span class="rounded-full bg-highlight px-4 py-1.5 text-xs font-bold text-highlight-foreground"><%= t("home.method.primary") %> · <%= t("diagnostics.fit_levels.badge_prefixed", level: Diagnostics::FitLevel.label("tres_forte").downcase) %></span>
+          <span class="rounded-full bg-highlight px-4 py-2.5 text-[15px] font-bold text-highlight-foreground"><%= t("home.method.primary") %> · <%= t("diagnostics.fit_levels.badge_prefixed", level: Diagnostics::FitLevel.label("tres_forte").downcase) %></span>
         </div>
 
-        <div class="p-10 space-y-8">
-          <%# Summary row %>
-          <div class="flex flex-col sm:flex-row gap-5">
-            <div class="flex-1 p-5 bg-background rounded-2xl">
-              <div class="text-[0.58rem] font-black text-gray-500 uppercase mb-2"><%= t("home.method.primary") %></div>
-              <div class="font-black text-secondary"><%= t("home.method.sample_primary") %></div>
+        <div class="flex flex-col gap-7 px-6 py-8 sm:px-9 md:flex-row">
+          <div class="flex min-w-0 flex-1 flex-col gap-3">
+            <div class="flex flex-col gap-1 rounded-[14px] bg-background p-4">
+              <span class="text-[13px] text-ink-500"><%= t("home.method.primary") %></span>
+              <span class="font-display text-[19px] font-semibold text-secondary"><%= t("home.method.sample_primary") %></span>
             </div>
-            <div class="flex-1 p-5 bg-fit-strong-bg rounded-2xl">
-              <div class="text-[0.58rem] font-black text-gray-500 uppercase mb-2"><%= t("diagnostics.results.affinity_label") %></div>
-              <div class="font-black text-fit-strong"><%= Diagnostics::FitLevel.label("tres_forte") %></div>
-            </div>
-            <div class="flex-1 p-5 bg-fit-strong-bg rounded-2xl">
-              <div class="text-[0.58rem] font-black text-gray-500 uppercase mb-2"><%= t("diagnostics.results.skills_label") %></div>
-              <div class="font-black text-fit-strong"><%= Diagnostics::FitLevel.skills_label(true) %></div>
-            </div>
-          </div>
-
-          <%# Trajectories grid %>
-          <div class="surface-dark bg-secondary rounded-2xl p-8 text-white">
-            <div class="flex items-center gap-2 mb-6">
-              <span class="material-icons text-primary !text-lg">trending_up</span>
-              <h3 class="text-primary font-bold text-[0.7rem] uppercase tracking-[0.2em]"><%= t("home.method.complementary_career") %></h3>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <span class="text-white text-sm font-semibold"><%= t("home.method.sample_complementary") %></span>
-              <%= render "diagnostics/fit_badge", level: "tres_forte", prefix: false %>
-            </div>
-            <h3 class="text-primary font-bold text-[0.7rem] uppercase tracking-[0.2em] mb-4"><%= t("home.method.other_tracks") %></h3>
-            <ul class="grid sm:grid-cols-3 gap-3">
-              <% t("home.method.sample_other_tracks").zip(%w[forte forte a_explorer]).each do |career, level| %>
-                <li class="flex flex-col items-start gap-2">
-                  <span class="text-white/70 text-sm font-medium leading-snug"><%= career %></span>
-                  <%= render "diagnostics/fit_badge", level: level, prefix: false %>
-                </li>
+            <div class="grid grid-cols-2 gap-3">
+              <% [
+                [ t("diagnostics.results.affinity_label"), Diagnostics::FitLevel.label("tres_forte") ],
+                [ t("diagnostics.results.skills_label"), Diagnostics::FitLevel.skills_label(true) ]
+              ].each do |label, value| %>
+                <div class="flex flex-col gap-1 rounded-[14px] bg-background p-4">
+                  <span class="text-[13px] text-ink-500"><%= label %></span>
+                  <span class="font-semibold text-fit-strong"><%= value %></span>
+                </div>
               <% end %>
-            </ul>
-          </div>
-          <div class="space-y-2 text-sm text-gray-600">
-            <p><%= t("home.method.ranking_note") %></p>
-            <p><%= t("home.method.levels_note") %></p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 07 — PUBLIC CIBLE                                          %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="public" class="surface-dark py-16 md:py-24 bg-secondary text-white relative overflow-hidden">
-
-  <div class="absolute inset-0 pointer-events-none opacity-[0.035]"
-    style="background-image: radial-gradient(circle at 65% 35%, var(--highlight) 1px, transparent 1px); background-size: 32px 32px;"></div>
-
-  <div class="container mx-auto px-6 relative z-10">
-    <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 items-center">
-
-      <div data-motion-item style="--motion-index: 0">
-        <h2 class="text-balance text-3xl font-bold leading-tight md:text-5xl mb-6">
-          <%= t('home.target.title') %>
-        </h2>
-        <p class="text-white/75 text-lg md:text-xl mb-12 leading-relaxed">
-          <%= t('home.target.subtitle') %>
-        </p>
-
-        <div class="grid sm:grid-cols-2 gap-8">
-          <% [
-            { icon: "school", title: "Étudiants", desc: "En fin de cycle universitaire" },
-            { icon: "work_off", title: "Jeunes diplômés", desc: "Actuellement sans emploi" },
-            { icon: "trending_up", title: "Professionnels", desc: "Souhaitant évoluer vers le digital" },
-            { icon: "history_edu", title: "Profils SHS", desc: "Lettres, sciences humaines, droit" }
-          ].each do |item| %>
-            <div class="flex items-start gap-4 group">
-              <span class="material-icons text-primary !text-2xl mt-0.5 group-hover:scale-105 transition-transform duration-300"><%= item[:icon] %></span>
-              <div>
-                <h4 class="font-bold text-white mb-1"><%= item[:title] %></h4>
-                <p class="text-white/35 text-sm"><%= item[:desc] %></p>
-              </div>
             </div>
-          <% end %>
+          </div>
+
+          <div class="flex min-w-0 flex-1 flex-col gap-3">
+            <% [
+              [ t("home.method.complementary_career"), [ [ t("home.method.sample_complementary"), "tres_forte" ] ] ],
+              [ t("home.method.other_tracks"), t("home.method.sample_other_tracks").zip(%w[forte forte a_explorer]) ]
+            ].each_with_object([ 1 ]) do |(heading, tracks), counter| %>
+              <h3 class="m-0 font-sans text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-500"><%= heading %></h3>
+              <% tracks.each do |title, level| %>
+                <% counter[0] += 1 %>
+                <div class="flex items-center gap-3 rounded-xl border border-border p-3.5">
+                  <span class="font-display font-bold text-primary"><%= format("%02d", counter[0]) %></span>
+                  <span class="min-w-0 flex-1 font-semibold text-secondary"><%= title %></span>
+                  <span class="shrink-0"><%= render "diagnostics/fit_badge", level: level, prefix: false %></span>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
         </div>
       </div>
-
-      <div data-motion-item style="--motion-index: 1" class="rounded-3xl overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.3)]">
-        <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80"
-          alt="Notre audience"
-          loading="lazy"
-          class="w-full h-80 sm:h-[420px] md:h-[500px] object-cover grayscale contrast-125 hover:grayscale-0 transition-all duration-1000">
-      </div>
-
     </div>
+
+    <p class="m-0 text-center text-[14px] leading-[1.6] text-ink-500"><%= t("home.method.ranking_note") %><br><%= t("home.method.levels_note") %></p>
   </div>
 </section>
 
-
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 08 — TARIFICATION                                          %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="pricing" class="py-16 md:py-24 bg-background relative overflow-hidden">
-  <div class="container mx-auto px-6">
-
-    <div class="text-center mb-16">
-      <h2 class="lp-section-title lg:text-4xl mx-auto italic mb-4">
-        <%= t('home.pricing.title') %>
-      </h2>
-      <p class="text-primary font-bold text-xs tracking-wide uppercase"><%= t('home.pricing.subtitle') %></p>
-    </div>
-
-    <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-
-      <%# Diagnostic Essentiel %>
-      <div data-motion-item style="--motion-index: 0" class="bg-white rounded-3xl p-10 border border-gray-100 hover:border-primary/30 transition-all duration-300 hover:shadow-[0_20px_60px_rgba(30,42,90,0.08)] group">
-        <h3 class="text-2xl font-bold text-secondary mb-2"><%= t('home.pricing.essential') %></h3>
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-8 mt-4" aria-label="Prix promotionnel : 2 000 francs CFA, maintenant gratuit">
-          <span class="text-xl font-bold text-gray-500 line-through decoration-2" aria-hidden="true"><%= Diagnostic.formatted_standard_price %></span>
-          <span class="text-5xl font-bold text-secondary leading-none" aria-hidden="true"><%= Diagnostic.formatted_amount %></span>
-          <span class="text-sm font-bold text-gray-500" aria-hidden="true">F CFA</span>
-          <span class="basis-full text-sm font-bold text-emerald-700">Gratuit pendant la phase de test</span>
-        </div>
-        <div class="h-px bg-gray-100 mb-8"></div>
-        <ul class="space-y-3.5 mb-10">
-          <% t("home.method.pricing_items").each do |item| %>
-            <li class="flex items-center gap-3 text-gray-500 text-sm">
-              <span class="material-icons text-emerald-500 !text-[1rem]">check_circle</span>
-              <%= item %>
-            </li>
-          <% end %>
-        </ul>
-        <%= link_to (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "lp-action-secondary w-full sm:w-auto justify-center" do %>
-          <span><%= t('home.pricing.order') %></span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-          </svg>
+<%# ═══ 07 — AUDIENCE ═══ %>
+<section id="public" class="leading-[normal] bg-secondary text-white">
+  <div data-home-motion-target="group" class="mx-auto flex max-w-[1264px] flex-col gap-12 px-5 py-16 sm:px-8 md:py-24 lg:flex-row lg:items-center lg:gap-14">
+    <div data-motion-item style="--motion-index: 0" class="flex min-w-0 flex-1 flex-col gap-7 lg:flex-[1_1_460px]">
+      <div class="flex flex-col gap-3">
+        <h2 class="m-0 text-[30px] text-white md:text-[40px]"><%= t("home.target.title") %></h2>
+        <p class="m-0 text-[17px] leading-[1.6] text-secondary-200"><%= t("home.target.subtitle") %></p>
+      </div>
+      <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0">
+        <% t("home.target.items").each do |item| %>
+          <li class="flex flex-col gap-1.5 rounded-2xl border border-white/15 p-4 sm:p-5">
+            <span class="text-[17px] font-semibold text-highlight"><%= item[:title] %></span>
+            <span class="text-[15px] text-secondary-200"><%= item[:description] %></span>
+          </li>
         <% end %>
-      </div>
+      </ul>
+    </div>
 
-      <%# Roadmap Premium %>
-      <div data-motion-item style="--motion-index: 1" class="surface-dark bg-secondary rounded-3xl p-10 text-white relative overflow-hidden">
-        <div class="absolute top-6 right-6 bg-primary text-secondary text-[0.58rem] font-black px-3 py-1.5 rounded-full uppercase tracking-[0.18em]">Premium</div>
-        <h3 class="text-2xl font-bold text-primary mb-2"><%= t('home.pricing.premium') %></h3>
-        <div class="text-4xl font-bold text-white mb-8 mt-4">Sur devis</div>
-        <div class="h-px bg-white/10 mb-8"></div>
-        <ul class="space-y-3.5 mb-10">
-          <% [
-            "Tout du Diagnostic Essentiel",
-            "Plan détaillé 6-12 mois",
-            "Compétences à développer",
-            "Outils digitaux à maîtriser",
-            "Étapes concrètes de mise en œuvre"
-          ].each do |item| %>
-            <li class="flex items-center gap-3 text-white/55 text-sm">
-              <span class="material-icons text-primary !text-[1rem]">auto_awesome</span>
-              <%= item %>
-            </li>
-          <% end %>
-        </ul>
-        <a href="mailto:contact@languesmetiers.com" class="lp-action-primary w-full sm:w-auto justify-center">
-          <span>Prendre RDV</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-          </svg>
-        </a>
-      </div>
-
+    <div data-motion-item style="--motion-index: 1" class="aspect-[4/5] w-full min-w-0 overflow-hidden rounded-3xl bg-secondary-700 lg:flex-[1_1_400px]">
+      <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80" alt="<%= t("home.target.image_alt") %>" loading="lazy" class="block h-full w-full object-cover">
     </div>
   </div>
 </section>
 
+<%# ═══ 08 — PRICING ═══ %>
+<section id="pricing" class="leading-[normal] bg-background">
+  <div class="mx-auto flex max-w-[1264px] flex-col gap-12 px-5 py-16 sm:px-8 md:py-24">
+    <div class="flex flex-col gap-2.5 text-center">
+      <span class="text-[14px] font-semibold uppercase tracking-[0.08em] text-ink-500"><%= t("home.pricing.subtitle") %></span>
+      <h2 class="m-0 text-[30px] text-secondary md:text-[40px]"><%= t("home.pricing.title") %></h2>
+    </div>
 
-<%# ═══════════════════════════════════════════════════════════ %>
-<%# 09 — CTA FINAL                                             %>
-<%# ═══════════════════════════════════════════════════════════ %>
-<section id="cta" class="surface-dark py-32 bg-secondary-900 text-white relative overflow-hidden">
-
-  <div class="absolute inset-0 pointer-events-none opacity-[0.025]"
-    style="background-image: linear-gradient(var(--highlight) 1px, transparent 1px), linear-gradient(90deg, var(--highlight) 1px, transparent 1px); background-size: 80px 80px;"></div>
-  <div class="absolute left-0 top-0 h-full w-[2px] bg-gradient-to-b from-primary/45 via-primary/15 to-transparent"></div>
-
-  <div class="container mx-auto px-6 relative z-10 text-center">
-    <div class="max-w-4xl mx-auto">
-      <h2 class="text-balance text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl mb-8">
-        Une trajectoire <em class="text-primary italic">se structure.</em>
-        Elle ne s'improvise pas.
-      </h2>
-
-      <p class="text-white/75 text-lg md:text-xl mb-14 max-w-2xl mx-auto leading-relaxed">
-        <%= t('home.final.subtitle') %>
-      </p>
-
-      <%= link_to (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "lp-action-primary py-5 px-14 text-base" do %>
-        <%= t('home.final.cta') %>
-      <% end %>
-
-      <div class="mt-10 flex items-center justify-center gap-6 text-white/35 text-xs tracking-wide uppercase">
-        <span>Rapport instantané</span>
-        <span class="w-1 h-1 rounded-full bg-white/25"></span>
-        <span><%= t("home.method.duration") %></span>
-        <span class="w-1 h-1 rounded-full bg-white/25"></span>
-        <span>100% personnalisé</span>
+    <div data-home-motion-target="group" class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div data-motion-item style="--motion-index: 0" class="flex flex-col gap-5 rounded-3xl border-[1.5px] border-border bg-white p-7 sm:p-10">
+        <h3 class="m-0 text-[24px] text-secondary"><%= t("home.pricing.essential") %></h3>
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-label="<%= t("home.pricing.price_label", standard: Diagnostic.formatted_amount(Diagnostic.standard_price)) %>">
+          <span class="text-[20px] font-bold text-ink-500 line-through" aria-hidden="true"><%= Diagnostic.formatted_amount(Diagnostic.standard_price) %></span>
+          <span class="font-display text-[48px] font-bold leading-none text-secondary" aria-hidden="true"><%= Diagnostic.formatted_amount %> <span class="text-[18px] text-ink-500">F CFA</span></span>
+          <span class="basis-full text-[14px] font-semibold text-fit-strong"><%= t("home.pricing.free_note") %></span>
+        </div>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0 text-[16px] text-ink-700">
+          <% t("home.method.pricing_items").each do |item| %>
+            <li class="flex gap-2.5"><span class="text-success"><%= check_mark %></span><%= item %></li>
+          <% end %>
+        </ul>
+        <%= link_to t("home.pricing.order"), diagnostic_entry_path, class: "lp-action-primary mt-auto w-full py-4 no-underline" %>
       </div>
+
+      <div data-motion-item style="--motion-index: 1" class="flex flex-col gap-5 rounded-3xl bg-secondary p-7 text-white sm:p-10">
+        <span class="self-start rounded-full bg-highlight px-3 py-1.5 text-[13px] font-semibold uppercase text-highlight-foreground"><%= t("home.pricing.premium_badge") %></span>
+        <h3 class="m-0 text-[24px] text-white"><%= t("home.pricing.premium") %></h3>
+        <span class="font-display text-[48px] font-bold leading-none text-highlight"><%= t("home.pricing.on_quote") %></span>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0 text-[16px] text-secondary-200">
+          <% t("home.pricing.premium_items").each do |item| %>
+            <li class="flex gap-2.5"><span class="text-highlight"><%= check_mark %></span><%= item %></li>
+          <% end %>
+        </ul>
+        <a href="mailto:contact@languesmetiers.com" class="lp-action-highlight mt-auto w-full py-4 no-underline"><%= t("home.pricing.book") %></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%# ═══ 09 — FINAL CALL TO ACTION ═══ %>
+<section id="cta" class="leading-[normal] bg-secondary-900 text-white">
+  <div class="mx-auto flex max-w-[1024px] flex-col items-center gap-7 px-5 py-20 text-center sm:px-8 md:py-[120px]">
+    <h2 class="m-0 text-[34px] leading-[1.1] text-white md:text-[52px]"><%= t("home.final.title_part1") %> <span class="text-highlight"><%= t("home.final.title_part2") %></span></h2>
+    <p class="m-0 max-w-[620px] text-[18px] leading-[1.6] text-secondary-200"><%= t("home.final.subtitle") %></p>
+    <%= link_to t("home.final.cta"), diagnostic_entry_path, class: "lp-action-highlight w-full px-7 py-[18px] text-[17px] no-underline sm:w-auto" %>
+    <div class="mt-3 flex flex-wrap justify-center gap-x-10 gap-y-3 text-[15px] text-secondary-200">
+      <span><%= t("home.final.instant") %></span>
+      <span><%= t("home.method.duration") %></span>
+      <span><%= t("home.final.personalised") %></span>
     </div>
   </div>
 </section>

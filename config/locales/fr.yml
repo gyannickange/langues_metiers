@@ -190,6 +190,8 @@ fr:
       dashboard: "Tableau de Bord"
       profile: "Profil"
       logout: "Déconnexion"
+      label: "Navigation principale"
+      open_menu: "Ouvrir le menu principal"
 
     hero:
       badge: "NOUS GUIDONS VOTRE PARCOURS"
@@ -198,8 +200,10 @@ fr:
       title_part3: "claire et stratégique."
       description: "Un diagnostic structuré pour identifier ton positionnement réel, ton potentiel inexploité et les métiers alignés au marché actuel — y compris dans les secteurs digitaux."
       cta: "Faire mon diagnostic"
+      how_link: "Comment ça marche →"
+      image_alt: "Jeune diplômée construisant sa trajectoire professionnelle"
     problem:
-      title: "Pourquoi tant de diplômés peinent-ils à s'en sortir professionnellement ?"
+      title: "Pourquoi tant de diplômés peinent-ils à s'en sortir professionnellement ?"
       description:
         - "Tu as un diplôme. Tu as des compétences. Mais tu n’as pas une stratégie de positionnement claire."
         - "De récentes études menées par l'Organisation Internationale du Travail montrent qu'en Afrique subsaharienne, 1 jeune sur 3 est soit au chômage, soit sous-employé, même avec un diplôme."
@@ -229,10 +233,19 @@ fr:
         impact: "Impact Organisationnel"
       footer: "Ces métiers sont proposés selon tes intérêts, ce que tu sais déjà faire et les affirmations qui te ressemblent."
       empty: "De nouveaux métiers seront bientôt disponibles ici."
+      more: "Voir plus →"
+      skills_label: "Compétences clés"
     solution:
       badge: "La Solution"
       subtitle: "En moins de 30 minutes, change ta vision de l'avenir et obtiens une roadmap concrète pour ta carrière."
       report: "Restitution sous forme de rapport personnalisé."
+      action_plan: "Plan d'action synthétique"
+      report_label: "Insertrix · Rapport de diagnostic"
+    report:
+      title: "Exemple de Restitution"
+      subtitle: "Aperçu du rapport final généré"
+      header: "Rapport de Diagnostic · Insertrix"
+      fields: "Sciences Humaines · Lettres & Langues"
     how_it_works:
       title: "Comment ça fonctionne"
       steps:
@@ -243,18 +256,66 @@ fr:
         step3: "Rapport"
         step3_desc: "Tu reçois immédiatement ton rapport : ton niveau d'adéquation avec chaque métier, et pourquoi."
     target:
-      title: "À qui s'adresse ce diagnostic ?"
+      title: "À qui s'adresse ce diagnostic ?"
       subtitle: "Que tu sois au début ou déjà en poste, ce diagnostic est l'outil indispensable pour clarifier ta valeur ajoutée."
+      image_alt: "Notre audience"
+      items:
+        - title: "Étudiants"
+          description: "En fin de cycle universitaire"
+        - title: "Jeunes diplômés"
+          description: "Actuellement sans emploi"
+        - title: "Professionnels"
+          description: "Souhaitant évoluer vers le digital"
+        - title: "Profils SHS"
+          description: "Lettres, sciences humaines, droit"
     pricing:
       title: "Investis dans ta clarté"
       subtitle: "Tarification transparente"
       essential: "Diagnostic Essentiel"
       premium: "Roadmap Premium"
       order: "Commander"
+      price_label: "Prix promotionnel : %{standard} francs CFA, maintenant gratuit"
+      free_note: "Gratuit pendant la phase de test"
+      premium_badge: "Premium"
+      on_quote: "Sur devis"
+      book: "Prendre RDV"
+      premium_items:
+        - "Tout du Diagnostic Essentiel"
+        - "Plan détaillé 6-12 mois"
+        - "Compétences à développer"
+        - "Outils digitaux à maîtriser"
+        - "Étapes concrètes de mise en œuvre"
     final:
       title: "Une trajectoire professionnelle se structure. Elle ne s’improvise pas."
       subtitle: "Le temps est ta ressource la plus précieuse. Ne le gaspille plus dans des directions aléatoires."
       cta: "Faire mon diagnostic stratégique maintenant"
+      title_part1: "Une trajectoire se structure."
+      title_part2: "Elle ne s'improvise pas."
+      instant: "Rapport instantané"
+      personalised: "100% personnalisé"
+  footer:
+    tagline: "Une orientation claire, crédible et adaptée aux réalités professionnelles d'Afrique francophone."
+    navigation: "Navigation"
+    services: "Services"
+    resources: "Ressources"
+    contact: "Contact"
+    city: "Cotonou, Bénin"
+    rights: "Tous droits réservés."
+    terms: "Conditions générales"
+    privacy: "Politique de confidentialité"
+    cookies: "Cookies"
+    links:
+      home: "Accueil"
+      fields: "Filières"
+      cle: "Programme CLE"
+      about: "À propos"
+      how: "Comment ça marche"
+      report: "Exemple de restitution"
+      pricing: "Tarifs"
+      new_diagnostic: "Nouveau diagnostic"
+      skills: "Compétences recherchées"
+      careers: "Métiers accessibles"
+      question: "Poser une question"
   diagnostics:
     new:
       title: "Diagnostic de Repositionnement Stratégique"
