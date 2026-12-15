@@ -328,6 +328,12 @@ fr:
     cta_text: "Le diagnostic en retient deux, à partir de tes intérêts, de ce que tu sais déjà faire et des affirmations qui te ressemblent."
     cta: "Faire mon diagnostic"
   diagnostics:
+    pay:
+      completed: "Diagnostic terminé"
+      report_ready: "Ton rapport est prêt"
+      price_aria: "Prix habituel %{standard}, offert pendant la phase de test"
+      secure_note: "Environnement de paiement 100 % sécurisé et respectueux de vos données."
+      submitting: "Ouverture de vos résultats…"
     new:
       title: "Diagnostic de Repositionnement Stratégique"
       price_info: "Accès immédiat + rapport PDF personnalisé"

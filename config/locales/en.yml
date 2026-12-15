@@ -199,6 +199,12 @@ en:
     cta_text: "The diagnostic picks two, from your interests, what you can already do and the statements that sound like you."
     cta: "Start my diagnostic"
   diagnostics:
+    pay:
+      completed: "Diagnostic completed"
+      report_ready: "Your report is ready"
+      price_aria: "Usual price %{standard}, free during the test phase"
+      secure_note: "A 100% secure payment environment that respects your data."
+      submitting: "Opening your results…"
     new:
       title: "Strategic Repositioning Diagnostic"
       price_info: "%Immediate access + personalized PDF report"

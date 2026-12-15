@@ -141,6 +141,20 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: /Payer par Mobile Money/, count: 0
   end
 
+  test "GET pay shows the free offer in the mockup layout" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
+
+    get pay_diagnostic_path(d)
+
+    assert_response :success
+    assert_select "header span", text: "Diagnostic terminé"
+    assert_select "section.bg-secondary[aria-label*='2 000 F CFA'] s", text: "2 000 F CFA"
+    assert_select "section.bg-secondary .text-highlight", text: "0 F CFA"
+    assert_select "h1", text: "Votre diagnostic est offert"
+    assert_select "form[action='#{process_payment_diagnostic_path(d)}'] div.sticky button[data-turbo-submits-with]", count: 1
+  end
+
   test "POST process_payment unlocks a free diagnostic without an external payment" do
     sign_in @user
     d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
