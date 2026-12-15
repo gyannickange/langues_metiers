@@ -5,14 +5,15 @@ Prawn::Fonts::AFM.hide_m17n_warning = true
 
 module Diagnostics
   class GeneratePdfService
-    # Colors matching the design
-    GOLD           = "E7C873"
-    SECONDARY      = "1F4B43" # Use Dark Green instead of Navy
-    SECONDARY_DARK = "14302B" # Use even darker Green for text consistency
-    TEXT_DARK      = "111827" # Gray-900
-    TEXT_GRAY      = "6B7280" # Gray-500
-    BG_LIGHT       = "F8F9FA"
-    WHITE          = "FFFFFF"
+    # Colours matching the site palette (app/assets/tailwind/application.css)
+    ACCENT     = "B4472F" # Terracotta: accent text on light backgrounds
+    HIGHLIGHT  = "E8A33D" # Ochre: accent on indigo backgrounds, call-outs
+    BRAND      = "1E2A5A" # Indigo: brand, headings, dark cards
+    BRAND_DARK = "0F1846"
+    TEXT_DARK  = "171A2B"
+    TEXT_GRAY  = "5B6475"
+    BG_LIGHT   = "F7F3EC" # Sand
+    WHITE      = "FFFFFF"
 
     def self.call(diagnostic)
       new(diagnostic).call
@@ -50,23 +51,25 @@ module Diagnostics
       pdf.move_down 15
 
       details_row(pdf)
+      other_tracks_row(pdf)
       pdf.move_down 30
 
       quote_section(pdf)
+      disclaimer(pdf)
     end
 
     def header(pdf)
       # Badge
-      pdf.fill_color SECONDARY
+      pdf.fill_color BRAND
       pdf.fill_rounded_rectangle [ 0, pdf.cursor ], 130, 20, 10
-      pdf.fill_color GOLD
+      pdf.fill_color HIGHLIGHT
       pdf.text_box "RAPPORT DE DIAGNOSTIC", at: [ 0, pdf.cursor ], width: 130, height: 20, align: :center, valign: :center, size: 7, style: :bold
       pdf.move_down 25
 
       # Title
-      pdf.fill_color SECONDARY
+      pdf.fill_color BRAND
       pdf.text "REPOSITIONNEMENT", size: 32, style: :bold, leading: -5
-      pdf.fill_color GOLD
+      pdf.fill_color ACCENT
       pdf.text "STRATÉGIQUE", size: 32, style: :bold
 
       pdf.fill_color TEXT_GRAY
@@ -92,16 +95,16 @@ module Diagnostics
     end
 
     def participant_mini_card(pdf, label, value, highlight: false)
-      pdf.fill_color highlight ? "FFFBEB" : WHITE
-      pdf.stroke_color highlight ? "FEF3C7" : "E5E7EB"
+      pdf.fill_color highlight ? "FDF5F3" : WHITE
+      pdf.stroke_color highlight ? "F3D2CA" : "E6E0D6"
       pdf.fill_and_stroke_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 10
 
       pdf.indent(10) do
         pdf.move_down 10
-        pdf.fill_color highlight ? "D97706" : TEXT_GRAY
+        pdf.fill_color highlight ? ACCENT : TEXT_GRAY
         pdf.text label, size: 6, style: :bold
         pdf.move_down 2
-        pdf.fill_color highlight ? "78350F" : SECONDARY
+        pdf.fill_color highlight ? "4A1D14" : BRAND
         pdf.text value.to_s, size: 9, style: :bold, overflow: :shrink_to_fit
       end
     end
@@ -113,25 +116,32 @@ module Diagnostics
 
       # Dominant Card
       pdf.bounding_box([ 0, y_start ], width: width_main, height: 200) do
-        pdf.fill_color SECONDARY
+        pdf.fill_color BRAND
         pdf.fill_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 20
 
         pdf.indent(25) do
           pdf.move_down 25
-          pdf.fill_color GOLD
-          pdf.text "PROFIL DOMINANT", size: 8, style: :bold, character_spacing: 1
-          pdf.move_down 15
+          pdf.fill_color HIGHLIGHT
+          level = @results.fit_level_for(@results.primary)
+          pdf.text [ I18n.t("diagnostics.results.pdf_primary"), (level && I18n.t("diagnostics.results.pdf_fit", level: Diagnostics::FitLevel.label(level).upcase)) ].compact.join(" · "),
+                   size: 8, style: :bold, character_spacing: 1
+          if level
+            pdf.move_down 4
+            pdf.fill_color "D3D7E3"
+            pdf.text @results.sub_levels_for(@results.primary).map { |sub| "#{sub[:label]} : #{sub[:text].downcase}" }.join(" · "), size: 8
+          end
+          pdf.move_down(level ? 8 : 15)
           pdf.fill_color WHITE
           pdf.text_box @results.primary_name.upcase, at: [ 0, pdf.cursor ], width: width_main - 50, height: 55, size: 24, style: :bold, leading: -2, overflow: :shrink_to_fit
           pdf.move_down 60
-          pdf.fill_color "D1D5DB"
+          pdf.fill_color "D3D7E3"
           pdf.text_box @results.primary_description, at: [ 0, pdf.cursor ], width: width_main - 50, height: 65, size: 9, leading: 4, overflow: :shrink_to_fit
         end
 
         # Decorative tag footer
         pdf.bounding_box([ 25, 40 ], width: pdf.bounds.width - 50) do
           if @results.sectors.any?
-            pdf.fill_color GOLD
+            pdf.fill_color HIGHLIGHT
             pdf.text "SECTEURS ASSOCIÉS", size: 7, style: :bold
             pdf.move_down 5
             pdf.fill_color WHITE
@@ -144,15 +154,17 @@ module Diagnostics
       pdf.bounding_box([ width_main + 20, y_start ], width: width_side, height: 200) do
         pdf.fill_color WHITE
         pdf.fill_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 20
-        pdf.stroke_color "E5E7EB"
+        pdf.stroke_color "E6E0D6"
         pdf.stroke_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 20
 
         pdf.indent(20) do
           pdf.move_down 20
           pdf.fill_color TEXT_GRAY
-          pdf.text "PROFIL SECONDAIRE", size: 7, style: :bold, character_spacing: 1
+          level = @results.fit_level_for(@results.secondary)
+          pdf.text [ I18n.t("diagnostics.results.pdf_secondary"), (level && I18n.t("diagnostics.results.pdf_fit", level: Diagnostics::FitLevel.label(level).upcase)) ].compact.join(" · "),
+                   size: 7, style: :bold, character_spacing: 1
           pdf.move_down 30
-          pdf.fill_color SECONDARY
+          pdf.fill_color BRAND
           pdf.text_box @results.secondary_name.upcase, at: [ 0, pdf.cursor ], width: width_side - 40, height: 45, size: 18, style: :bold, leading: -1, overflow: :shrink_to_fit
           pdf.move_down 50
           pdf.fill_color TEXT_GRAY
@@ -169,22 +181,22 @@ module Diagnostics
       pdf.bounding_box([ 0, y_start ], width: width, height: 165) do
         pdf.fill_color WHITE
         pdf.fill_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 20
-        pdf.stroke_color "E5E7EB"
+        pdf.stroke_color "E6E0D6"
         pdf.stroke_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 20
 
         pdf.indent(20) do
           pdf.move_down 15
-          pdf.fill_color SECONDARY
+          pdf.fill_color BRAND
           pdf.text "FORCES PRINCIPALES", size: 14, style: :bold
           pdf.move_down 15
 
           forces = @results.key_skills.first(4)
           forces = [ "Aucune compétence clé renseignée" ] if forces.empty?
           forces.each do |force|
-            pdf.fill_color "F9FAFB"
+            pdf.fill_color "FBF9F5"
             pdf.fill_rounded_rectangle [ 0, pdf.cursor ], width - 40, 22, 5
             pdf.indent(10) do
-              pdf.fill_color SECONDARY
+              pdf.fill_color BRAND
               pdf.move_down 7
               pdf.text "• #{force.upcase}", size: 7, style: :bold
             end
@@ -195,22 +207,22 @@ module Diagnostics
 
       # Axes
       pdf.bounding_box([ width + 20, y_start ], width: width, height: 165) do
-        pdf.fill_color GOLD
+        pdf.fill_color HIGHLIGHT
         pdf.fill_rounded_rectangle [ 0, pdf.bounds.top ], pdf.bounds.width, pdf.bounds.height, 20
 
         pdf.indent(20) do
           pdf.move_down 15
-          pdf.fill_color SECONDARY
+          pdf.fill_color BRAND
           pdf.text "AXES DE DÉVELOPPEMENT", size: 13, style: :bold
           pdf.move_down 15
 
           axes = @results.development_axes.first(3)
           axes = [ "Aucun axe renseigné" ] if axes.empty?
           axes.each do |axe|
-            pdf.fill_color "FDE68A" # Lighter gold
+            pdf.fill_color "F8E3BF" # Light ochre
             pdf.fill_rounded_rectangle [ 0, pdf.cursor ], width - 40, 30, 8
             pdf.indent(10) do
-              pdf.fill_color SECONDARY
+              pdf.fill_color BRAND
               pdf.move_down 10
               pdf.text axe.upcase, size: 7, style: :bold
             end
@@ -228,11 +240,32 @@ module Diagnostics
 
       return unless @results.first_action
 
-      pdf.fill_color GOLD
+      pdf.fill_color ACCENT
       pdf.text "PREMIÈRE ACTION RECOMMANDÉE", size: 8, style: :bold, align: :center
       pdf.move_down 8
-      pdf.fill_color SECONDARY
+      pdf.fill_color BRAND
       pdf.text @results.first_action, size: 13, style: :bold, align: :center, overflow: :shrink_to_fit
+    end
+
+    def other_tracks_row(pdf)
+      tracks = @results.other_tracks
+      return if tracks.empty?
+
+      pdf.move_down 20
+      pdf.fill_color TEXT_GRAY
+      pdf.text I18n.t("diagnostics.results.pdf_other_tracks"), size: 8, style: :bold, character_spacing: 1
+      pdf.move_down 6
+      pdf.fill_color BRAND
+      tracks.each do |track|
+        level = track[:level] ? " — #{Diagnostics::FitLevel.label(track[:level])}" : ""
+        pdf.text "#{track[:career].title}#{level}", size: 10
+      end
+    end
+
+    def disclaimer(pdf)
+      pdf.move_down 16
+      pdf.fill_color TEXT_GRAY
+      pdf.text @results.disclaimer, size: 7, align: :center
     end
 
     def attach(pdf_string)

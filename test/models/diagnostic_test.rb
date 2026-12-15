@@ -52,4 +52,15 @@ class DiagnosticTest < ActiveSupport::TestCase
       assert diagnostic.in_progress?
     end
   end
+
+  test "feedback only accepts oui or pas_vraiment" do
+    diagnostic = Diagnostic.new(user: @user, feedback: "peut-etre")
+    assert_not diagnostic.valid?
+    diagnostic.feedback = "pas_vraiment"
+    assert diagnostic.valid?
+  end
+
+  test "skill_levels defaults to an empty hash" do
+    assert_equal({}, Diagnostic.create!(user: @user).skill_levels)
+  end
 end

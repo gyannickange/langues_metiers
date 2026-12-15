@@ -96,21 +96,21 @@ en:
         analytic: "Analytical Dimension"
         digital: "Digital Dimension"
         impact: "Organizational Impact"
-      footer: "These orientations are proposed based on the dominant strategic profile identified by your diagnostic."
+      footer: "These careers are suggested from your interests, what you can already do and the statements that sound like you."
       empty: "New career paths will be available here soon."
     solution:
       badge: "The Solution"
-      subtitle: "In just 20 minutes, change your vision of the future and get a concrete roadmap for your career."
+      subtitle: "In under 30 minutes, change your vision of the future and get a concrete roadmap for your career."
       report: "Restitution in the form of a personalized report."
     how_it_works:
       title: "How it works"
       steps:
         step1: "Assessment"
-        step1_desc: "You answer the structured assessment in 20 minutes."
+        step1_desc: "You answer questions about what you like doing, how you work and what you can already do. About 25 minutes, at your own pace."
         step2: "Analysis"
-        step2_desc: "The system analyzes your answers according to a proprietary strategic model."
+        step2_desc: "Your answers are compared with what each career requires: your interests, your skills and the statements that sound like you."
         step3: "Report"
-        step3_desc: "You immediately receive your personalized report with your score and trajectories."
+        step3_desc: "You immediately receive your report: how well you fit each career, and why."
 
     target:
       title: "Who is this diagnostic for?"

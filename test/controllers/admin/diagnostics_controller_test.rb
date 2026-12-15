@@ -44,12 +44,12 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
       "retained_careers" => [
         {
           "career_id" => @primary.id, "academic_field_slug" => "langues", "academic_field_score" => 80.0,
-          "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false,
+          "matched_disc_types" => [ "D" ], "disc_match_count" => 1,
           "skill_score" => 100.0, "missing_required_skills" => false, "affirmation_score" => 100.0, "final_score" => 100.0
         },
         {
           "career_id" => @secondary.id, "academic_field_slug" => "geo", "academic_field_score" => 50.0,
-          "matched_disc_types" => [], "disc_match_count" => 0, "fallback" => true,
+          "matched_disc_types" => [], "disc_match_count" => 0,
           "skill_score" => 0.0, "missing_required_skills" => true, "affirmation_score" => 0.0, "final_score" => 0.0
         }
       ]
@@ -60,7 +60,7 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "details", count: 2
     assert_includes response.body, "Filtre de personnalité"
-    assert_select "p", text: /Compétences \(40%\)/
+    assert_includes response.body, "ancien calcul 40/60"
     assert_includes response.body, "Métier 1 · « a (5/5) »"
     assert_select "[data-category='affirmation'][data-scored='true']"
   end
@@ -71,7 +71,7 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     get admin_diagnostic_path(@diagnostic)
 
     assert_response :success
-    assert_select ".bg-emerald-50", text: "confirmed"
+    assert_select ".text-success", text: "confirmed"
   end
 
   test "show renders the answer filter bar with category data attributes on each row" do
@@ -81,12 +81,12 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
       "retained_careers" => [
         {
           "career_id" => @primary.id, "academic_field_slug" => "langues", "academic_field_score" => 80.0,
-          "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false,
+          "matched_disc_types" => [ "D" ], "disc_match_count" => 1,
           "skill_score" => 100.0, "missing_required_skills" => false, "affirmation_score" => 100.0, "final_score" => 100.0
         },
         {
           "career_id" => @secondary.id, "academic_field_slug" => "geo", "academic_field_score" => 50.0,
-          "matched_disc_types" => [], "disc_match_count" => 0, "fallback" => true,
+          "matched_disc_types" => [], "disc_match_count" => 0,
           "skill_score" => 0.0, "missing_required_skills" => true, "affirmation_score" => 0.0, "final_score" => 0.0
         }
       ]
@@ -111,12 +111,12 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
       "retained_careers" => [
         {
           "career_id" => @primary.id, "academic_field_slug" => "langues", "academic_field_score" => 80.0,
-          "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false,
+          "matched_disc_types" => [ "D" ], "disc_match_count" => 1,
           "skill_score" => 100.0, "missing_required_skills" => false, "affirmation_score" => 100.0, "final_score" => 100.0
         },
         {
           "career_id" => @secondary.id, "academic_field_slug" => "geo", "academic_field_score" => 50.0,
-          "matched_disc_types" => [], "disc_match_count" => 0, "fallback" => true,
+          "matched_disc_types" => [], "disc_match_count" => 0,
           "skill_score" => 0.0, "missing_required_skills" => true, "affirmation_score" => 0.0, "final_score" => 0.0
         }
       ]
@@ -139,5 +139,71 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     get admin_diagnostic_path(@diagnostic)
 
     assert_response :success
+  end
+
+  test "show summarises the finalists, the rule, the quality checks and the candidate's answer" do
+    career = Career.create!(title: "Traducteur #{SecureRandom.hex(3)}", status: :published)
+    d = Diagnostic.create!(
+      user: @user, status: :paid, feedback: "oui",
+      score_data: {
+        "retained_careers" => [ { "career_id" => career.id, "academic_field_score" => 75.0, "skill_score" => 75.0,
+                                  "affirmation_score" => 70.0, "affirmation_level" => "forte",
+                                  "skills_ready" => true, "fit_level" => "tres_forte" } ],
+        "ranking_rule" => "affinite_puis_competences",
+        "quality" => { "straight_lining_steps" => [], "reverse_items_consistent" => 7, "reverse_items_total" => 8,
+                       "duration_minutes" => 24, "needs_review" => false }
+      }
+    )
+
+    get admin_diagnostic_path(d)
+
+    assert_response :success
+    assert_select "h2", text: "Adéquation des finalistes"
+    assert_match(/Classement par affinité/, response.body)
+    assert_match(/Déjà là/, response.body)
+    assert_match(/7 sur 8/, response.body)
+    assert_match(/Oui, tout à fait/, response.body)
+    assert_no_match(/Pondération|points finaux/, response.body)
+  end
+
+  test "show audits a new-method diagnostic with levels and the new rules" do
+    @diagnostic.update!(score_data: {
+      "dominant_disc_types"      => [ "D" ],
+      "dominant_academic_fields" => [ "langues", "geo", "socio" ],
+      "ranking_rule"             => "affinite_puis_competences",
+      "retained_careers" => [
+        { "career_id" => @primary.id, "academic_field_slug" => "langues", "academic_field_score" => 80.0,
+          "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "skill_score" => 100.0, "affirmation_score" => 100.0,
+          "affirmation_level" => "tres_forte", "skills_ready" => true, "fit_level" => "tres_forte" },
+        { "career_id" => @secondary.id, "academic_field_slug" => "geo", "academic_field_score" => 50.0,
+          "matched_disc_types" => [], "disc_match_count" => 0, "skill_score" => 0.0, "affirmation_score" => 25.0,
+          "affirmation_level" => "a_explorer", "skills_ready" => false, "fit_level" => "a_explorer" }
+      ]
+    })
+
+    get admin_diagnostic_path(@diagnostic)
+
+    assert_response :success
+    assert_includes response.body, "Départage dans une filière"
+    assert_includes response.body, "Classe les métiers"
+    assert_no_match(/points finaux|Compétences \(40%\)|Filtre de personnalité|bonus au score/, response.body)
+  end
+
+  test "show keeps the former rules for a legacy diagnostic" do
+    @diagnostic.update!(score_data: {
+      "dominant_disc_types" => [ "D" ], "dominant_academic_fields" => [ "langues" ],
+      "retained_careers" => [
+        { "career_id" => @primary.id, "academic_field_score" => 80.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1,
+          "skill_score" => 100.0, "affirmation_score" => 100.0, "final_score" => 100.0 },
+        { "career_id" => @secondary.id, "academic_field_score" => 50.0, "matched_disc_types" => [], "disc_match_count" => 0,
+          "skill_score" => 0.0, "affirmation_score" => 0.0, "final_score" => 0.0 }
+      ]
+    })
+
+    get admin_diagnostic_path(@diagnostic)
+
+    assert_response :success
+    assert_includes response.body, "ancien calcul 40/60"
+    assert_includes response.body, "40% du score final"
   end
 end

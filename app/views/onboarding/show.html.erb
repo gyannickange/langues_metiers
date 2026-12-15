@@ -3,7 +3,7 @@
 <% label_classes = "mb-2 block text-sm font-semibold text-secondary" %>
 <% control_classes = "block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 placeholder:text-gray-500 shadow-sm transition-colors focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary-600 focus:ring-offset-1 sm:text-sm" %>
 
-<main class="flex min-h-screen items-center justify-center bg-sidebar px-4 py-8 font-sans selection:bg-primary-500 selection:text-secondary sm:px-6 sm:py-10 lg:px-8">
+<main class="flex min-h-screen items-center justify-center bg-sidebar px-4 py-8 font-sans selection:bg-primary-500 selection:text-primary-foreground sm:px-6 sm:py-10 lg:px-8">
   <div class="w-full max-w-2xl">
     <div class="mb-6 flex justify-center">
       <%= link_to root_path, class: "rounded-lg text-3xl font-extrabold tracking-tight text-secondary focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-4", aria: { label: "Accueil Insertrix" } do %>
@@ -83,9 +83,24 @@
               <p id="employment-status-error" class="mt-1.5 text-sm text-red-700"><%= current_user.errors[:employment_status].to_sentence %></p>
             <% end %>
           </div>
+
+          <fieldset class="sm:col-span-2">
+            <legend class="<%= label_classes %>"><%= t("onboarding.priority.legend") %> <span class="font-normal text-gray-500"><%= t("onboarding.priority.optional") %></span></legend>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <% User.priority_options.each do |label, value| %>
+                <label class="inline-flex min-h-11 cursor-pointer items-center rounded-full border-2 border-border px-4 text-sm font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-secondary">
+                  <%= f.radio_button :priority, value, class: "sr-only" %>
+                  <%= label %>
+                </label>
+              <% end %>
+            </div>
+            <% if current_user.errors[:priority].any? %>
+              <p class="mt-1.5 text-sm text-red-700"><%= current_user.errors[:priority].to_sentence %></p>
+            <% end %>
+          </fieldset>
         </div>
 
-        <button type="submit" class="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-5 py-3 font-bold text-secondary shadow-sm transition-colors hover:bg-primary-600 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2">
+        <button type="submit" class="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary-600 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2">
           <span>Enregistrer et continuer</span>
           <svg class="ml-3 h-5 w-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0-7 7m7-7H3"></path>

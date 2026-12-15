@@ -1,0 +1,62 @@
+<%# locals: (diagnostic:) %>
+<% data = diagnostic.score_data.is_a?(Hash) ? diagnostic.score_data : {} %>
+<% finalists = Array(data["retained_careers"]).select { |entry| entry.is_a?(Hash) && entry.key?("fit_level") } %>
+<% if finalists.any? %>
+  <% scope = "admin.diagnostic_method.summary" %>
+  <% careers = Career.where(id: finalists.map { |entry| entry["career_id"] }).index_by { |career| career.id.to_s } %>
+  <% quality = data["quality"].is_a?(Hash) ? data["quality"] : {} %>
+  <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-6">
+    <h2 class="text-lg font-bold text-slate-900"><%= t("#{scope}.title") %></h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-slate-500">
+            <th class="py-2 pr-4"><%= t("#{scope}.career") %></th>
+            <th class="pr-4"><%= t("#{scope}.field_interest") %></th>
+            <th class="pr-4"><%= t("#{scope}.affinity") %></th>
+            <th class="pr-4"><%= t("#{scope}.skills") %></th>
+            <th><%= t("#{scope}.level") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% finalists.each_with_index do |entry, rank| %>
+            <tr class="border-t border-slate-100">
+              <td class="py-2 pr-4 font-semibold text-slate-800">
+                <%= careers[entry["career_id"].to_s]&.title %>
+                <% if rank < 2 %><span class="ml-2 text-xs text-slate-500"><%= t(rank.zero? ? "#{scope}.primary" : "#{scope}.complementary") %></span><% end %>
+              </td>
+              <td class="pr-4"><%= entry["academic_field_score"].to_f.round %></td>
+              <td class="pr-4 font-bold"><%= entry["affirmation_score"].to_f.round %></td>
+              <td class="pr-4 whitespace-nowrap"><%= entry["skill_score"].to_f.round %> <span class="text-xs text-slate-500">· <%= Diagnostics::FitLevel.skills_label(entry["skills_ready"]) %></span></td>
+              <td><%= render "diagnostics/fit_badge", level: entry["fit_level"], prefix: false %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-slate-500"><%= Diagnostics::FitLevel.rule %> <%= t("#{scope}.rule_suffix") %></p>
+
+    <dl class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
+      <div>
+        <dt class="text-slate-500"><%= t("#{scope}.straight_lining") %></dt>
+        <dd class="font-semibold"><%= Array(quality["straight_lining_steps"]).map { |step| t("#{scope}.steps.#{step}", default: step.to_s) }.presence&.join(", ") || t("#{scope}.no") %></dd>
+      </div>
+      <div>
+        <dt class="text-slate-500"><%= t("#{scope}.reverse_items") %></dt>
+        <dd class="font-semibold"><%= t("#{scope}.reverse_count", consistent: quality["reverse_items_consistent"].to_i, total: quality["reverse_items_total"].to_i) %></dd>
+      </div>
+      <div>
+        <dt class="text-slate-500"><%= t("#{scope}.duration") %></dt>
+        <dd class="font-semibold"><%= quality["duration_minutes"] ? t("#{scope}.minutes", count: quality["duration_minutes"]) : "—" %></dd>
+      </div>
+    </dl>
+
+    <p class="text-sm">
+      <span class="text-slate-500"><%= t("#{scope}.feedback") %></span>
+      <strong><%= t("#{scope}.feedback_values.#{diagnostic.feedback.presence || "none"}") %></strong>
+    </p>
+    <% if quality["needs_review"] %>
+      <p class="rounded-lg bg-fit-explore-bg px-3 py-2 text-sm font-semibold text-fit-explore"><%= t("#{scope}.needs_review") %></p>
+    <% end %>
+  </section>
+<% end %>

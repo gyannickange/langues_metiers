@@ -227,21 +227,21 @@ fr:
         analytic: "Dimension Analytique"
         digital: "Dimension Digitale"
         impact: "Impact Organisationnel"
-      footer: "Ces orientations sont proposées en fonction du profil stratégique dominant identifié par ton diagnostic."
+      footer: "Ces métiers sont proposés selon tes intérêts, ce que tu sais déjà faire et les affirmations qui te ressemblent."
       empty: "De nouveaux métiers seront bientôt disponibles ici."
     solution:
       badge: "La Solution"
-      subtitle: "En quelques minutes seulement, change ta vision de l'avenir et obtiens une roadmap concrète pour ta carrière."
+      subtitle: "En moins de 30 minutes, change ta vision de l'avenir et obtiens une roadmap concrète pour ta carrière."
       report: "Restitution sous forme de rapport personnalisé."
     how_it_works:
       title: "Comment ça fonctionne"
       steps:
         step1: "Évaluation"
-        step1_desc: "Tu réponds à l'évaluation structurée en quelques minutes."
+        step1_desc: "Tu réponds à des questions sur ce que tu aimes faire, ta façon de travailler et ce que tu sais déjà faire. Environ 25 minutes, à ton rythme."
         step2: "Analyse"
-        step2_desc: "Le système analyse tes réponses selon un modèle stratégique propriétaire."
+        step2_desc: "Tes réponses sont comparées aux exigences de chaque métier : tes intérêts, tes compétences et les affirmations qui te ressemblent."
         step3: "Rapport"
-        step3_desc: "Tu reçois immédiatement ton rapport personnalisé avec ton score et tes trajectoires."
+        step3_desc: "Tu reçois immédiatement ton rapport : ton niveau d'adéquation avec chaque métier, et pourquoi."
     target:
       title: "À qui s'adresse ce diagnostic ?"
       subtitle: "Que tu sois au début ou déjà en poste, ce diagnostic est l'outil indispensable pour clarifier ta valeur ajoutée."

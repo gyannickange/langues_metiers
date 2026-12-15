@@ -12,7 +12,7 @@
     <%= javascript_importmap_tags %>
   </head>
   <body class="font-sans antialiased">
-    <main class="relative min-h-screen overflow-hidden bg-secondary text-white flex items-center justify-center px-6 py-16">
+    <main class="surface-dark relative min-h-screen overflow-hidden bg-secondary text-white flex items-center justify-center px-6 py-16">
       <%= render "shared/animated_decorations" %>
 
       <div class="relative z-10 w-full max-w-lg text-center">
@@ -30,7 +30,7 @@
           </span>
 
           <div class="relative">
-            <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-secondary-900 shadow-[0_15px_40px_rgba(231,200,115,0.35)]">
+            <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_15px_40px_rgba(180,71,47,0.35)]">
               <%= lucide_icon @icon, class: "w-8 h-8" %>
             </div>
 

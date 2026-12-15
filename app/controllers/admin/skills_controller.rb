@@ -54,7 +54,7 @@ module Admin
 
       # Only allow a list of trusted parameters through.
       def skill_params
-        params.require(:skill).permit(:name, :description, :position)
+        params.require(:skill).permit(:name, :description, :position, :situation)
       end
   end
 end

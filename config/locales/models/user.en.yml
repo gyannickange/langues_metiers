@@ -10,3 +10,11 @@ en:
         uid: "UID"
         otp_code: "OTP Code"
         otp_sent_at: "OTP sent at"
+        priority: "Priority"
+    enums:
+      user:
+        priority:
+          emploi_rapide: "Find a job quickly"
+          passion: "Do a job I am passionate about"
+          international: "Work internationally"
+          entreprendre: "Start my own business"

@@ -2,7 +2,12 @@ module Diagnostics
   class PreScoringService
     class InsufficientCareersError < StandardError; end
 
-    RETAINED_CAREERS_COUNT = 2
+    FIELDS_COUNT     = 3
+    DISC_TYPES_COUNT = 2
+    FINALISTS_COUNT  = 5
+    MIN_FINALISTS    = 2
+    # Finalists taken from the 1st, 2nd and 3rd academic field.
+    QUOTAS = [ 2, 2, 1 ].freeze
 
     def self.call(diagnostic)
       new(diagnostic).call
@@ -16,11 +21,11 @@ module Diagnostics
       academic_field_scores = dimension_scores(kind: "interest")
       disc_scores           = dimension_scores(kind: "disc")
 
-      dominant_academic_fields = top_dimensions(academic_field_scores)
-      dominant_disc_types      = top_dimensions(disc_scores)
+      dominant_academic_fields = top_dimensions(academic_field_scores, FIELDS_COUNT)
+      dominant_disc_types      = top_dimensions(disc_scores, DISC_TYPES_COUNT)
 
-      pool_a = Career.diagnostic.published.where(academic_field_slug: dominant_academic_fields).to_a
-      raise InsufficientCareersError, "Not enough careers for the dominant academic fields" if pool_a.size < RETAINED_CAREERS_COUNT
+      pool = Career.diagnostic.published.where(academic_field_slug: dominant_academic_fields).to_a
+      raise InsufficientCareersError, "Not enough careers for the dominant academic fields" if pool.size < MIN_FINALISTS
 
       @diagnostic.update!(
         score_data: {
@@ -28,7 +33,7 @@ module Diagnostics
           "disc_scores"              => disc_scores,
           "dominant_academic_fields" => dominant_academic_fields,
           "dominant_disc_types"      => dominant_disc_types,
-          "retained_careers"         => retained_careers(pool_a, dominant_disc_types, academic_field_scores)
+          "retained_careers"         => finalists(pool, dominant_academic_fields, dominant_disc_types, academic_field_scores)
         }
       )
     end
@@ -54,54 +59,42 @@ module Diagnostics
       end
     end
 
-    def top_dimensions(scores)
-      # Secondary sort key (dimension name) makes the top-2 cutoff deterministic on ties —
-      # Array#sort_by isn't guaranteed stable, and a tie here changes which fields/types
-      # actually govern the rest of the pipeline, not just their display order.
-      scores.sort_by { |dimension, score| [ -score, dimension ] }.first(RETAINED_CAREERS_COUNT).map(&:first)
+    # The dimension name is a secondary key so ties always resolve the same way.
+    def top_dimensions(scores, count)
+      scores.sort_by { |dimension, score| [ -score, dimension ] }.first(count).map(&:first)
     end
 
-    def retained_careers(pool_a, dominant_disc_types, academic_field_scores)
-      scored_pool_a = pool_a.map do |career|
+    def finalists(pool, dominant_fields, dominant_disc_types, academic_field_scores)
+      entries = pool.map do |career|
         matched = career.disc_types & dominant_disc_types
         {
-          career:                career,
-          matched_disc_types:    matched,
-          disc_match_count:      matched.size,
-          academic_field_score:  academic_field_scores[career.academic_field_slug].to_f
+          career:               career,
+          matched_disc_types:   matched,
+          disc_match_count:     matched.size,
+          academic_field_score: academic_field_scores[career.academic_field_slug].to_f
         }
       end
 
-      pool_b = scored_pool_a.select { |entry| entry[:disc_match_count].positive? }
-
-      fallback_ids = []
-      if pool_b.size < RETAINED_CAREERS_COUNT
-        already_in_b = pool_b.map { |entry| entry[:career].id }
-        ranked_a     = scored_pool_a.sort_by { |entry| ranking_key(entry) }
-        additions    = ranked_a.reject { |entry| already_in_b.include?(entry[:career].id) }.first(RETAINED_CAREERS_COUNT - pool_b.size)
-        fallback_ids = additions.map { |entry| entry[:career].id }
-        pool_b      += additions
+      # Within a field DISC only breaks ties; it never removes a career.
+      by_field = entries.group_by { |entry| entry[:career].academic_field_slug }
+      picked = dominant_fields.each_with_index.flat_map do |slug, rank|
+        Array(by_field[slug]).sort_by { |entry| ranking_key(entry) }.first(QUOTAS.fetch(rank, 0))
       end
+      rest = (entries - picked).sort_by { |entry| ranking_key(entry) }
 
-      pool_b
-        .sort_by { |entry| ranking_key(entry) }
-        .first(RETAINED_CAREERS_COUNT)
-        .map do |entry|
-          {
-            "career_id"            => entry[:career].id,
-            "academic_field_slug"  => entry[:career].academic_field_slug,
-            "academic_field_score" => entry[:academic_field_score],
-            "matched_disc_types"   => entry[:matched_disc_types],
-            "disc_match_count"     => entry[:disc_match_count],
-            "fallback"             => fallback_ids.include?(entry[:career].id)
-          }
-        end
+      (picked + rest).first(FINALISTS_COUNT).sort_by { |entry| ranking_key(entry) }.map do |entry|
+        {
+          "career_id"            => entry[:career].id,
+          "academic_field_slug"  => entry[:career].academic_field_slug,
+          "academic_field_score" => entry[:academic_field_score],
+          "matched_disc_types"   => entry[:matched_disc_types],
+          "disc_match_count"     => entry[:disc_match_count]
+        }
+      end
     end
 
-    # Deterministic tiebreak: career_id as the final sort key ensures a tie on
-    # disc_match_count/academic_field_score doesn't depend on unordered DB row order.
     def ranking_key(entry)
-      [ -entry[:disc_match_count], -entry[:academic_field_score], entry[:career].id.to_s ]
+      [ -entry[:academic_field_score], -entry[:disc_match_count], entry[:career].id.to_s ]
     end
   end
 end

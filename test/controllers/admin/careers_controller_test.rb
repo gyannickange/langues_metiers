@@ -108,4 +108,15 @@ class Admin::CareersControllerTest < ActionDispatch::IntegrationTest
 
     assert_not_includes response.body, "aucune compétence requise renseignée"
   end
+
+  test "update stores reverse affirmations from 1-based numbers typed by the admin" do
+    patch admin_career_path(@metier), params: { career: {
+      affirmations_text: "Une\nDeux\nTrois\nQuatre",
+      reverse_affirmation_numbers_text: "4, x 0"
+    } }
+
+    assert_redirected_to admin_careers_path
+    assert_equal [ 3 ], @metier.reload.reverse_affirmation_indexes
+    assert_equal "4", @metier.reverse_affirmation_numbers_text
+  end
 end

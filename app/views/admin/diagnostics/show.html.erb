@@ -29,7 +29,7 @@
         icon: :info,
         show_border: true,
         items: [
-          { label: "Statut", value: render("shared/badge", label: @diagnostic.status, color: @diagnostic.completed? ? :green : :gray) },
+          { label: "Statut", value: render("shared/badge", label: @diagnostic.status, color: (@diagnostic.completed? || @diagnostic.paid?) ? :green : (@diagnostic.in_progress? ? :blue : :orange)) },
           { label: "Utilisateur", value: @diagnostic.user&.email },
           { label: "Créé le", value: l(@diagnostic.created_at, format: :short) }
         ] %>
@@ -55,6 +55,7 @@
         ] %>
   </div>
 
+  <%= render "admin/diagnostics/method_summary", diagnostic: @diagnostic %>
   <%= render "admin/diagnostics/score_overview", attribution: @attribution %>
 
   <!-- Answer audit -->
@@ -154,7 +155,7 @@
                   <div>
                     <p class="text-xs font-bold uppercase tracking-wide text-amber-700">Affirmation validée</p>
                     <p class="mt-1 font-bold leading-6 text-slate-800"><%= row[:label] %> · « <%= row[:text] %> »</p>
-                    <p class="mt-2 text-sm text-slate-600">Cette validation a ajouté un bonus au score du métier concerné.</p>
+                    <p class="mt-2 text-sm text-slate-600"><%= @attribution.legacy? ? "Cette validation a ajouté un bonus au score du métier concerné." : t("admin.diagnostic_method.audit.answer_counts") %></p>
                   </div>
                 </div>
               </article>

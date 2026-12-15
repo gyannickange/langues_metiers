@@ -40,4 +40,25 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     get admin_root_path
     assert_redirected_to new_user_session_path
   end
+
+  test "dashboard shows the diagnostic quality indicators" do
+    user = User.create!(email: "kpi#{SecureRandom.hex(3)}@test.com", password: "password123")
+    Diagnostic.create!(user: user, status: :paid, completed_at: Time.current, feedback: "pas_vraiment",
+                       score_data: { "retained_careers" => [ { "fit_level" => "tres_forte" } ],
+                                     "quality" => { "needs_review" => true } })
+    Diagnostic.create!(user: user, status: :paid, completed_at: Time.current, feedback: "oui",
+                       score_data: { "retained_careers" => [ { "fit_level" => "forte" } ], "quality" => { "needs_review" => false } })
+
+    get admin_root_path
+
+    assert_select "h2", text: "Qualité du diagnostic"
+    assert_select "#quality-positive-feedback", text: "50 %"
+    assert_select "#quality-needs-review", text: "1"
+    assert_select "#quality-disagreements", text: "1"
+  end
+
+  test "dashboard shows no positive-feedback rate before any answer" do
+    get admin_root_path
+    assert_select "#quality-positive-feedback", text: "—"
+  end
 end

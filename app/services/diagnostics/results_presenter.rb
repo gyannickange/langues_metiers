@@ -60,7 +60,7 @@ module Diagnostics
         factors << {
           key: :disc,
           title: "Votre manière de travailler",
-          text: "Votre profil met en avant #{dominant_disc.to_sentence}, ce qui donne une indication sur l’environnement de travail dans lequel vous pouvez être à l’aise."
+          text: I18n.t("diagnostics.results.disc_factor", types: dominant_disc.to_sentence)
         }
       end
 
@@ -100,7 +100,37 @@ module Diagnostics
     def score_explanation_available?
       score_data = diagnostic.score_data
       score_data.is_a?(Hash) && score_data["retained_careers"].is_a?(Array) &&
-        score_data["retained_careers"].any? { |entry| entry.is_a?(Hash) && entry.key?("final_score") }
+        score_data["retained_careers"].any? { |entry| entry.is_a?(Hash) && (entry.key?("final_score") || entry.key?("fit_level")) }
+    end
+
+    def disclaimer = I18n.t("diagnostics.results.disclaimer")
+
+    def priority_label
+      diagnostic.user&.priority_label
+    end
+
+    def fit_level_for(career)
+      entry_for(career)&.dig("fit_level")
+    end
+
+    # Two dimensions shown side by side, never added up.
+    def sub_levels_for(career)
+      entry = entry_for(career)
+      return [] unless entry&.key?("fit_level")
+
+      [
+        { label: I18n.t("diagnostics.results.affinity_label"), text: Diagnostics::FitLevel.label(entry["affirmation_level"]) },
+        { label: I18n.t("diagnostics.results.skills_label"),   text: Diagnostics::FitLevel.skills_label(entry["skills_ready"]) }
+      ]
+    end
+
+    def other_tracks
+      ids = Array(score_data_hash["other_tracks"])
+      careers = Career.where(id: ids).index_by { |career| career.id.to_s }
+      ids.filter_map do |id|
+        career = careers[id.to_s]
+        { career: career, level: fit_level_for(career) } if career
+      end
     end
 
     def answer_summary
@@ -118,6 +148,16 @@ module Diagnostics
     end
 
     private
+
+    def score_data_hash
+      diagnostic.score_data.is_a?(Hash) ? diagnostic.score_data : {}
+    end
+
+    def entry_for(career)
+      return nil unless career
+
+      Array(score_data_hash["retained_careers"]).find { |entry| entry.is_a?(Hash) && entry["career_id"].to_s == career.id.to_s }
+    end
 
     def academic_field_name(slug)
       return nil if slug.blank?

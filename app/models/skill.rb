@@ -9,4 +9,9 @@ class Skill < ApplicationRecord
   has_many :users, through: :user_skills
 
   validates :name, presence: true
+
+  # Sentence shown to the candidate at the skills step, instead of the skill name.
+  def situation_text
+    situation.presence || name
+  end
 end

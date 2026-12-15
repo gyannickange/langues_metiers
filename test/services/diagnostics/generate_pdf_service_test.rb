@@ -54,4 +54,15 @@ class Diagnostics::GeneratePdfServiceTest < ActiveSupport::TestCase
     assert sparse_diagnostic.reload.pdf_generated?
     assert sparse_diagnostic.pdf_report.download.start_with?("%PDF")
   end
+
+  test "the PDF palette follows the site tokens" do
+    css = Rails.root.join("app/assets/tailwind/application.css").read
+    root = css[/^:root\s*\{(.*?)^\}/m, 1]
+    token = ->(name) { root[/--#{name}:\s*#([0-9a-fA-F]{6})\s*;/, 1].upcase }
+
+    assert_equal token.("primary"),    Diagnostics::GeneratePdfService::ACCENT
+    assert_equal token.("highlight"),  Diagnostics::GeneratePdfService::HIGHLIGHT
+    assert_equal token.("secondary"),  Diagnostics::GeneratePdfService::BRAND
+    assert_equal token.("background"), Diagnostics::GeneratePdfService::BG_LIGHT
+  end
 end

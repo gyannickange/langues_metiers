@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       get  :results
       get  :pdf_status
       get  :download_pdf
+      post :feedback
     end
   end
 

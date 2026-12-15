@@ -45,6 +45,8 @@
 
     <%= render partial: "shared/form_field", locals: { form: f, field: :affirmations_text, label: "Affirmations (une par ligne)", type: "text_area", rows: 6, placeholder: "Une affirmation par ligne..." } %>
 
+    <%= render partial: "shared/form_field", locals: { form: f, field: :reverse_affirmation_numbers_text, label: t("admin.diagnostic_method.reverse_affirmations_label"), type: "text", placeholder: t("admin.diagnostic_method.reverse_affirmations_placeholder") } %>
+
     <%= render partial: "shared/form_field", locals: { form: f, field: :first_action, label: "Première action", type: "text_area", rows: 3 } %>
 
     <%= render partial: "shared/form_field", locals: { form: f, field: :premium_pitch, label: "Pitch premium", type: "text_area", rows: 3 } %>

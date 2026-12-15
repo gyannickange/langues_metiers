@@ -10,3 +10,11 @@ fr:
         uid: "ID Unique"
         otp_code: "Code OTP"
         otp_sent_at: "OTP envoyé le"
+        priority: "Priorité"
+    enums:
+      user:
+        priority:
+          emploi_rapide: "Trouver un emploi rapidement"
+          passion: "Faire un métier qui me passionne"
+          international: "Travailler à l'international"
+          entreprendre: "Créer mon activité"

@@ -1,32 +1,25 @@
 <%# app/views/diagnostics/validation.html.erb %>
 <div class="max-w-2xl mx-auto px-4 py-8">
   <div class="mb-8">
-    <p class="text-xs font-bold uppercase text-[var(--color-primary)] mb-2">Étape 4 sur 4</p>
-    <h1 class="text-2xl font-bold text-slate-800">Ces métiers vous correspondent-ils ?</h1>
-    <p class="text-slate-500 mt-1">Évaluez chaque affirmation de 1 (pas du tout moi) à 5 (tout à fait moi).</p>
+    <p class="text-xs font-bold uppercase text-[var(--color-primary)] mb-2"><%= t("diagnostics.validation.step") %></p>
+    <h1 class="text-2xl font-bold text-slate-800"><%= t("diagnostics.validation.title") %></h1>
+    <p class="text-slate-500 mt-1"><%= t("diagnostics.validation.intro") %></p>
   </div>
 
   <%= form_with url: submit_validation_diagnostic_path(@diagnostic), method: :post, data: { turbo: false } do |f| %>
-    <div class="space-y-8">
-      <% @top_careers.each do |career| %>
-        <div>
-          <h2 class="text-lg font-bold text-slate-800 mb-4"><%= career.title %></h2>
-          <div class="space-y-4">
-            <% career.affirmations.each_with_index do |affirmation, index| %>
-              <%= render "likert_question",
-                    name: "affirmations[#{career.id}][#{index}]",
-                    text: affirmation,
-                    index: index,
-                    current_value: nil %>
-            <% end %>
-          </div>
-        </div>
+    <div class="space-y-4">
+      <% @affirmation_items.each_with_index do |item, position| %>
+        <%= render "likert_question",
+              name: "affirmations[#{item.career_id}][#{item.index}]",
+              text: item.text,
+              index: position,
+              current_value: nil %>
       <% end %>
     </div>
 
     <div class="mt-8">
-      <%= f.submit "Confirmer et continuer vers le paiement",
-            class: "diagnostic-action w-full min-h-12 py-4 bg-[var(--color-primary)] text-secondary-900 font-bold rounded-xl hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-700 focus-visible:ring-offset-2 transition-colors cursor-pointer" %>
+      <%= f.submit t("diagnostics.validation.submit"),
+            class: "diagnostic-action w-full min-h-12 py-4 bg-[var(--color-primary)] text-primary-foreground font-bold rounded-xl hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-700 focus-visible:ring-offset-2 transition-colors cursor-pointer" %>
     </div>
   <% end %>
 </div>

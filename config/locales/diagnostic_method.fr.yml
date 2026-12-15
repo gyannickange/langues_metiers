@@ -1,0 +1,161 @@
+---
+fr:
+  admin:
+    diagnostic_method:
+      reverse_affirmations_label: Numéros des affirmations inversées
+      reverse_affirmations_placeholder: 'Ex : 4'
+      situation_label: Situation montrée au candidat
+      situation_placeholder: 'Ex : Présenter un projet devant un groupe.'
+      audit:
+        affinity_row: Affinité (affirmations)
+        interest_no_contribution: Cette filière ne fait pas partie des 3 filières dominantes retenues.
+        skill_no_contribution: Les compétences sont évaluées par situation à l’étape compétences, sur 4 niveaux.
+        disc_text: Type DISC %{type} en commun
+        disc_rule: Départage dans une filière
+        disc_tooltip: 'Ce métier partage le type dominant %{type} de l’utilisateur : à intérêt égal dans sa filière, cela l’a avantagé. Le DISC n’écarte aucun métier.'
+        interest_rule: Choix des finalistes
+        interest_tooltip: Ce métier appartient à l’une des 3 filières académiques dominantes de l’utilisateur.
+        key_point: 'Pas de score combiné : les métiers sont classés par affinité, les compétences départagent et donnent le niveau. La filière choisit les finalistes ; le DISC ne départage que deux métiers d''une même filière.'
+        rules:
+        - title: Filière académique
+          label: Choix des finalistes
+          description: Les 3 filières les plus fortes donnent les 5 finalistes.
+        - title: DISC
+          label: Départage dans une filière
+          description: N'écarte aucun métier ; décrit le style de travail.
+        - title: Affinité
+          label: Classe les métiers
+          description: Moyenne des notes de 1 à 5 données aux affirmations du métier, ramenée sur 100.
+        - title: Compétences
+          label: Départagent et donnent le niveau
+          description: Moyenne des niveaux déclarés (de « Jamais fait » à « Avec aisance ») sur les compétences requises.
+        affinity: Affinité
+        skills: Compétences
+        legacy_total: ancien calcul 40/60
+        legacy_points: "%{points} pts (ancien calcul)"
+        answer_counts: Cette réponse compte dans l'affinité avec le métier concerné.
+      summary:
+        title: Adéquation des finalistes
+        career: Métier
+        field_interest: Intérêt filière
+        affinity: Affinité
+        skills: Compétences
+        level: Niveau
+        primary: Principal
+        complementary: Complémentaire
+        rule_suffix: Le candidat ne voit que les niveaux.
+        straight_lining: Même réponse partout
+        'no': Non
+        reverse_items: Questions inversées cohérentes
+        reverse_count: "%{consistent} sur %{total}"
+        duration: Durée
+        minutes: "%{count} min"
+        feedback: 'Avis du candidat :'
+        feedback_values:
+          oui: Oui, tout à fait
+          pas_vraiment: Pas vraiment
+          none: Pas encore donné
+        needs_review: Profil à vérifier
+        steps:
+          interest: intérêts
+          disc: style de travail
+          validation: affirmations
+      quality:
+        title: Qualité du diagnostic
+        positive: Avis positifs
+        positive_hint: "« Le métier principal vous parle-t-il ? » = Oui"
+        needs_review: Profils à vérifier
+        needs_review_hint: Même réponse partout, questions inversées contredites ou passage trop rapide
+        disagreements: Désaccords à étudier
+        disagreements_hint: "« Pas vraiment » sur un métier principal « Très forte » : sert à calibrer les seuils"
+        primary_levels: Niveau du métier principal
+        forte_hint: "« Forte » = le métier attire, des compétences sont à développer."
+  diagnostics:
+    fit_levels:
+      tres_forte: Très forte
+      forte: Forte
+      a_explorer: À explorer
+      badge_prefixed: Adéquation %{level}
+      skills_ready: Déjà là
+      skills_to_develop: À développer
+      rule: 'Classement par affinité ; à égalité, les compétences départagent. Affinité ≥ %{affinity_min} et compétences ≥ %{skills_min} : « Très forte ». Affinité ≥ %{affinity_min} et compétences < %{skills_min} : « Forte, compétences à développer ». Affinité < %{affinity_min} : « À explorer ». Seuils à calibrer.'
+    skill_scale:
+      levels:
+      - Jamais fait
+      - Avec de l'aide
+      - Seul(e)
+      - Avec aisance
+    skills:
+      step: Étape 3 sur 4
+      title: Ce que vous savez faire
+      intro: Pour chaque situation, indiquez jusqu'où vous savez déjà le faire. Il n'y a pas de bonne réponse.
+      empty: Aucune situation à évaluer à cette étape. Vous pouvez continuer directement.
+      submit: Continuer →
+      incomplete: Veuillez répondre à toutes les situations.
+    validation:
+      step: Étape 4 sur 4
+      title: Ces affirmations vous ressemblent-elles ?
+      intro: Évaluez chaque affirmation de 1 (pas du tout moi) à 5 (tout à fait moi).
+      submit: Confirmer et continuer vers le paiement
+    results:
+      primary_label: Métier principal
+      secondary_label: Métier complémentaire
+      affinity_label: Affinité avec le métier
+      skills_label: Compétences
+      disc_factor: 'Votre façon de travailler met en avant %{types}. Elle décrit votre style : elle n’a écarté aucun métier.'
+      disclaimer: 'Ce diagnostic est une aide à la réflexion, pas un test psychologique. Il repose sur vos réponses du jour : parlez-en avec un conseiller avant de décider.'
+      other_tracks_title: Autres pistes à explorer
+      other_tracks_forte_hint: Vous attire · compétences à développer
+      other_tracks_rule: 'Vos métiers sont classés selon ce qui vous attire le plus. Vos compétences ne changent pas l''ordre, sauf à égalité : elles indiquent si vous pouvez viser le métier dès maintenant ou s''il faut d''abord vous former.'
+      priority_title: Votre priorité
+      priority_note: 'Gardez-la en tête en lisant ces pistes : elle n''a pas changé le classement des métiers.'
+      feedback_question: Le métier principal vous parle-t-il ?
+      feedback_yes: Oui, tout à fait
+      feedback_no: Pas vraiment
+      feedback_thanks: Merci, votre avis est enregistré.
+      feedback_notice: Merci pour votre avis.
+      pdf_primary: MÉTIER PRINCIPAL
+      pdf_secondary: MÉTIER COMPLÉMENTAIRE
+      pdf_fit: ADÉQUATION %{level}
+      pdf_other_tracks: AUTRES PISTES À EXPLORER
+    interest_scale:
+      low: Je n'aimerais pas du tout
+      high: J'aimerais beaucoup
+      intro: Pour chaque activité, indiquez si vous aimeriez la faire, de 1 (je n'aimerais pas du tout) à 5 (j'aimerais beaucoup).
+  onboarding:
+    priority:
+      legend: Ce qui compte le plus pour vous
+      optional: "(facultatif)"
+  home:
+    method:
+      solution_items:
+      - Ton métier principal et un métier complémentaire
+      - Ce que tu sais déjà faire
+      - Trois autres pistes à explorer
+      - Pourquoi ces métiers te correspondent
+      sample_primary: Chargé de communication internationale
+      sample_complementary: Traducteur
+      sample_other_tracks:
+      - Analyste en intelligence culturelle
+      - Localisation Manager
+      - UX Writer
+      affinity: Affinité
+      skills: Compétences
+      complementary: Complémentaire
+      primary: Métier principal
+      complementary_career: Métier complémentaire
+      other_tracks: Autres pistes à explorer
+      skills_title: Ce que tu sais déjà faire
+      sample_skills:
+      - Rédiger en plusieurs langues
+      - Présenter devant un public
+      - Animer des réseaux sociaux
+      - Analyser des données
+      ranking_note: 'Les métiers sont classés selon ce qui t''attire ; tes compétences indiquent si tu peux les viser dès maintenant (« Forte » : compétences à développer).'
+      levels_note: 'Les niveaux sont donnés à titre indicatif : ce diagnostic est une aide à la réflexion, pas un test psychologique.'
+      pricing_items:
+      - Évaluation complète
+      - Rapport immédiat avec niveaux d'adéquation
+      - Métier principal et métier complémentaire
+      - 3 autres pistes à explorer
+      duration: Environ 25 minutes

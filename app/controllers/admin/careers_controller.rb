@@ -55,7 +55,7 @@ module Admin
       params.require(:career).permit(
         :title, :description, :status,
         :first_action, :premium_pitch,
-        :academic_field_slug, :affirmations_text,
+        :academic_field_slug, :affirmations_text, :reverse_affirmation_numbers_text,
         disc_types: [], required_skills: []
       )
     end

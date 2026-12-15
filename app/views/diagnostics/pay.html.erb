@@ -34,7 +34,7 @@
         <p class="text-gray-600 mb-6"><%= t('diagnostics.new.free_description') %></p>
         <%= form_with url: process_payment_diagnostic_path(@diagnostic) do |f| %>
           <%= f.hidden_field :payment_method, value: "stripe" %>
-          <button type="submit" class="diagnostic-action w-full min-h-12 bg-primary text-secondary-900 rounded-xl px-6 py-4 font-bold hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 transition-colors">
+          <button type="submit" class="diagnostic-action w-full min-h-12 bg-primary text-primary-foreground rounded-xl px-6 py-4 font-bold hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 transition-colors">
             <span class="relative z-10 flex items-center justify-center font-bold text-lg">
               <%= t('diagnostics.new.free_submit') %>
               <span class="material-icons ml-2" aria-hidden="true">arrow_forward</span>
@@ -46,7 +46,7 @@
     <div class="grid md:grid-cols-2 gap-8 items-stretch">
       <!-- Pawapay mobile money -->
       <div class="flex flex-col">
-        <div class="bg-secondary rounded-2xl p-6 sm:p-8 shadow-md border border-secondary-700 flex flex-col h-full">
+        <div class="surface-dark bg-secondary rounded-2xl p-6 sm:p-8 shadow-md border border-secondary-700 flex flex-col h-full">
           <h2 class="text-2xl font-bold text-primary mb-6 flex items-center">
             <span class="material-icons mr-2 text-primary">payments</span>
             <%= t('diagnostics.new.momo_title') %>
@@ -79,7 +79,7 @@
               </div>
 
               <div class="pt-4 mt-auto">
-                <button type="submit" class="diagnostic-action w-full min-h-12 bg-primary text-secondary-900 rounded-xl px-6 py-4 font-bold hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-secondary transition-colors">
+                <button type="submit" class="diagnostic-action w-full min-h-12 bg-primary text-secondary-900 rounded-xl px-6 py-4 font-bold hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-secondary transition-colors">
                   <span class="relative z-10 flex items-center justify-center font-bold text-lg">
                     <%= t('diagnostics.new.momo_submit', price: Diagnostic.formatted_price) %>
                     <span class="material-icons ml-2" aria-hidden="true">arrow_forward</span>

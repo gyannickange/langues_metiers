@@ -48,4 +48,23 @@ class OnboardingControllerTest < ActionDispatch::IntegrationTest
       assert_select "li", minimum: 1
     end
   end
+
+  test "PATCH onboarding stores the chosen priority" do
+    patch onboarding_path, params: { user: { first_name: "A", last_name: "B", city: "Cotonou", country: "BJ",
+                                             diploma: "Licence", employment_status: "Étudiant(e)", priority: "passion" } }
+    assert_equal "passion", @user.reload.priority
+  end
+
+  test "PATCH onboarding ignores an unknown priority" do
+    patch onboarding_path, params: { user: { first_name: "A", last_name: "B", city: "Cotonou", country: "BJ",
+                                             diploma: "Licence", employment_status: "Étudiant(e)", priority: "devenir_riche" } }
+    assert_nil @user.reload.priority
+  end
+
+  test "shows the optional priority choices" do
+    get onboarding_path
+    assert_select "input[type=radio][name='user[priority]']", count: User::PRIORITIES.size
+    assert_select "input[type=radio][name='user[priority]'][required]", count: 0
+    assert_select "legend", text: /Ce qui compte le plus pour vous/
+  end
 end

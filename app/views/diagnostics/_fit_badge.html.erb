@@ -1,0 +1,7 @@
+<%# locals: (level:, prefix: true) %>
+<% if level.present? %>
+  <% label = Diagnostics::FitLevel.label(level) %>
+  <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold <%= Diagnostics::FitLevel.badge_class(level) %>">
+    <%= prefix ? t("diagnostics.fit_levels.badge_prefixed", level: label.downcase) : label %>
+  </span>
+<% end %>

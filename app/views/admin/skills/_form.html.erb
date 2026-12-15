@@ -25,6 +25,8 @@
 
     <%= render partial: "shared/form_field", locals: { form: form, field: :position, label: "Position (ordre d'affichage)", type: "number", min: 1 } %>
 
+    <%= render partial: "shared/form_field", locals: { form: form, field: :situation, label: t("admin.diagnostic_method.situation_label"), type: "text_area", rows: 2, placeholder: t("admin.diagnostic_method.situation_placeholder") } %>
+
     <%= render partial: "shared/form_field", locals: { form: form, field: :description, type: "text_area", rows: 4, placeholder: "Décrivez la skill et son importance..." } %>
 
     <div class="pt-4 flex items-center gap-4">

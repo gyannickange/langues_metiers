@@ -12,6 +12,12 @@ module Diagnostics
       @attributions.any?
     end
 
+    # Diagnostics scored before the affinity-first method have no ranking_rule: they were built
+    # with the DISC filter, the 2 dominant fields and the 40/60 total, and are audited that way.
+    def legacy?
+      @score_data["ranking_rule"].blank?
+    end
+
     def overview_cards
       @attributions.map do |attribution|
         entry = attribution.entry
@@ -19,9 +25,11 @@ module Diagnostics
           label:                attribution.label,
           career:               attribution.career,
           retained:             true,
-          base_total:           (entry["skill_score"].to_f * 0.4).round(2),
-          bonus:                (entry["affirmation_score"].to_f * 0.6).round(2),
-          total:                entry["final_score"].to_f.round(2),
+          affinity:             entry["affirmation_score"].to_f.round,
+          skills:               entry["skill_score"].to_f.round,
+          fit_level:            entry["fit_level"],
+          # Legacy diagnostic: its stored 40/60 total is shown as is, never recomputed.
+          legacy_total:         entry["final_score"]&.to_f&.round(2),
           categories:           category_breakdown(attribution),
           has_affirmation_data: true
         }
@@ -29,16 +37,7 @@ module Diagnostics
     end
 
     def score_summary
-      overview_cards.map do |card|
-        {
-          label:      card[:label],
-          career:     card[:career],
-          score:      card[:total],
-          base_score: card[:base_total],
-          bonus:      card[:bonus],
-          retained:   card[:retained]
-        }
-      end
+      overview_cards.map { |card| card.slice(:label, :career, :affinity, :skills, :fit_level, :legacy_total, :retained) }
     end
 
     def category_breakdown(attribution)
@@ -49,7 +48,7 @@ module Diagnostics
         { label: "Filière académique", points: entry["academic_field_score"].to_f.round, max: 100 },
         { label: "Personnalité (DISC)", points: entry["disc_match_count"].to_i, max: dominant_disc_count },
         { label: "Compétences",         points: entry["skill_score"].to_f.round, max: 100 },
-        { label: "Affirmations",        points: entry["affirmation_score"].to_f.round, max: 100 }
+        { label: I18n.t("admin.diagnostic_method.audit.affinity_row"), points: entry["affirmation_score"].to_f.round, max: 100 }
       ]
     end
 
@@ -102,9 +101,9 @@ module Diagnostics
       when "disc"
         "Ce type DISC ne fait pas partie des types dominants retenus."
       when "interest"
-        "Cette filière ne fait pas partie des 2 filières dominantes retenues."
+        legacy? ? "Cette filière ne fait pas partie des 2 filières dominantes retenues." : I18n.t("admin.diagnostic_method.audit.interest_no_contribution")
       when "skill"
-        "Les compétences ne sont plus notées question par question : elles sont sélectionnées globalement à l’étape compétences."
+        legacy? ? "Les compétences ne sont plus notées question par question : elles sont sélectionnées globalement à l’étape compétences." : I18n.t("admin.diagnostic_method.audit.skill_no_contribution")
       else
         "Cette réponse n’a pas de contribution enregistrée."
       end
@@ -121,7 +120,7 @@ module Diagnostics
     private
 
     def build_attributions
-      retained = Array(@score_data["retained_careers"]).select { |h| h.is_a?(Hash) && h["career_id"].present? && h.key?("final_score") }
+      retained = Array(@score_data["retained_careers"]).select { |h| h.is_a?(Hash) && h["career_id"].present? && (h.key?("final_score") || h.key?("fit_level")) }
       return [] if retained.size < 2
 
       [ [ "Métier 1", @diagnostic.primary_career ], [ "Métier 2", @diagnostic.complementary_career ] ].filter_map do |label, career|
@@ -145,6 +144,29 @@ module Diagnostics
     end
 
     def badge_content(question)
+      return legacy_badge_content(question) if legacy?
+
+      case question.kind
+      when "disc"
+        disc_label = Diagnostics::Vocabulary::DISC_TYPES[question.disc_type] || question.disc_type
+        {
+          text:    I18n.t("admin.diagnostic_method.audit.disc_text", type: disc_label),
+          rule:    I18n.t("admin.diagnostic_method.audit.disc_rule"),
+          tooltip: I18n.t("admin.diagnostic_method.audit.disc_tooltip", type: disc_label)
+        }
+      when "interest"
+        field_name = academic_field_name(question.academic_field_slug)
+        {
+          text:    field_name ? "Filière dominante retenue (#{field_name})" : "Filière dominante retenue",
+          rule:    I18n.t("admin.diagnostic_method.audit.interest_rule"),
+          tooltip: I18n.t("admin.diagnostic_method.audit.interest_tooltip")
+        }
+      else
+        { text: nil, rule: nil, tooltip: nil }
+      end
+    end
+
+    def legacy_badge_content(question)
       case question.kind
       when "disc"
         disc_label = Diagnostics::Vocabulary::DISC_TYPES[question.disc_type] || question.disc_type

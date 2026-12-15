@@ -1,6 +1,7 @@
 class Diagnostic < ApplicationRecord
   STANDARD_PRICE = 2_000
   TEST_PRICE = 0
+  FEEDBACK_VALUES = %w[oui pas_vraiment].freeze
 
   belongs_to :user
   belongs_to :assessment, optional: true
@@ -22,6 +23,8 @@ class Diagnostic < ApplicationRecord
     stripe:  0,
     pawapay: 1
   }, prefix: :provider
+
+  validates :feedback, inclusion: { in: FEEDBACK_VALUES }, allow_nil: true
 
   after_commit :schedule_abandonment_reminders, on: [ :create, :update ], if: -> { saved_change_to_status? && in_progress? }
 

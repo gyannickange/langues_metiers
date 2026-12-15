@@ -29,7 +29,8 @@ class OnboardingController < ApplicationController
       :city,
       :country,
       :diploma,
-      :employment_status
+      :employment_status,
+      :priority
     )
   end
 end

@@ -5,7 +5,7 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 01 — PROBLÈME                                              %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section class="py-16 md:py-24 bg-[#f7f3ec] relative overflow-hidden">
+<section class="py-16 md:py-24 bg-background relative overflow-hidden">
 
   <div class="container mx-auto px-6 relative z-10">
     <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 items-center">
@@ -41,10 +41,10 @@
       </div>
 
       <div data-motion-item style="--motion-index: 1" class="relative">
-        <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-[0_30px_80px_rgba(31,75,67,0.12)]">
+        <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-[0_30px_80px_rgba(30,42,90,0.12)]">
           <%= image_tag "img-1.webp", alt: "Jeune diplômé réfléchissant à son positionnement professionnel", class: "w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000" %>
         </div>
-        <div class="absolute -bottom-5 -left-5 w-24 h-24 rounded-full border-2 border-primary/20 bg-[#f7f3ec]"></div>
+        <div class="absolute -bottom-5 -left-5 w-24 h-24 rounded-full border-2 border-primary/20 bg-background"></div>
         <div class="absolute -top-4 -right-4 w-10 h-10 rounded-full bg-primary/12"></div>
       </div>
 
@@ -56,10 +56,10 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 02 — MARCHÉ                                                %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section id="market" class="py-16 md:py-24 bg-secondary text-white relative overflow-hidden">
+<section id="market" class="surface-dark py-16 md:py-24 bg-secondary text-white relative overflow-hidden">
 
   <div class="absolute inset-0 pointer-events-none opacity-[0.03]"
-    style="background-image: radial-gradient(circle, #e7c873 1px, transparent 1px); background-size: 40px 40px;"></div>
+    style="background-image: radial-gradient(circle, var(--highlight) 1px, transparent 1px); background-size: 40px 40px;"></div>
 
   <div class="container mx-auto px-6 relative z-10">
     <div class="max-w-3xl mb-20">
@@ -123,7 +123,7 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 04 — SOLUTION                                              %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section class="py-16 md:py-24 bg-[#0d2420] relative overflow-hidden">
+<section class="surface-dark py-16 md:py-24 bg-secondary-900 relative overflow-hidden">
 
   <div class="absolute right-0 top-0 w-[420px] h-[420px] bg-primary/3 rounded-full blur-[120px] pointer-events-none -mr-40 -mt-40"></div>
 
@@ -136,13 +136,7 @@
         <p class="text-white/75 text-lg mb-10 leading-relaxed"><%= t('home.solution.subtitle') %></p>
 
         <div class="grid sm:grid-cols-2 gap-3.5 mb-10">
-          <% [
-            "Ton profil dominant",
-            "Ton potentiel inexploité",
-            "Trois trajectoires réalistes",
-            "Combinaison stratégique prioritaire",
-            "Plan d'action synthétique"
-          ].each do |item| %>
+          <% (t("home.method.solution_items") + [ "Plan d'action synthétique" ]).each do |item| %>
             <div class="flex items-center gap-3">
               <span class="w-5 h-5 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
                 <span class="material-icons text-primary !text-xs">check</span>
@@ -163,15 +157,12 @@
         <div class="bg-white rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.3)] overflow-hidden">
 
           <%# Report header bar %>
-          <div class="bg-secondary px-7 py-5 flex justify-between items-center">
+          <div class="surface-dark bg-secondary px-7 py-5 flex justify-between items-center">
             <div>
               <div class="text-primary text-[0.58rem] font-bold tracking-[0.2em] uppercase">Insertrix · Rapport de diagnostic</div>
-              <div class="text-white/35 text-xs mt-0.5">Profil · Sciences Humaines</div>
+              <div class="text-white/35 text-xs mt-0.5"><%= t("home.method.sample_primary") %></div>
             </div>
-            <div class="text-right">
-              <div class="text-5xl font-bold text-primary leading-none">72</div>
-              <div class="text-white/25 text-[0.52rem] uppercase tracking-wider">/100 Score global</div>
-            </div>
+            <span class="shrink-0 rounded-full bg-highlight px-3 py-1 text-[0.62rem] font-bold text-highlight-foreground"><%= t("diagnostics.fit_levels.badge_prefixed", level: Diagnostics::FitLevel.label("tres_forte").downcase) %></span>
           </div>
 
           <%# Report body %>
@@ -179,43 +170,41 @@
 
             <%# Summary chips %>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="bg-emerald-50 rounded-xl p-3 text-center">
-                <div class="text-[0.52rem] font-bold text-gray-400 uppercase tracking-wider mb-1">Profil</div>
-                <div class="text-[0.7rem] font-black text-secondary leading-tight">Stratège analytique</div>
+              <div class="bg-fit-strong-bg rounded-xl p-3 text-center">
+                <div class="text-[0.52rem] font-bold text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.affinity") %></div>
+                <div class="text-[0.7rem] font-black text-fit-strong leading-tight"><%= Diagnostics::FitLevel.label("tres_forte") %></div>
               </div>
-              <div class="bg-amber-50 rounded-xl p-3 text-center">
-                <div class="text-[0.52rem] font-bold text-gray-400 uppercase tracking-wider mb-1">Potentiel</div>
-                <div class="text-[0.7rem] font-black text-emerald-700">Élevé</div>
+              <div class="bg-fit-strong-bg rounded-xl p-3 text-center">
+                <div class="text-[0.52rem] font-bold text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.skills") %></div>
+                <div class="text-[0.7rem] font-black text-fit-strong"><%= Diagnostics::FitLevel.skills_label(true) %></div>
               </div>
-              <div class="bg-orange-50 rounded-xl p-3 text-center">
-                <div class="text-[0.52rem] font-bold text-gray-400 uppercase tracking-wider mb-1">Visibilité</div>
-                <div class="text-[0.7rem] font-black text-orange-600">Modérée</div>
+              <div class="bg-background rounded-xl p-3 text-center">
+                <div class="text-[0.52rem] font-bold text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.complementary") %></div>
+                <div class="text-[0.7rem] font-black text-secondary"><%= t("home.method.sample_complementary") %></div>
               </div>
             </div>
 
             <%# Skill bars %>
             <div class="space-y-2.5">
-              <div class="text-[0.58rem] font-black text-gray-400 uppercase tracking-wider mb-1">Compétences clés</div>
-              <% [
-                { label: "Analyse & Synthèse", pct: 88 },
-                { label: "Communication digitale", pct: 72 },
-                { label: "Outils data", pct: 55 },
-                { label: "Gestion de projet", pct: 64 }
-              ].each do |skill| %>
+              <div class="text-[0.58rem] font-black text-gray-500 uppercase tracking-wider mb-1"><%= t("home.method.skills_title") %></div>
+              <% scale = Diagnostics::SkillScale.labels %>
+              <% t("home.method.sample_skills").zip([ 3, 2, 2, 1 ]).each do |label, level| %>
                 <div>
-                  <div class="flex justify-between text-[0.6rem] mb-1">
-                    <span class="text-gray-400 font-medium"><%= skill[:label] %></span>
-                    <span class="font-bold text-secondary"><%= skill[:pct] %>%</span>
+                  <div class="flex justify-between gap-3 text-[0.6rem] mb-1">
+                    <span class="text-gray-500 font-medium"><%= label %></span>
+                    <span class="font-bold text-secondary"><%= scale[level] %></span>
                   </div>
-                  <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-gradient-to-r from-primary-400 to-primary rounded-full" style="width: <%= skill[:pct] %>%"></div>
+                  <div class="grid grid-cols-3 gap-1" aria-hidden="true">
+                    <% 1.upto(Diagnostics::SkillScale::MAX) do |segment| %>
+                      <div class="h-1.5 rounded-full <%= segment <= level ? "bg-primary" : "bg-gray-100" %>"></div>
+                    <% end %>
                   </div>
                 </div>
               <% end %>
             </div>
 
             <%# Trajectories %>
-            <div class="bg-secondary rounded-xl p-5">
+            <div class="surface-dark bg-secondary rounded-xl p-5">
               <div class="text-[0.58rem] font-black text-primary uppercase tracking-wider mb-3.5">Trajectoires recommandées</div>
               <div class="space-y-2.5">
                 <% ["Chargé d'études junior", "Consultant data ONG", "Chargé de com. digitale"].each do |traj| %>
@@ -239,7 +228,7 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 05 — MÉTHODE                                               %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section id="process" class="py-16 md:py-24 bg-[#f7f3ec]">
+<section id="process" class="py-16 md:py-24 bg-background">
   <div class="container mx-auto px-6">
 
     <div class="text-center mb-20">
@@ -259,8 +248,8 @@
         { step: "03", title: t('home.how_it_works.steps.step3'), desc: t('home.how_it_works.steps.step3_desc') }
       ].each_with_index do |item, i| %>
         <div data-motion-item style="--motion-index: <%= i %>" class="text-center group relative">
-          <div class="w-24 h-24 rounded-full border-2 border-primary/20 bg-[#f7f3ec] flex items-center justify-center mx-auto mb-8 group-hover:bg-primary group-hover:border-primary transition-all duration-400 relative z-10">
-            <span class="text-3xl font-bold text-secondary/35 group-hover:text-secondary transition-colors duration-300"><%= item[:step] %></span>
+          <div class="w-24 h-24 rounded-full border-2 border-primary/20 bg-background flex items-center justify-center mx-auto mb-8 group-hover:bg-primary group-hover:border-primary transition-all duration-400 relative z-10">
+            <span class="text-3xl font-bold text-secondary/35 group-hover:text-primary-foreground transition-colors duration-300"><%= item[:step] %></span>
           </div>
           <h3 class="text-2xl font-bold text-secondary mb-4 group-hover:text-primary transition-colors duration-300"><%= item[:title] %></h3>
           <p class="text-gray-400 text-sm leading-relaxed max-w-xs mx-auto"><%= item[:desc] %></p>
@@ -284,53 +273,57 @@
     </div>
 
     <div data-home-motion-target="group">
-      <div data-motion-item class="max-w-3xl mx-auto bg-white rounded-3xl shadow-[0_20px_80px_rgba(31,75,67,0.07)] border border-gray-100 overflow-hidden">
+      <div data-motion-item class="max-w-3xl mx-auto bg-white rounded-3xl shadow-[0_20px_80px_rgba(30,42,90,0.07)] border border-gray-100 overflow-hidden">
 
         <%# Header %>
-        <div class="bg-secondary px-10 py-7 flex justify-between items-center">
+        <div class="surface-dark bg-secondary px-6 sm:px-10 py-7 flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:items-center">
           <div>
             <h2 class="text-sm font-black text-white uppercase tracking-tight">Rapport de Diagnostic · Insertrix</h2>
             <p class="text-white/35 text-xs mt-0.5">Sciences Humaines · Lettres &amp; Langues</p>
           </div>
-          <div class="text-right">
-            <div class="leading-none">
-              <span class="text-5xl font-bold text-primary">72</span><span class="text-xl text-white/20">/100</span>
-            </div>
-            <div class="text-[0.52rem] font-bold text-white/25 uppercase tracking-wider mt-1">Score Global</div>
-          </div>
+          <span class="rounded-full bg-highlight px-4 py-1.5 text-xs font-bold text-highlight-foreground"><%= t("home.method.primary") %> · <%= t("diagnostics.fit_levels.badge_prefixed", level: Diagnostics::FitLevel.label("tres_forte").downcase) %></span>
         </div>
 
         <div class="p-10 space-y-8">
           <%# Summary row %>
           <div class="flex flex-col sm:flex-row gap-5">
-            <div class="flex-1 p-5 bg-[#f7f3ec] rounded-2xl">
-              <div class="text-[0.58rem] font-black text-gray-400 uppercase mb-2">Profil dominant</div>
-              <div class="font-black text-secondary">Stratège analytique digital</div>
+            <div class="flex-1 p-5 bg-background rounded-2xl">
+              <div class="text-[0.58rem] font-black text-gray-500 uppercase mb-2"><%= t("home.method.primary") %></div>
+              <div class="font-black text-secondary"><%= t("home.method.sample_primary") %></div>
             </div>
-            <div class="flex-1 p-5 bg-emerald-50 rounded-2xl">
-              <div class="text-[0.58rem] font-black text-gray-400 uppercase mb-2">Potentiel inexploité</div>
-              <div class="font-black text-emerald-700">Élevé</div>
+            <div class="flex-1 p-5 bg-fit-strong-bg rounded-2xl">
+              <div class="text-[0.58rem] font-black text-gray-500 uppercase mb-2"><%= t("diagnostics.results.affinity_label") %></div>
+              <div class="font-black text-fit-strong"><%= Diagnostics::FitLevel.label("tres_forte") %></div>
             </div>
-            <div class="flex-1 p-5 bg-amber-50 rounded-2xl">
-              <div class="text-[0.58rem] font-black text-gray-400 uppercase mb-2">Risque d'invisibilité</div>
-              <div class="font-black text-amber-700">Modéré</div>
+            <div class="flex-1 p-5 bg-fit-strong-bg rounded-2xl">
+              <div class="text-[0.58rem] font-black text-gray-500 uppercase mb-2"><%= t("diagnostics.results.skills_label") %></div>
+              <div class="font-black text-fit-strong"><%= Diagnostics::FitLevel.skills_label(true) %></div>
             </div>
           </div>
 
           <%# Trajectories grid %>
-          <div class="bg-secondary rounded-2xl p-8 text-white">
+          <div class="surface-dark bg-secondary rounded-2xl p-8 text-white">
             <div class="flex items-center gap-2 mb-6">
               <span class="material-icons text-primary !text-lg">trending_up</span>
-              <h3 class="text-primary font-bold text-[0.7rem] uppercase tracking-[0.2em]">Trajectoires recommandées</h3>
+              <h3 class="text-primary font-bold text-[0.7rem] uppercase tracking-[0.2em]"><%= t("home.method.complementary_career") %></h3>
             </div>
-            <div class="grid sm:grid-cols-3 gap-5">
-              <% ["Chargé d'études junior", "Consultant data ONG", "Assistant transformation digitale"].each_with_index do |traj, i| %>
-                <div class="flex items-start gap-3">
-                  <span class="text-3xl font-bold text-primary/15 leading-none mt-0.5">0<%= i+1 %></span>
-                  <span class="text-white/60 text-sm font-medium leading-snug"><%= traj %></span>
-                </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <span class="text-white text-sm font-semibold"><%= t("home.method.sample_complementary") %></span>
+              <%= render "diagnostics/fit_badge", level: "tres_forte", prefix: false %>
+            </div>
+            <h3 class="text-primary font-bold text-[0.7rem] uppercase tracking-[0.2em] mb-4"><%= t("home.method.other_tracks") %></h3>
+            <ul class="grid sm:grid-cols-3 gap-3">
+              <% t("home.method.sample_other_tracks").zip(%w[forte forte a_explorer]).each do |career, level| %>
+                <li class="flex flex-col items-start gap-2">
+                  <span class="text-white/70 text-sm font-medium leading-snug"><%= career %></span>
+                  <%= render "diagnostics/fit_badge", level: level, prefix: false %>
+                </li>
               <% end %>
-            </div>
+            </ul>
+          </div>
+          <div class="space-y-2 text-sm text-gray-600">
+            <p><%= t("home.method.ranking_note") %></p>
+            <p><%= t("home.method.levels_note") %></p>
           </div>
         </div>
 
@@ -343,10 +336,10 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 07 — PUBLIC CIBLE                                          %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section id="public" class="py-16 md:py-24 bg-secondary text-white relative overflow-hidden">
+<section id="public" class="surface-dark py-16 md:py-24 bg-secondary text-white relative overflow-hidden">
 
   <div class="absolute inset-0 pointer-events-none opacity-[0.035]"
-    style="background-image: radial-gradient(circle at 65% 35%, #e7c873 1px, transparent 1px); background-size: 32px 32px;"></div>
+    style="background-image: radial-gradient(circle at 65% 35%, var(--highlight) 1px, transparent 1px); background-size: 32px 32px;"></div>
 
   <div class="container mx-auto px-6 relative z-10">
     <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 items-center">
@@ -392,7 +385,7 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 08 — TARIFICATION                                          %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section id="pricing" class="py-16 md:py-24 bg-[#f7f3ec] relative overflow-hidden">
+<section id="pricing" class="py-16 md:py-24 bg-background relative overflow-hidden">
   <div class="container mx-auto px-6">
 
     <div class="text-center mb-16">
@@ -405,7 +398,7 @@
     <div data-home-motion-target="group" class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
 
       <%# Diagnostic Essentiel %>
-      <div data-motion-item style="--motion-index: 0" class="bg-white rounded-3xl p-10 border border-gray-100 hover:border-primary/30 transition-all duration-300 hover:shadow-[0_20px_60px_rgba(231,200,115,0.12)] group">
+      <div data-motion-item style="--motion-index: 0" class="bg-white rounded-3xl p-10 border border-gray-100 hover:border-primary/30 transition-all duration-300 hover:shadow-[0_20px_60px_rgba(30,42,90,0.08)] group">
         <h3 class="text-2xl font-bold text-secondary mb-2"><%= t('home.pricing.essential') %></h3>
         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-8 mt-4" aria-label="Prix promotionnel : 2 000 francs CFA, maintenant gratuit">
           <span class="text-xl font-bold text-gray-500 line-through decoration-2" aria-hidden="true"><%= Diagnostic.formatted_standard_price %></span>
@@ -415,7 +408,7 @@
         </div>
         <div class="h-px bg-gray-100 mb-8"></div>
         <ul class="space-y-3.5 mb-10">
-          <% ["Évaluation complète", "Rapport de score immédiat", "Profil dominant identifié", "3 trajectoires conseillées"].each do |item| %>
+          <% t("home.method.pricing_items").each do |item| %>
             <li class="flex items-center gap-3 text-gray-500 text-sm">
               <span class="material-icons text-emerald-500 !text-[1rem]">check_circle</span>
               <%= item %>
@@ -431,7 +424,7 @@
       </div>
 
       <%# Roadmap Premium %>
-      <div data-motion-item style="--motion-index: 1" class="bg-secondary rounded-3xl p-10 text-white relative overflow-hidden">
+      <div data-motion-item style="--motion-index: 1" class="surface-dark bg-secondary rounded-3xl p-10 text-white relative overflow-hidden">
         <div class="absolute top-6 right-6 bg-primary text-secondary text-[0.58rem] font-black px-3 py-1.5 rounded-full uppercase tracking-[0.18em]">Premium</div>
         <h3 class="text-2xl font-bold text-primary mb-2"><%= t('home.pricing.premium') %></h3>
         <div class="text-4xl font-bold text-white mb-8 mt-4">Sur devis</div>
@@ -466,10 +459,10 @@
 <%# ═══════════════════════════════════════════════════════════ %>
 <%# 09 — CTA FINAL                                             %>
 <%# ═══════════════════════════════════════════════════════════ %>
-<section id="cta" class="py-32 bg-[#0d2420] text-white relative overflow-hidden">
+<section id="cta" class="surface-dark py-32 bg-secondary-900 text-white relative overflow-hidden">
 
   <div class="absolute inset-0 pointer-events-none opacity-[0.025]"
-    style="background-image: linear-gradient(#e7c873 1px, transparent 1px), linear-gradient(90deg, #e7c873 1px, transparent 1px); background-size: 80px 80px;"></div>
+    style="background-image: linear-gradient(var(--highlight) 1px, transparent 1px), linear-gradient(90deg, var(--highlight) 1px, transparent 1px); background-size: 80px 80px;"></div>
   <div class="absolute left-0 top-0 h-full w-[2px] bg-gradient-to-b from-primary/45 via-primary/15 to-transparent"></div>
 
   <div class="container mx-auto px-6 relative z-10 text-center">
@@ -490,7 +483,7 @@
       <div class="mt-10 flex items-center justify-center gap-6 text-white/35 text-xs tracking-wide uppercase">
         <span>Rapport instantané</span>
         <span class="w-1 h-1 rounded-full bg-white/25"></span>
-        <span>30 minutes</span>
+        <span><%= t("home.method.duration") %></span>
         <span class="w-1 h-1 rounded-full bg-white/25"></span>
         <span>100% personnalisé</span>
       </div>

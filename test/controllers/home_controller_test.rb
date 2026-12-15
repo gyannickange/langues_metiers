@@ -17,7 +17,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Trouve ta"
     assert_select "h2", text: "Pourquoi tant de diplômés peinent-ils à s'en sortir professionnellement ?"
     assert_select "p", text: /De récentes études menées par l'Organisation Internationale du Travail/
-    assert_select "p", text: "Tu réponds à l'évaluation structurée en quelques minutes."
+    assert_select "p", text: /Environ 25 minutes, à ton rythme\./
     assert_not_includes response.body, "Beaucoup de profils académiques possèdent ces bases"
     assert_not_includes response.body, "Diagnostic de Repositionnement Stratégique"
     assert_not_includes response.body, "Score de positionnement visible"
@@ -112,5 +112,15 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
   def sign_in(user)
     post user_session_path, params: { user: { email: user.email, password: "password123" } }
+  end
+
+  test "GET index presents fit levels, not a score out of 100" do
+    get root_path
+
+    assert_response :success
+    assert_no_match(%r{/100|Score global|Profil dominant}i, response.body)
+    assert_match(/Adéquation très forte/, response.body)
+    assert_match(/Environ 25 minutes/, response.body)
+    assert_match(/Autres pistes à explorer/, response.body)
   end
 end
