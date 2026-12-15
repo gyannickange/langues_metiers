@@ -7,13 +7,13 @@ class QuestionnaireSeedTest < ActiveSupport::TestCase
     assessment = Assessment.find_by!(title: "Diagnostic Langues & Métiers")
     questions = assessment.diagnostic_questions.active
 
-    assert_equal 16, questions.interest.count
-    assert_equal 16, questions.disc.count
-    assert_equal 197, questions.skill.count
+    assert_equal 32, questions.interest.count
+    assert_equal 32, questions.disc.count
+    assert_equal 160, questions.skill.count
 
     academic_field_tally = questions.interest.pluck(:academic_field_slug).tally
     assert_equal Diagnostics::Vocabulary.academic_field_slugs.sort, academic_field_tally.keys.sort
-    assert academic_field_tally.values.all? { |count| count == 2 }, "Each academic field should have exactly 2 questions"
+    assert academic_field_tally.values.all? { |count| count == 4 }, "Each academic field should have exactly 4 questions"
 
     careers = Career.diagnostic.published
     assert_equal 37, careers.count
@@ -39,14 +39,14 @@ class QuestionnaireSeedTest < ActiveSupport::TestCase
     assert_equal 37, metier_skill_slugs.uniq.count
 
     metier_questions = questions.skill.where(skill_slug: metier_skill_slugs)
-    assert_equal 185, metier_questions.count
-    assert metier_questions.reorder(nil).group(:skill_slug).count.values.all? { |count| count == 5 },
-      "Each métier skill should have exactly 5 questions"
+    assert_equal 148, metier_questions.count
+    assert metier_questions.reorder(nil).group(:skill_slug).count.values.all? { |count| count == 4 },
+      "Each métier skill should have exactly 4 questions"
 
     traducteur_questions = metier_questions.where(skill_slug: "traducteur").ordered
-    assert_equal 5, traducteur_questions.count
+    assert_equal 4, traducteur_questions.count
     assert_equal "Traducteur / Interprète", traducteur_questions.first.options.dig(0, "label")
-    assert_equal "Je suis passionné(e) par les nuances linguistiques entre les langues.",
+    assert_equal "Chercher le mot juste pour rendre une expression d'une langue à l'autre me plairait.",
       traducteur_questions.first.text
   end
 end
