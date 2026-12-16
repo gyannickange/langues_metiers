@@ -79,6 +79,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "dashboard#index"
+    get "dashboard/export", to: "dashboard#export", as: :dashboard_export
     resources :users, only: [ :index, :show, :update ]
     resources :careers
     resources :user_skills, only: [ :create, :destroy ]

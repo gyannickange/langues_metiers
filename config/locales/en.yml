@@ -290,9 +290,37 @@ en:
     navigation_label: "Administration"
     open_menu: "Open the menu"
     close_menu: "Close the menu"
+    table:
+      actions: "Actions"
+      clear_filters: "Clear all filters"
+      edit: "Edit"
+      delete: "Delete"
+    version_history:
+      title: "Change history"
+      empty: "No change recorded."
+      by: "By %{author}"
+      user: "User #%{id}"
+      system: "System"
+      events:
+        create: "Created"
+        update: "Updated"
+        destroy: "Deleted"
     actions:
       search: "Search"
     dashboard:
+      export:
+        button: "Export CSV"
+        columns:
+          started_at: "Started at"
+          candidate: "Candidate"
+          email: "Email"
+          status: "Status"
+          primary_career: "Main career"
+          complementary_career: "Complementary career"
+          level: "Level"
+          payment_method: "Payment"
+          amount: "Amount"
+          currency: "Currency"
       title: "Dashboard"
       total: "total"
       view_all: "View all"

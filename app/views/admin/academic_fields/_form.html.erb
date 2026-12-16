@@ -1,8 +1,8 @@
-<div class="glass-card rounded-2xl p-8 shadow-premium animate-premium-in max-w-2xl">
+<div class="max-w-2xl rounded-[18px] border border-border bg-white p-5 md:p-7">
   <%= form_with model: [:admin, academic_field], class: "space-y-6" do |form| %>
     <% if academic_field.errors.any? %>
-      <div class="bg-red-50 border border-red-100 p-4 rounded-xl text-sm text-red-700 mb-6 animate-shake">
-        <div class="font-bold flex items-center gap-2 mb-1">
+      <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
+        <div class="mb-1 flex items-center gap-2 font-semibold">
           <%= lucide_icon :alert_circle, class: "w-4 h-4" %>
           <%= t("errors.messages.not_saved", count: academic_field.errors.count, resource: "academic field") %>
         </div>
@@ -18,14 +18,14 @@
 
     <% if academic_field.persisted? %>
       <div class="space-y-1">
-        <span class="text-[10px] font-black text-slate-400">Slug</span>
-        <p class="mt-1 text-sm font-mono text-slate-600"><%= academic_field.slug %></p>
+        <span class="text-[14px] font-semibold text-secondary">Slug</span>
+        <p class="font-mono text-[14px] text-ink-700"><%= academic_field.slug %></p>
       </div>
     <% end %>
 
-    <div class="pt-4 flex items-center gap-4">
-      <%= form.submit t("Save"), class: "bg-[var(--color-primary)] text-white px-8 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-all shadow-sm transform hover:translate-y-[-1px] cursor-pointer" %>
-      <%= link_to t("Cancel"), admin_academic_fields_path, class: "text-slate-400 text-xs font-bold hover:text-slate-600 transition-colors" %>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <%= form.submit t("Save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("Cancel"), admin_academic_fields_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
     </div>
   <% end %>
 </div>

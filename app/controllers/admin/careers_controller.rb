@@ -6,7 +6,8 @@ module Admin
       @query = params[:q].to_s.strip
       @status = params[:status]
 
-      @careers = Career.order(created_at: :desc)
+      authorize_admin Career
+      @careers = admin_scope(Career).order(created_at: :desc)
 
       if @query.present?
         search_query = "%#{@query}%"
@@ -19,10 +20,12 @@ module Admin
 
     def new
       @career = Career.new
+      authorize_admin @career
     end
 
     def create
       @career = Career.new(career_params)
+      authorize_admin @career
       if @career.save
         redirect_to admin_careers_path, notice: t("Career created")
       else
@@ -49,6 +52,7 @@ module Admin
 
     def set_career
       @career = Career.find(params[:id])
+      authorize_admin @career
     end
 
     def career_params

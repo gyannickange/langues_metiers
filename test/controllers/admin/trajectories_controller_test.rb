@@ -48,6 +48,6 @@ class Admin::TrajectoriesControllerTest < ActionDispatch::IntegrationTest
 
     get edit_admin_trajectory_path(trajectory)
 
-    assert_select "h3", text: "Historique des modifications"
+    assert_select "h2", text: "Historique des modifications"
   end
 end

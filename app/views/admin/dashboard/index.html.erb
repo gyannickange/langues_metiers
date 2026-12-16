@@ -10,14 +10,24 @@
       <h1 class="font-display text-[28px] font-bold text-secondary md:text-[34px]"><%= t("#{scope}.title") %></h1>
       <p class="text-[16px] text-ink-500"><%= t("#{scope}.period_summary", period: t("#{scope}.period_labels.#{stats.period}")) %></p>
     </div>
-    <nav class="flex gap-1 rounded-xl border border-border bg-white p-1" aria-label="<%= t("#{scope}.period_label") %>">
-      <% Admin::DashboardStats::PERIODS.each_key do |key| %>
-        <% active = key == stats.period %>
-        <%= link_to t("#{scope}.periods.#{key}"), admin_root_path(period: key),
-                    aria: { current: ("page" if active) },
-                    class: "inline-flex min-h-9 items-center rounded-lg px-3.5 text-[14px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary #{active ? "bg-secondary text-white" : "text-ink-700 hover:bg-secondary-100"}" %>
+    <div class="flex flex-wrap items-center gap-3">
+      <nav class="flex gap-1 rounded-xl border border-border bg-white p-1" aria-label="<%= t("#{scope}.period_label") %>">
+        <% Admin::DashboardStats::PERIODS.each_key do |key| %>
+          <% active = key == stats.period %>
+          <%= link_to t("#{scope}.periods.#{key}"), admin_root_path(period: key),
+                      aria: { current: ("page" if active) },
+                      class: "inline-flex min-h-9 items-center rounded-lg px-3.5 text-[14px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary #{active ? "bg-secondary text-white" : "text-ink-700 hover:bg-secondary-100"}" %>
+        <% end %>
+      </nav>
+      <% if policy([ :admin, Diagnostic ]).export? %>
+        <%= link_to admin_dashboard_export_path(period: stats.period, format: :csv),
+                    data: { turbo: false },
+                    class: "inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-white px-4 text-[14px] font-semibold text-secondary transition-colors hover:bg-secondary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+          <%= lucide_icon "download", class: "h-4 w-4", "aria-hidden": true %>
+          <%= t("#{scope}.export.button") %>
+        <% end %>
       <% end %>
-    </nav>
+    </div>
   </div>
 
   <%# KPIs %>

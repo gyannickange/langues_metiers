@@ -5,7 +5,8 @@ class Admin::DiagnosticsController < Admin::BaseController
     @status_filter = STATUS_FILTERS.include?(params[:status]) ? params[:status] : "all"
     @query = params[:q].to_s.strip
 
-    scope = Diagnostic.includes(:user, :primary_career, :complementary_career, :payment).order(created_at: :desc)
+    authorize_admin Diagnostic
+    scope = admin_scope(Diagnostic).includes(:user, :primary_career, :complementary_career, :payment).order(created_at: :desc)
     scope = scope.where(status: @status_filter) unless @status_filter == "all"
     if @query.present?
       pattern = "%#{Diagnostic.sanitize_sql_like(@query)}%"
@@ -22,6 +23,7 @@ class Admin::DiagnosticsController < Admin::BaseController
   def show
     @diagnostic = Diagnostic.includes(:user, :primary_career, :complementary_career,
                                       { diagnostic_answers: :diagnostic_question }, :payment).find(params[:id])
+    authorize_admin @diagnostic
     @assessment = @diagnostic.assessment || Assessment.find_by(active: true)
     @answers = @diagnostic.diagnostic_answers
                           .where.not(diagnostic_question_id: nil)

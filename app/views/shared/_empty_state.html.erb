@@ -1,19 +1,14 @@
-<div class="flex flex-col items-center justify-center p-12 text-center bg-white/50 backdrop-blur-sm rounded-[3rem] border border-dashed border-slate-200 animate-premium-in">
-  <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mb-6 text-slate-400 group-hover:scale-110 transition-transform duration-500">
-    <%= lucide_icon icon, class: "w-10 h-10" %>
-  </div>
-  
-  <h3 class="text-xl font-black text-slate-800 mb-2 tracking-tight"><%= title %></h3>
-  <p class="text-slate-500 text-sm max-w-xs mb-8 font-medium leading-relaxed">
-    <%= description %>
-  </p>
+<div class="flex flex-col items-center gap-3 rounded-[18px] border border-dashed border-secondary-200 bg-white px-5 py-10 text-center">
+  <%= lucide_icon icon, class: "h-8 w-8 text-ink-500", "aria-hidden": true %>
+  <h3 class="font-display text-[18px] font-bold text-secondary"><%= title %></h3>
+  <p class="max-w-sm text-[15px] text-ink-500"><%= description %></p>
 
-  <% if defined?(clear_url) && clear_url.present? %>
-    <%= link_to clear_url, 
-                class: "flex items-center gap-2 px-8 py-3 bg-slate-900 text-white rounded-full text-xs font-black hover:bg-slate-800 hover:shadow-lg transition-all duration-300",
-                data: { turbo_frame: "careers", turbo_action: "advance" } do %>
-      <%= lucide_icon "rotate-ccw", class: "w-4 h-4" %>
-      <%= t("Clear all filters") %>
+  <% if local_assigns[:clear_url].present? %>
+    <%= link_to clear_url,
+                class: "mt-1 inline-flex min-h-11 items-center gap-2 rounded-[10px] border-[1.5px] border-secondary px-4 text-[15px] font-semibold text-secondary transition-colors hover:bg-secondary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                data: { turbo_frame: "_top" } do %>
+      <%= lucide_icon "rotate-ccw", class: "h-4 w-4", "aria-hidden": true %>
+      <%= t("admin.table.clear_filters") %>
     <% end %>
   <% end %>
 </div>

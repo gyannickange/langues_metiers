@@ -76,4 +76,36 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[aria-current='page']", text: "30 j"
   end
+
+  test "exports the period's diagnostics as CSV" do
+    user = User.create!(email: "cand#{SecureRandom.hex(3)}@test.com", password: "password123")
+    Diagnostic.create!(user: user, status: :in_progress)
+    Diagnostic.create!(user: user, status: :in_progress, created_at: 10.days.ago)
+
+    get admin_dashboard_export_path(period: "7", format: :csv)
+
+    assert_response :success
+    assert_equal "text/csv", response.media_type
+    assert_match(/attachment; filename="diagnostics-7-#{Date.current.iso8601}\.csv"/, response.headers["Content-Disposition"])
+    lines = response.body.delete_prefix("\uFEFF").lines
+    assert_equal 2, lines.size
+    assert_includes lines.last, user.email
+  end
+
+  test "the dashboard links to the export of the chosen period" do
+    get admin_root_path(period: "90")
+
+    assert_select "a[href=?]", admin_dashboard_export_path(period: "90", format: :csv)
+  end
+
+  test "a non-admin cannot export" do
+    member = User.create!(email: "member#{SecureRandom.hex(3)}@test.com", password: "password123")
+    delete destroy_user_session_path
+    post user_session_path, params: { user: { email: member.email, password: "password123" } }
+
+    get admin_dashboard_export_path(format: :csv)
+
+    assert_response :redirect
+    assert_not_equal "text/csv", response.media_type
+  end
 end

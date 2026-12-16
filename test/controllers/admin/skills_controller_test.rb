@@ -19,7 +19,7 @@ class Admin::SkillsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_skill_path(@skill)
 
-    assert_select "h3", text: "Historique des modifications"
+    assert_select "h2", text: "Historique des modifications"
   end
 
   test "update stores the situation shown to the candidate" do

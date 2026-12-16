@@ -10,19 +10,19 @@
 <%= render "shared/table",
   columns: [
     { header: "Pays", cell: ->(op){ render "shared/badge", label: op.country_code, color: :blue } },
-    { header: "Nom de l'Opérateur", cell: ->(op){ content_tag(:span, op.name, class: "font-bold text-slate-800") } },
-    { header: "Code", cell: ->(op){ content_tag(:span, op.code, class: "font-mono text-xs text-slate-500") } },
+    { header: "Nom de l'Opérateur", cell: ->(op){ content_tag(:span, op.name, class: "font-semibold text-foreground") } },
+    { header: "Code", cell: ->(op){ content_tag(:span, op.code, class: "font-mono text-[13px] text-ink-500") } },
     { header: "Statut", cell: ->(op){ render "shared/badge", label: (op.active? ? "Actif" : "Inactif"), color: (op.active? ? :green : :gray) } }
   ],
   rows: @operators,
   pagy: @pagy,
   actions: ->(op){
     capture do %>
-      <%= link_to edit_admin_mobile_operator_path(op), class: "p-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors" do %>
-        <%= lucide_icon "edit-3", class: "w-4 h-4" %>
+      <%= link_to edit_admin_mobile_operator_path(op), class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-secondary-200 text-secondary hover:border-secondary hover:bg-secondary-50", aria: { label: t("admin.table.edit") } do %>
+        <%= lucide_icon "edit-3", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
-      <%= button_to admin_mobile_operator_path(op), method: :delete, data: { turbo_confirm: "Supprimer l'opérateur #{op.name} ?" }, class: "p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors border-0" do %>
-        <%= lucide_icon "trash-2", class: "w-4 h-4" %>
+      <%= button_to admin_mobile_operator_path(op), method: :delete, data: { turbo_confirm: "Supprimer l'opérateur #{op.name} ?" }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
+        <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
     <% end
   } %>

@@ -74,6 +74,15 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "span", text: /Payé · Carte bancaire/
   end
 
+  test "a free testing payment is shown as offered, without an amount" do
+    Payment.create!(user: @user, diagnostic: @diagnostic, provider: :stripe, status: :confirmed,
+                    provider_payment_id: "#{Payment::FREE_ID_PREFIX}abcd")
+
+    get admin_diagnostic_path(@diagnostic)
+
+    assert_select "span", text: "Payé · Offert"
+  end
+
   test "index lists every status by default and filters by the chosen status" do
     other_user = User.create!(email: "other#{SecureRandom.hex(4)}@test.com", password: "password123",
                               first_name: "Awa", last_name: "Koné")

@@ -65,7 +65,7 @@ class Admin::AcademicFieldsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_academic_field_path(@academic_field)
 
-    assert_select "h3", text: "Historique des modifications"
+    assert_select "h2", text: "Historique des modifications"
     assert_select "*", text: /Modification/
   end
 end

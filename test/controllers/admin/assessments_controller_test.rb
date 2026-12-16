@@ -25,6 +25,6 @@ class Admin::AssessmentsControllerTest < ActionDispatch::IntegrationTest
 
     get edit_admin_assessment_path(@assessment)
 
-    assert_select "h3", text: "Historique des modifications"
+    assert_select "h2", text: "Historique des modifications"
   end
 end

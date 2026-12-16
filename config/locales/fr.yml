@@ -136,6 +136,21 @@ fr:
     navigation_label: "Administration"
     open_menu: "Ouvrir le menu"
     close_menu: "Fermer le menu"
+    table:
+      actions: "Actions"
+      clear_filters: "Effacer les filtres"
+      edit: "Modifier"
+      delete: "Supprimer"
+    version_history:
+      title: "Historique des modifications"
+      empty: "Aucune modification enregistrée."
+      by: "Par %{author}"
+      user: "Utilisateur #%{id}"
+      system: "Système"
+      events:
+        create: "Création"
+        update: "Modification"
+        destroy: "Suppression"
     actions:
       search: "Rechercher"
     diagnostics:
@@ -188,6 +203,19 @@ fr:
     shared:
       confirm_delete: "Confirmer la suppression ?"
     dashboard:
+      export:
+        button: "Exporter CSV"
+        columns:
+          started_at: "Démarré le"
+          candidate: "Candidat"
+          email: "E-mail"
+          status: "Statut"
+          primary_career: "Métier principal"
+          complementary_career: "Métier complémentaire"
+          level: "Niveau"
+          payment_method: "Paiement"
+          amount: "Montant"
+          currency: "Devise"
       title: "Tableau de bord"
       total: "total"
       view_all: "Voir tout"
