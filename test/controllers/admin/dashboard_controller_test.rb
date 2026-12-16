@@ -51,14 +51,29 @@ class Admin::DashboardControllerTest < ActionDispatch::IntegrationTest
 
     get admin_root_path
 
-    assert_select "h2", text: "Qualité du diagnostic"
-    assert_select "#quality-positive-feedback", text: "50 %"
-    assert_select "#quality-needs-review", text: "1"
+    assert_response :success
+    assert_select "h1", text: "Tableau de bord"
+    assert_select "#kpi-started", text: "2"
+    assert_select "#kpi-feedback", text: "50\u00a0%"
+    assert_select "#todo-needs-review", text: "1"
     assert_select "#quality-disagreements", text: "1"
+    assert_select "[data-level='tres_forte']", text: "1"
+    assert_select "[data-funnel-step='paid']", text: "2"
+    assert_select "a[href=?]", admin_diagnostic_path(Diagnostic.order(:created_at).last)
   end
 
   test "dashboard shows no positive-feedback rate before any answer" do
     get admin_root_path
-    assert_select "#quality-positive-feedback", text: "—"
+    assert_select "#kpi-feedback", text: "—"
+  end
+
+  test "dashboard period links mark the chosen period and ignore unknown values" do
+    get admin_root_path(period: "90")
+    assert_select "a[aria-current='page']", text: "90 j"
+    assert_includes response.body, "90 derniers jours"
+
+    get admin_root_path(period: "bogus")
+    assert_response :success
+    assert_select "a[aria-current='page']", text: "30 j"
   end
 end

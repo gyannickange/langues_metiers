@@ -70,15 +70,8 @@ en:
           disc: working style
           validation: statements
       quality:
-        title: Diagnostic quality
-        positive: Positive answers
-        positive_hint: "“Does the main career speak to you?” = Yes"
-        needs_review: Profiles to review
-        needs_review_hint: Same answer everywhere, contradicted reverse-scored items or a run that was too quick
         disagreements: Disagreements to study
-        disagreements_hint: "“Not really” on a “Very strong” main career: used to calibrate the thresholds"
         primary_levels: Level of the main career
-        forte_hint: "“Strong” = the career appeals, some skills need developing."
   diagnostics:
     fit_levels:
       tres_forte: Very strong

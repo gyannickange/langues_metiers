@@ -1,119 +1,283 @@
-<% content_for :page_title, t("admin.dashboard.title") %>
+<% scope = "admin.dashboard" %>
+<% stats = @stats %>
+<% content_for :page_title, t("#{scope}.title") %>
+<% card = "rounded-[18px] border border-border bg-white p-5 md:p-6" %>
+<% h2 = "font-display text-[20px] font-bold text-secondary" %>
 
-<div class="space-y-12">
-  <!-- Header Section -->
-  <div class="animate-premium-in">
-    <h1 class="text-4xl font-bold mb-3 tracking-tight text-slate-900"><%= t("admin.dashboard.welcome") %></h1>
-    <p class="text-lg text-slate-500 max-w-2xl leading-relaxed"><%= t("admin.dashboard.subtitle") %></p>
-  </div>
-
-  <!-- Statistics Cards Grid -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-  <%= render "shared/stat_card",
-      title: "Diagnostics",
-      count: @diagnostics_count,
-      description: "Analyses complétées",
-      percentage: 82,
-      url: admin_diagnostics_path,
-      color_scheme: "primary",
-      animation_delay: "0.1s" %>
-
-  <%= render "shared/stat_card",
-      title: t("Users"),
-      count: @users_count,
-      description: t("admin.dashboard.users.description"),
-      icon: :users,
-      url: admin_users_path,
-      color_scheme: "secondary",
-      animation_delay: "0.2s" %>
-
-  <%= render "shared/stat_card",
-      title: t("Skills"),
-      count: @skills_count,
-      description: t("admin.dashboard.skills.description"),
-      icon: :puzzle,
-      url: admin_skills_path,
-      color_scheme: "accent",
-      animation_delay: "0.3s" %>
-
-  <%= render "shared/stat_card",
-      title: t("Careers"),
-      count: @careers_count,
-      description: t("admin.dashboard.careers.description"),
-      icon: :compass,
-      url: admin_careers_path,
-      color_scheme: "primary",
-      animation_delay: "0.4s" %>
-</div>
-
-  <% q = "admin.diagnostic_method.quality" %>
-  <section class="space-y-4" aria-labelledby="quality-title">
-    <h2 id="quality-title" class="text-2xl font-bold text-slate-900"><%= t("#{q}.title") %></h2>
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
-      <div class="rounded-2xl border border-slate-200 bg-white p-6">
-        <p class="text-sm text-slate-500"><%= t("#{q}.positive") %></p>
-        <p id="quality-positive-feedback" class="mt-2 text-3xl font-bold text-slate-900"><%= @positive_feedback_rate ? "#{@positive_feedback_rate} %" : "—" %></p>
-        <p class="mt-1 text-xs text-slate-500"><%= t("#{q}.positive_hint") %></p>
-      </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-6">
-        <p class="text-sm text-slate-500"><%= t("#{q}.needs_review") %></p>
-        <p id="quality-needs-review" class="mt-2 text-3xl font-bold text-slate-900"><%= @needs_review_count %></p>
-        <p class="mt-1 text-xs text-slate-500"><%= t("#{q}.needs_review_hint") %></p>
-      </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-6">
-        <p class="text-sm text-slate-500"><%= t("#{q}.disagreements") %></p>
-        <p id="quality-disagreements" class="mt-2 text-3xl font-bold text-slate-900"><%= @disagreement_count %></p>
-        <p class="mt-1 text-xs text-slate-500"><%= t("#{q}.disagreements_hint") %></p>
-      </div>
+<div class="flex flex-col gap-7">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="flex flex-col gap-1.5">
+      <h1 class="font-display text-[28px] font-bold text-secondary md:text-[34px]"><%= t("#{scope}.title") %></h1>
+      <p class="text-[16px] text-ink-500"><%= t("#{scope}.period_summary", period: t("#{scope}.period_labels.#{stats.period}")) %></p>
     </div>
-    <div class="rounded-2xl border border-slate-200 bg-white p-6">
-      <p class="mb-3 text-sm text-slate-500"><%= t("#{q}.primary_levels") %></p>
-      <% total = @primary_levels.values.sum %>
-      <% bar_classes = { "tres_forte" => "bg-fit-strong", "forte" => "bg-fit-good", "a_explorer" => "bg-fit-explore" } %>
-      <% Diagnostics::FitLevel::LEVELS.each do |level| %>
-        <% count = @primary_levels.fetch(level, 0) %>
-        <div class="flex items-center gap-3 py-1 text-sm">
-          <span class="w-24 shrink-0"><%= Diagnostics::FitLevel.label(level) %></span>
-          <div class="h-2 flex-1 rounded-full bg-slate-100">
-            <div class="h-2 rounded-full <%= bar_classes.fetch(level) %>" style="width: <%= total.zero? ? 0 : (count * 100.0 / total).round %>%"></div>
-          </div>
-          <span class="w-10 text-right font-semibold"><%= count %></span>
-        </div>
+    <nav class="flex gap-1 rounded-xl border border-border bg-white p-1" aria-label="<%= t("#{scope}.period_label") %>">
+      <% Admin::DashboardStats::PERIODS.each_key do |key| %>
+        <% active = key == stats.period %>
+        <%= link_to t("#{scope}.periods.#{key}"), admin_root_path(period: key),
+                    aria: { current: ("page" if active) },
+                    class: "inline-flex min-h-9 items-center rounded-lg px-3.5 text-[14px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary #{active ? "bg-secondary text-white" : "text-ink-700 hover:bg-secondary-100"}" %>
       <% end %>
-      <p class="mt-3 text-xs text-slate-500"><%= t("#{q}.forte_hint") %></p>
-    </div>
-  </section>
-
-  <!-- Quick Actions Section -->
-  <div class="animate-premium-in" style="animation-delay: 0.6s;">
-    <div class="flex items-center justify-between mb-8">
-      <h2 class="text-2xl font-bold tracking-tight text-slate-900"><%= t("admin.dashboard.quick_actions.title") %></h2>
-      <div class="h-px flex-1 bg-slate-200 ml-6"></div>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <%= render "shared/quick_action_card",
-          title: t("admin.dashboard.quick_actions.manage_users"),
-          count: @users_count,
-          count_label: t("Users"),
-          icon: :users,
-          url: admin_users_path,
-          color_scheme: "primary" %>
-
-      <%= render "shared/quick_action_card",
-          title: t("admin.dashboard.quick_actions.manage_skills"),
-          count: @skills_count,
-          count_label: t("Skills"),
-          icon: :puzzle,
-          url: admin_skills_path,
-          color_scheme: "secondary" %>
-
-      <%= render "shared/quick_action_card",
-          title: t("admin.dashboard.quick_actions.manage_careers"),
-          count: @careers_count,
-          count_label: t("Careers"),
-          icon: :compass,
-          url: admin_careers_path,
-          color_scheme: "mixed" %>
-    </div>
+    </nav>
   </div>
+
+  <%# KPIs %>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <%= link_to admin_diagnostics_path, class: "flex flex-col gap-2 rounded-[18px] bg-secondary p-5 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary md:p-[22px]" do %>
+      <span class="text-[14px] text-secondary-200"><%= t("#{scope}.kpi.started") %></span>
+      <span id="kpi-started" class="font-display text-[38px] font-bold leading-none text-highlight"><%= number_with_delimiter(stats.started, delimiter: " ") %></span>
+      <span class="text-[13px] text-secondary-200">
+        <% delta = stats.started_delta %>
+        <%= delta.nil? ? t("#{scope}.kpi.no_comparison") : t("#{scope}.kpi.delta", delta: "#{"+" if delta.positive?}#{delta} %") %>
+      </span>
+    <% end %>
+    <% [ [ "completion", dashboard_percent(stats.completion_rate), t("#{scope}.kpi.completion_hint") ],
+         [ "paid", number_with_delimiter(stats.paid_count, delimiter: " "), t("#{scope}.kpi.revenue", amount: number_with_delimiter(stats.revenue, delimiter: " ")) ],
+         [ "feedback", dashboard_percent(stats.positive_feedback_rate), t("#{scope}.kpi.feedback_hint") ] ].each do |key, value, hint| %>
+      <div class="flex flex-col gap-2 <%= card %> md:p-[22px]">
+        <span class="text-[14px] text-ink-500"><%= t("#{scope}.kpi.#{key}") %></span>
+        <span id="kpi-<%= key %>" class="font-display text-[38px] font-bold leading-none text-secondary"><%= value %></span>
+        <span class="text-[13px] text-ink-500"><%= hint %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 xl:grid-cols-3">
+    <%# Funnel %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %> xl:col-span-2" aria-labelledby="funnel-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="funnel-title" class="<%= h2 %>"><%= t("#{scope}.funnel.title") %></h2>
+        <span class="text-[13px] text-ink-500"><%= t("#{scope}.funnel.subtitle") %></span>
+      </div>
+      <ol class="flex flex-col gap-3">
+        <% top = stats.funnel[:interest] %>
+        <% Admin::DashboardStats::FUNNEL_STEPS.each_with_index do |step, index| %>
+          <% count = stats.funnel[step] %>
+          <% drop = stats.drop_from_previous(step) %>
+          <li class="grid grid-cols-[minmax(0,1fr)_48px_64px] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[150px_minmax(0,1fr)_64px_80px]">
+            <span class="col-span-3 text-[14px] font-semibold text-secondary sm:col-span-1"><%= t("#{scope}.funnel.steps.#{step}") %></span>
+            <div class="h-7 overflow-hidden rounded-lg bg-secondary-50">
+              <div class="h-full rounded-lg <%= step == :paid ? "bg-disc-s" : (index.zero? ? "bg-secondary" : "bg-secondary-600") %>" style="width: <%= dashboard_share(count, top) %>%"></div>
+            </div>
+            <span class="text-right font-display text-[16px] font-bold text-secondary" data-funnel-step="<%= step %>"><%= count %></span>
+            <span class="text-right text-[13px] font-semibold <%= drop && drop >= 15 ? "text-primary-700" : "text-ink-500" %>"><%= "−#{drop} %" if drop %></span>
+          </li>
+        <% end %>
+      </ol>
+      <p class="text-[13px] text-ink-500">
+        <%= t("#{scope}.funnel.note") %>
+        <% if (worst = stats.worst_drop) && worst.last.positive? %>
+          <%= t("#{scope}.funnel.worst") %>
+          <strong class="text-primary-700"><%= t("#{scope}.funnel.steps.#{worst[0]}") %> → <%= t("#{scope}.funnel.steps.#{worst[1]}") %> (−<%= worst[2] %>&nbsp;%)</strong>.
+        <% end %>
+      </p>
+    </section>
+
+    <%# Backlog %>
+    <section class="flex min-w-0 flex-col gap-3" aria-labelledby="todo-title">
+      <h2 id="todo-title" class="<%= h2 %>"><%= t("#{scope}.todo.title") %></h2>
+      <%= link_to admin_diagnostics_path(status: "pending_payment"), class: "flex flex-col gap-1.5 rounded-2xl bg-fit-explore-bg p-[18px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+        <span id="todo-pending-payments" class="font-display text-[28px] font-bold leading-none text-secondary"><%= stats.pending_payments_count %></span>
+        <span class="text-[14px] font-semibold text-fit-explore"><%= t("#{scope}.todo.pending_payments") %></span>
+        <span class="text-[13px] text-ink-700"><%= t("#{scope}.todo.pending_payments_hint") %></span>
+      <% end %>
+      <%= link_to admin_diagnostics_path(status: "in_progress"), class: "flex flex-col gap-1.5 rounded-2xl bg-secondary-100 p-[18px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+        <span id="todo-stalled" class="font-display text-[28px] font-bold leading-none text-secondary"><%= stats.stalled_count %></span>
+        <span class="text-[14px] font-semibold text-fit-good"><%= t("#{scope}.todo.stalled") %></span>
+        <span class="text-[13px] text-ink-700"><%= t("#{scope}.todo.stalled_hint") %></span>
+      <% end %>
+      <div class="flex flex-col gap-1.5 rounded-2xl bg-primary-50 p-[18px]">
+        <span id="todo-needs-review" class="font-display text-[28px] font-bold leading-none text-secondary"><%= stats.needs_review_count %></span>
+        <span class="text-[14px] font-semibold text-primary-700"><%= t("#{scope}.todo.needs_review") %></span>
+        <span class="text-[13px] text-ink-700"><%= t("#{scope}.todo.needs_review_hint") %></span>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
+    <%# Statuses %>
+    <% counts = stats.status_counts %>
+    <% total = counts.values.sum %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %>" aria-labelledby="statuses-title">
+      <h2 id="statuses-title" class="<%= h2 %>"><%= t("#{scope}.statuses.title") %></h2>
+      <div class="flex h-4 gap-0.5 overflow-hidden rounded-lg bg-secondary-50" role="img"
+           aria-label="<%= counts.map { |status, count| "#{admin_diagnostic_status_label(status)} #{dashboard_share(count, total)} %" }.join(", ") %>">
+        <% counts.each do |status, count| %>
+          <% next if count.zero? %>
+          <div class="<%= Admin::DashboardHelper::STATUS_SEGMENT_CLASSES.fetch(status) %>" style="flex: <%= count %> 1 0"></div>
+        <% end %>
+      </div>
+      <ul class="flex flex-col gap-2.5">
+        <% counts.each do |status, count| %>
+          <li class="flex items-center justify-between gap-3">
+            <%= admin_diagnostic_status_badge(status) %>
+            <span class="text-[15px] text-secondary"><strong><%= count %></strong> <span class="text-ink-500">· <%= dashboard_share(count, total) %>&nbsp;%</span></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+
+    <%# Payments %>
+    <% providers = stats.provider_counts %>
+    <% paid_total = providers.values.sum %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %>" aria-labelledby="payments-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="payments-title" class="<%= h2 %>"><%= t("#{scope}.payments.title") %></h2>
+        <span class="text-[13px] text-ink-500"><%= t("#{scope}.kpi.revenue", amount: number_with_delimiter(stats.revenue, delimiter: " ")) %></span>
+      </div>
+      <ul class="flex flex-col gap-3.5">
+        <% providers.each do |provider, count| %>
+          <li class="flex flex-col gap-1.5">
+            <div class="flex justify-between gap-3 text-[14px]">
+              <span class="font-semibold text-secondary"><%= t("admin.diagnostics.providers.#{provider}") %></span>
+              <span class="text-ink-700"><%= count %> · <%= dashboard_share(count, paid_total) %>&nbsp;%</span>
+            </div>
+            <div class="h-2.5 rounded-[5px] bg-secondary-50">
+              <div class="h-2.5 rounded-[5px] <%= Admin::DashboardHelper::PROVIDER_BAR_CLASSES.fetch(provider, "bg-secondary") %>" style="width: <%= dashboard_share(count, paid_total) %>%"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+      <p class="text-[13px] text-ink-500"><%= t("#{scope}.payments.failure_rate") %> <strong id="mobile-money-failure-rate" class="text-secondary"><%= dashboard_percent(stats.mobile_money_failure_rate) %></strong></p>
+    </section>
+
+    <%# Primary career level %>
+    <% levels = stats.primary_levels %>
+    <% level_max = [ levels.values.max.to_i, 1 ].max %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %> lg:col-span-2 xl:col-span-1" aria-labelledby="levels-title">
+      <h2 id="levels-title" class="<%= h2 %>"><%= t("admin.diagnostic_method.quality.primary_levels") %></h2>
+      <div class="flex h-[140px] items-end gap-2.5 border-b border-border" role="img"
+           aria-label="<%= levels.map { |level, count| "#{Diagnostics::FitLevel.label(level)} #{count}" }.join(", ") %>">
+        <% levels.each do |level, count| %>
+          <div class="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+            <span class="text-[12px] font-semibold text-secondary" data-level="<%= level %>"><%= count %></span>
+            <div class="w-full rounded-t-md <%= Admin::DashboardHelper::LEVEL_BAR_CLASSES.fetch(level) %>" style="height: <%= (count * 100 / level_max) %>px"></div>
+          </div>
+        <% end %>
+      </div>
+      <div class="flex gap-2.5">
+        <% levels.each_key do |level| %>
+          <span class="flex-1 text-center text-[12px] text-ink-500"><%= Diagnostics::FitLevel.label(level) %></span>
+        <% end %>
+      </div>
+      <p class="text-[13px] leading-normal text-ink-500">
+        <%= t("#{scope}.levels.note") %><br>
+        <%= t("admin.diagnostic_method.quality.disagreements") %> : <strong id="quality-disagreements" class="text-secondary"><%= stats.disagreement_count %></strong>
+      </p>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
+    <%# Dominant fields %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %>" aria-labelledby="fields-title">
+      <h2 id="fields-title" class="<%= h2 %>"><%= t("#{scope}.fields.title") %></h2>
+      <% fields = stats.dominant_fields %>
+      <% if fields.any? %>
+        <ul class="flex flex-col gap-3">
+          <% fields.each do |field| %>
+            <li class="flex flex-col gap-1.5">
+              <div class="flex justify-between gap-3 text-[14px]">
+                <span class="text-secondary"><%= field[:label] %></span>
+                <span class="font-semibold text-secondary"><%= dashboard_percent(field[:percent]) %></span>
+              </div>
+              <div class="h-2 rounded bg-secondary-50"><div class="h-2 rounded bg-secondary" style="width: <%= field[:percent].to_i %>%"></div></div>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-[14px] text-ink-500"><%= t("#{scope}.empty") %></p>
+      <% end %>
+      <p class="text-[13px] text-ink-500"><%= t("#{scope}.fields.note") %></p>
+    </section>
+
+    <%# DISC %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %>" aria-labelledby="disc-title">
+      <h2 id="disc-title" class="<%= h2 %>"><%= t("#{scope}.disc.title") %></h2>
+      <div class="grid grid-cols-2 gap-2.5">
+        <% stats.disc_shares.each do |type, share| %>
+          <div class="flex flex-col gap-2 rounded-[14px] border border-border p-3.5">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-display font-bold text-white <%= admin_diagnostic_disc_bar_class(type) %>" aria-hidden="true"><%= type %></span>
+              <span class="min-w-0 text-[14px] font-semibold text-secondary"><%= Diagnostics::Vocabulary::DISC_TYPES[type] %></span>
+            </div>
+            <span class="font-display text-[26px] font-bold leading-none text-secondary" data-disc="<%= type %>"><%= dashboard_percent(share) %></span>
+            <div class="h-1.5 rounded-sm bg-secondary-50"><div class="h-1.5 rounded-sm <%= admin_diagnostic_disc_bar_class(type) %>" style="width: <%= share.to_i %>%"></div></div>
+          </div>
+        <% end %>
+      </div>
+      <p class="text-[13px] text-ink-500">
+        <% if (combo = stats.top_disc_combo) %>
+          <%= t("#{scope}.disc.top_combo") %> <strong class="text-secondary"><%= combo %></strong><br>
+        <% end %>
+        <%= t("#{scope}.disc.note") %>
+      </p>
+    </section>
+
+    <%# Top careers %>
+    <section class="flex min-w-0 flex-col gap-4 <%= card %> lg:col-span-2 xl:col-span-1" aria-labelledby="careers-title">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 id="careers-title" class="<%= h2 %>"><%= t("#{scope}.careers.title") %></h2>
+        <%= link_to t("#{scope}.careers.all"), admin_careers_path, class: "shrink-0 text-[14px] font-semibold text-primary hover:text-primary-600" %>
+      </div>
+      <% careers = stats.top_careers %>
+      <% if careers.any? %>
+        <ol class="flex flex-col gap-1">
+          <% careers.each_with_index do |row, index| %>
+            <li class="grid min-h-11 grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-sand-200 py-1">
+              <span class="font-display font-bold text-primary"><%= index + 1 %></span>
+              <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-[14px] font-semibold text-secondary"><%= row[:career].title %></span>
+                <% if row[:field] %><span class="text-[12px] text-ink-500"><%= row[:field] %></span><% end %>
+              </span>
+              <span class="text-[14px] font-semibold text-secondary"><%= row[:count] %></span>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="text-[14px] text-ink-500"><%= t("#{scope}.empty") %></p>
+      <% end %>
+    </section>
+  </div>
+
+  <%# Recent diagnostics %>
+  <section class="flex min-w-0 flex-col gap-4 <%= card %>" aria-labelledby="recent-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="recent-title" class="<%= h2 %>"><%= t("#{scope}.recent.title") %></h2>
+      <%= link_to t("#{scope}.recent.all"), admin_diagnostics_path, class: "text-[14px] font-semibold text-primary hover:text-primary-600" %>
+    </div>
+    <% recent = stats.recent.to_a %>
+    <% if recent.any? %>
+      <% field_names = AcademicField.where(slug: recent.flat_map { |d| Array(d.score_data.is_a?(Hash) ? d.score_data["dominant_academic_fields"] : nil) }.uniq).pluck(:slug, :name).to_h %>
+      <div class="relative overflow-x-auto">
+        <table class="w-full min-w-[860px] border-collapse text-[14px]">
+          <thead>
+            <tr class="text-left text-[13px] text-ink-500">
+              <% %w[candidate fields disc career level status started].each do |column| %>
+                <th scope="col" class="border-b border-border px-3 py-2.5 font-semibold"><%= t("#{scope}.recent.columns.#{column}") %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% recent.each do |diagnostic| %>
+              <% data = diagnostic.score_data.is_a?(Hash) ? diagnostic.score_data : {} %>
+              <% fields = Array(data["dominant_academic_fields"]).first(2).map { |slug| field_names[slug] || slug.to_s.humanize } %>
+              <% level = Array(data["retained_careers"]).first.then { |entry| entry["fit_level"] if entry.is_a?(Hash) } %>
+              <tr>
+                <td class="border-b border-sand-200 p-3">
+                  <%= link_to admin_diagnostic_candidate_name(diagnostic.user), admin_diagnostic_path(diagnostic), class: "font-semibold text-secondary hover:text-primary" %>
+                </td>
+                <td class="border-b border-sand-200 p-3 text-ink-700"><%= fields.presence&.join(" · ") || "—" %></td>
+                <td class="border-b border-sand-200 p-3 font-display font-bold text-secondary"><%= Array(data["dominant_disc_types"]).join("·").presence || "—" %></td>
+                <td class="border-b border-sand-200 p-3 text-ink-700"><%= diagnostic.primary_career&.title || "—" %></td>
+                <td class="border-b border-sand-200 p-3 font-semibold text-secondary"><%= Diagnostics::FitLevel::LEVELS.include?(level) ? Diagnostics::FitLevel.label(level) : "—" %></td>
+                <td class="border-b border-sand-200 p-3"><%= admin_diagnostic_status_badge(diagnostic.status) %></td>
+                <td class="whitespace-nowrap border-b border-sand-200 p-3 text-ink-500"><%= dashboard_started_at(diagnostic.created_at) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-[14px] text-ink-500"><%= t("#{scope}.empty") %></p>
+    <% end %>
+  </section>
 </div>

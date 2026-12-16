@@ -70,15 +70,8 @@ fr:
           disc: style de travail
           validation: affirmations
       quality:
-        title: Qualité du diagnostic
-        positive: Avis positifs
-        positive_hint: "« Le métier principal vous parle-t-il ? » = Oui"
-        needs_review: Profils à vérifier
-        needs_review_hint: Même réponse partout, questions inversées contredites ou passage trop rapide
         disagreements: Désaccords à étudier
-        disagreements_hint: "« Pas vraiment » sur un métier principal « Très forte » : sert à calibrer les seuils"
         primary_levels: Niveau du métier principal
-        forte_hint: "« Forte » = le métier attire, des compétences sont à développer."
   diagnostics:
     fit_levels:
       tres_forte: Très forte
