@@ -1,5 +1,6 @@
 # test/services/payments/pawapay_deposit_service_test.rb
 require "test_helper"
+require "minitest/mock"
 
 class Payments::PawapayDepositServiceTest < ActiveSupport::TestCase
   def setup
@@ -15,11 +16,13 @@ class Payments::PawapayDepositServiceTest < ActiveSupport::TestCase
         body: { depositId: "pawa-abc-123", status: "ACCEPTED" }.to_json
       )
 
-    result = Payments::PawapayDepositService.call(
-      diagnostic:    @diagnostic,
-      phone:         "2250701234567",
-      operator_code: "ORANGE_CI"
-    )
+    result = Diagnostic.stub(:price, 2_000) do
+      Payments::PawapayDepositService.call(
+        diagnostic:    @diagnostic,
+        phone:         "2250701234567",
+        operator_code: "ORANGE_CI"
+      )
+    end
 
     assert result[:success]
     assert_equal "pawa-abc-123", result[:deposit_id]
@@ -27,6 +30,8 @@ class Payments::PawapayDepositServiceTest < ActiveSupport::TestCase
     payment = @diagnostic.reload.payment
     assert_equal "pawapay",       payment.provider
     assert_equal "pawa-abc-123",  payment.provider_payment_id
+    assert_equal 200_000,         payment.amount_cents
+    assert_equal "XOF",           payment.currency
     assert payment.pending?
   end
 

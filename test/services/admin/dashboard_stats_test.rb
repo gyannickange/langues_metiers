@@ -62,8 +62,19 @@ class Admin::DashboardStatsTest < ActiveSupport::TestCase
     stats = Admin::DashboardStats.new(period: "30")
 
     assert_equal 6_000, stats.revenue
+    assert_equal 2, stats.paid_count
     assert_equal({ "stripe" => 1, "pawapay" => 1 }, stats.provider_counts)
     assert_equal 50, stats.mobile_money_failure_rate
+  end
+
+  test "free testing payments are not counted as revenue nor as card payments" do
+    Payment.create!(user: @user, diagnostic: diagnostic(status: :paid), provider: :stripe, status: :confirmed,
+                    provider_payment_id: "#{Payment::FREE_ID_PREFIX}abcd", amount_cents: 300_000)
+
+    stats = Admin::DashboardStats.new(period: "30")
+
+    assert_equal 0, stats.revenue
+    assert_equal({ "stripe" => 0, "pawapay" => 0 }, stats.provider_counts)
   end
 
   test "the backlog counts old pending payments, stalled diagnostics and profiles to review" do

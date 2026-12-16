@@ -31,13 +31,15 @@ module Admin::DiagnosticsHelper
 
   # The payment method the candidate used, or nil when nothing was paid.
   def admin_diagnostic_payment_method(diagnostic)
+    return t("admin.diagnostics.providers.free") if diagnostic.payment&.free?
+
     provider = diagnostic.payment&.provider || diagnostic.payment_provider
     t("admin.diagnostics.providers.#{provider}") if provider
   end
 
   # Keeps the existing admin convention: the stored amount_cents divided by 100.
   def admin_payment_amount(payment)
-    return if payment.amount_cents.to_i <= 0
+    return if payment.free? || payment.amount_cents.to_i <= 0
 
     unit = payment.currency == "XOF" ? "FCFA" : payment.currency
     number_to_currency(payment.amount_cents.to_i / 100, unit: unit, format: "%n\u00a0%u", precision: 0, delimiter: "\u00a0")

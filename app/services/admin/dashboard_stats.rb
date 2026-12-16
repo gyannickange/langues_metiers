@@ -95,7 +95,7 @@ module Admin
     end
 
     def confirmed_payments
-      Payment.confirmed.where(diagnostic_id: scope.select(:id))
+      Payment.confirmed.charged.where(diagnostic_id: scope.select(:id))
     end
 
     def provider_counts
