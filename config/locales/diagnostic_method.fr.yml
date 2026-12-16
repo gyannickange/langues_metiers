@@ -123,6 +123,27 @@ fr:
       secondary_label: Métier complémentaire
       affinity_label: Affinité avec le métier
       skills_label: Compétences
+      presenter:
+        primary_unavailable: Profil principal indisponible
+        secondary_unavailable: Profil secondaire indisponible
+        description_pending: Une description détaillée sera ajoutée dès que les informations de ce métier seront complètes.
+        disc_title: Votre manière de travailler
+        interest_title: Vos centres d’intérêt
+        interest_text: Votre intérêt pour %{fields} a orienté la sélection des métiers proposés.
+        skills_title: Les compétences mobilisées
+        skills_text: Les compétences associées à ce métier comprennent notamment %{skills}.
+        affirmations_title: Votre validation finale
+        affirmations_text: Vous avez également évalué des affirmations qui vous correspondent dans ce métier.
+        answer_kinds:
+          disc: Profil de travail
+          interest: Intérêt
+          skill: Compétence
+        likert:
+          '1': Pas du tout moi
+          '2': Plutôt pas moi
+          '3': Partiellement moi
+          '4': Plutôt moi
+          '5': Tout à fait moi
       disc_factor: 'Votre façon de travailler met en avant %{types}. Elle décrit votre style : elle n’a écarté aucun métier.'
       disclaimer: 'Ce diagnostic est une aide à la réflexion, pas un test psychologique. Il repose sur vos réponses du jour : parlez-en avec un conseiller avant de décider.'
       other_tracks_title: Autres pistes à explorer

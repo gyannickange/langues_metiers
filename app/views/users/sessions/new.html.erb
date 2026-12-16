@@ -44,8 +44,8 @@
 
       <p class="mt-auto text-center text-[13px] leading-[1.5] text-ink-500">
         <%= t("auth.legal_text",
-              terms: link_to(t("auth.terms"), "#", class: "text-primary underline hover:text-primary-600"),
-              privacy: link_to(t("auth.privacy"), "#", class: "text-primary underline hover:text-primary-600")).html_safe %>
+              terms: link_to(t("auth.terms"), terms_path, class: "text-primary underline hover:text-primary-600", data: { turbo_frame: "_top" }),
+              privacy: link_to(t("auth.privacy"), privacy_path, class: "text-primary underline hover:text-primary-600", data: { turbo_frame: "_top" })).html_safe %>
       </p>
     <% end %>
   </div>

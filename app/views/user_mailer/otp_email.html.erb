@@ -1,7 +1,7 @@
-<p style="color: #3b4256; font-size: 16px; margin: 0 0 15px 0;">Bonjour,</p>
+<p style="color: #3b4256; font-size: 16px; margin: 0 0 15px 0;"><%= t("user_mailer.otp_email.greeting") %></p>
 
 <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
-  Voici ton code de confirmation (valide pendant 10 minutes) :
+  <%= t("user_mailer.otp_email.intro") %>
 </p>
 
 <div style="background-color: #fbf9f5; border: 1px solid #e6e0d6; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 30px;">
@@ -11,5 +11,5 @@
 </div>
 
 <p style="color: #5b6475; font-size: 14px; line-height: 1.5; margin: 0 0 30px 0;">
-  Si tu n'as pas demandé ce code, tu peux ignorer cet e-mail en toute sécurité. Le code expirera automatiquement.
+  <%= t("user_mailer.otp_email.ignore") %>
 </p>

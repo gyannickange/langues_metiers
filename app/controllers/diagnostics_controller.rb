@@ -11,7 +11,7 @@ class DiagnosticsController < ApplicationController
   def new
     assessment = Assessment.find_by(active: true) || Assessment.first
     unless assessment
-      redirect_to root_path, alert: "Aucune évaluation disponible pour le moment."
+      redirect_to root_path, alert: t("flash.no_assessment")
       return
     end
     redirect_to interest_diagnostics_path
@@ -20,7 +20,7 @@ class DiagnosticsController < ApplicationController
   def interest_start
     assessment = Assessment.find_by(active: true) || Assessment.first
     unless assessment
-      redirect_to root_path, alert: "Aucune évaluation disponible pour le moment."
+      redirect_to root_path, alert: t("flash.no_assessment")
       return
     end
     @questions = assessment.diagnostic_questions.interest.active.ordered
@@ -29,7 +29,7 @@ class DiagnosticsController < ApplicationController
   def create_from_interest
     assessment = Assessment.find_by(active: true) || Assessment.first
     unless assessment
-      redirect_to root_path, alert: "Aucune évaluation disponible pour le moment."
+      redirect_to root_path, alert: t("flash.no_assessment")
       return
     end
 
@@ -38,7 +38,7 @@ class DiagnosticsController < ApplicationController
       numeric_value = Integer(value, exception: false)
       numeric_value if (1..5).include?(numeric_value)
     end
-    return redirect_to interest_diagnostics_path, alert: "Veuillez répondre à toutes les questions." unless answers
+    return redirect_to interest_diagnostics_path, alert: t("flash.answer_all_questions") unless answers
 
     ActiveRecord::Base.transaction do
       @diagnostic = current_user.diagnostics.create!(status: :in_progress, assessment: assessment)
@@ -70,14 +70,14 @@ class DiagnosticsController < ApplicationController
 
   def skills
     @careers = retained_career_records
-    return redirect_to disc_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if @careers.size < 2
+    return redirect_to disc_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if @careers.size < 2
 
     @skills = required_skills_for(@careers)
   end
 
   def validation
     @top_careers = retained_career_records
-    return redirect_to skills_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if @top_careers.size < 2
+    return redirect_to skills_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if @top_careers.size < 2
 
     @affirmation_items = Diagnostics::AffirmationDeck.new(@diagnostic, @top_careers).items
   end
@@ -130,12 +130,12 @@ class DiagnosticsController < ApplicationController
     redirect_to skills_diagnostic_path(@diagnostic)
   rescue Diagnostics::PreScoringService::InsufficientCareersError
     redirect_to interest_diagnostic_path(@diagnostic),
-      alert: "Cette combinaison de filières n'a pas encore assez de métiers disponibles. Réessayez ou contactez le support."
+      alert: t("flash.not_enough_careers")
   end
 
   def submit_skills
     careers = retained_career_records
-    return redirect_to disc_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if careers.size < 2
+    return redirect_to disc_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if careers.size < 2
 
     submitted = params[:skill_levels].respond_to?(:to_unsafe_h) ? params[:skill_levels].to_unsafe_h : {}
     levels    = required_skills_for(careers).to_h { |skill| [ skill.slug, Integer(submitted[skill.slug].to_s, 10, exception: false) ] }
@@ -149,13 +149,13 @@ class DiagnosticsController < ApplicationController
 
   def submit_validation
     careers = retained_career_records
-    return redirect_to skills_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if careers.size < 2
+    return redirect_to skills_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if careers.size < 2
 
     ratings = params.fetch(:affirmations, {}).to_unsafe_h
     all_present = careers.all? do |career|
       career.affirmations.each_index.all? { |i| ratings.dig(career.id.to_s, i.to_s).present? }
     end
-    return redirect_to validation_diagnostic_path(@diagnostic), alert: "Veuillez répondre à toutes les affirmations." unless all_present
+    return redirect_to validation_diagnostic_path(@diagnostic), alert: t("flash.answer_all_statements") unless all_present
 
     invalid_rating = false
     ActiveRecord::Base.transaction do
@@ -182,12 +182,12 @@ class DiagnosticsController < ApplicationController
         end
       end
     end
-    return redirect_to validation_diagnostic_path(@diagnostic), alert: "Veuillez répondre à toutes les affirmations." if invalid_rating
+    return redirect_to validation_diagnostic_path(@diagnostic), alert: t("flash.answer_all_statements") if invalid_rating
 
     Diagnostics::ScoringService.call(@diagnostic)
     redirect_to pay_diagnostic_path(@diagnostic)
   rescue Diagnostics::ScoringService::InsufficientCareersError
-    redirect_to skills_diagnostic_path(@diagnostic), alert: "Impossible de finaliser le diagnostic. Veuillez vérifier vos réponses."
+    redirect_to skills_diagnostic_path(@diagnostic), alert: t("flash.finalize_failed")
   end
 
   def pay
@@ -203,10 +203,11 @@ class DiagnosticsController < ApplicationController
       @diagnostic.create_payment!(
         user: @diagnostic.user,
         provider: payment_provider_param,
-        provider_payment_id: "dev_payment_#{SecureRandom.hex(4)}",
-        status: :confirmed
+        provider_payment_id: "#{Payment::FREE_ID_PREFIX}#{SecureRandom.hex(4)}",
+        status: :confirmed,
+        amount_cents: 0
       )
-      redirect_to results_diagnostic_path(@diagnostic), notice: "Votre diagnostic gratuit est maintenant disponible."
+      redirect_to results_diagnostic_path(@diagnostic), notice: t("flash.free_diagnostic_ready")
       return
     end
 
@@ -313,7 +314,7 @@ end
   end
 
   def redirect_incomplete_answers(step)
-    redirect_to public_send(:"#{step}_diagnostic_path", @diagnostic), alert: "Veuillez répondre à toutes les questions."
+    redirect_to public_send(:"#{step}_diagnostic_path", @diagnostic), alert: t("flash.answer_all_questions")
   end
 
   def retained_career_ids

@@ -1,6 +1,11 @@
-<%# app/views/payments/status.html.erb %>
-<div class="max-w-lg mx-auto px-4 py-16 text-center">
-  <div id="payment-status">
-    <%= render "waiting", payment: @payment %>
+<% content_for :title, t("payments.waiting.title") %>
+
+<section class="surface-dark min-h-[100dvh] bg-secondary font-sans leading-[normal] text-white">
+  <div class="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col gap-8 px-5 py-6">
+    <%= link_to root_path, class: "self-start rounded-lg font-display text-[22px] font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-highlight", aria: { label: t("diagnostics.steps.home_label") } do %>
+      Insertrix<span class="text-highlight">.</span>
+    <% end %>
+
+    <%= render status_partial, **status_locals %>
   </div>
-</div>
+</section>

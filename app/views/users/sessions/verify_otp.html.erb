@@ -1,0 +1,7 @@
+<% content_for :title, t("auth.login") %>
+
+<section class="min-h-screen bg-background font-sans leading-[normal] text-foreground">
+  <div class="mx-auto flex min-h-screen w-full max-w-[440px] flex-col px-5 py-6">
+    <%= render "users/sessions/verify_otp", email: email, redirect_to: local_assigns[:redirect_to] %>
+  </div>
+</section>

@@ -123,6 +123,27 @@ en:
       secondary_label: Complementary career
       affinity_label: Affinity with the career
       skills_label: Skills
+      presenter:
+        primary_unavailable: Main profile unavailable
+        secondary_unavailable: Secondary profile unavailable
+        description_pending: A detailed description will be added as soon as this career's information is complete.
+        disc_title: Your way of working
+        interest_title: Your interests
+        interest_text: Your interest in %{fields} guided the choice of the careers suggested.
+        skills_title: The skills involved
+        skills_text: The skills linked to this career include %{skills}.
+        affirmations_title: Your final validation
+        affirmations_text: You also rated statements that match you in this career.
+        answer_kinds:
+          disc: Working profile
+          interest: Interest
+          skill: Skill
+        likert:
+          '1': Not me at all
+          '2': Rather not me
+          '3': Partly me
+          '4': Rather me
+          '5': Totally me
       disc_factor: 'Your way of working highlights %{types}. It describes your style: it ruled out no career.'
       disclaimer: 'This diagnostic is an aid to reflection, not a psychological test. It rests on today''s answers: talk it over with an adviser before deciding.'
       other_tracks_title: Other tracks to explore

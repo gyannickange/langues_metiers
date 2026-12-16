@@ -1,20 +1,20 @@
-<p style="color: #3b4256; font-size: 16px; margin: 0 0 15px 0;">Bonjour <%= @user.first_name || @user.email %>,</p>
+<p style="color: #3b4256; font-size: 16px; margin: 0 0 15px 0;"><%= t("diagnostic_mailer.incomplete_reminder.greeting", name: @user.first_name.presence || @user.email) %></p>
 
 <% case @delay_type %>
 <% when "30m" %>
-  <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Nous avons remarqué que vous avez commencé un diagnostic d'orientation, mais que vous ne l'avez pas encore terminé. Ne perdez pas votre progression !</p>
+  <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;"><%= t("diagnostic_mailer.incomplete_reminder.bodies.30m") %></p>
 <% when "1h" %>
-  <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">Votre diagnostic d'orientation n'attend plus que vous. Terminer cette évaluation est la première étape vers la découverte des métiers qui correspondent vraiment à votre profil.</p>
+  <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;"><%= t("diagnostic_mailer.incomplete_reminder.bodies.1h") %></p>
 <% when "1d" %>
 
-  <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">C'est votre dernier rappel. Ne laissez pas votre diagnostic inachevé ! Prenez quelques minutes dès maintenant pour explorer votre potentiel et découvrir vos résultats personnalisés.</p>
+  <p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;"><%= t("diagnostic_mailer.incomplete_reminder.bodies.1d") %></p>
 <% end %>
 
-<p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">Cliquez sur le bouton ci-dessous pour reprendre là où vous vous étiez arrêté :</p>
+<p style="color: #3b4256; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;"><%= t("diagnostic_mailer.incomplete_reminder.resume_hint") %></p>
 
 <div style="text-align: center; margin-bottom: 30px;">
   <a href="<%= diagnostic_url(@diagnostic) %>" 
      style="background-color: #b4472f; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 16px;">
-    Reprendre mon diagnostic
+    <%= t("diagnostic_mailer.incomplete_reminder.cta") %>
   </a>
 </div>

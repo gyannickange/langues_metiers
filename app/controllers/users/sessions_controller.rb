@@ -12,7 +12,7 @@ class Users::SessionsController < Devise::SessionsController
     redirect_to_url = params[:redirect_to]
 
     if email.blank?
-      flash[:alert] = "L'adresse e-mail est requise."
+      flash[:alert] = t("flash.email_required")
       return redirect_to new_user_session_path(redirect_to: redirect_to_url)
     end
 
@@ -22,7 +22,7 @@ class Users::SessionsController < Devise::SessionsController
       user = User.new(email: email)
       user.password = Devise.friendly_token[0, 20]
       unless user.save
-        flash[:alert] = "Impossible de créer le compte pour le moment."
+        flash[:alert] = t("flash.account_creation_failed")
         return redirect_to new_user_session_path(redirect_to: redirect_to_url)
       end
     end
@@ -51,13 +51,13 @@ class Users::SessionsController < Devise::SessionsController
       sign_in(user)
 
       # Redirect using the provided param safely, overriding internal tracking
-      if redirect_to_url.present? && redirect_to_url.start_with?("/")
-        redirect_to redirect_to_url, notice: "Connexion réussie.", status: :see_other
+      if (path = safe_redirect_path(redirect_to_url))
+        redirect_to path, notice: t("flash.signed_in"), status: :see_other
       else
-        redirect_to after_sign_in_path_for(user), notice: "Connexion réussie.", status: :see_other
+        redirect_to after_sign_in_path_for(user), notice: t("flash.signed_in"), status: :see_other
       end
     else
-      flash.now[:alert] = "Code incorrect ou expiré."
+      flash.now[:alert] = t("flash.invalid_code")
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: turbo_stream.replace("auth_flow", partial: "users/sessions/verify_otp", locals: { email: email, redirect_to: redirect_to_url })

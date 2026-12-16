@@ -10,6 +10,14 @@ class UserMailerTest < ActionMailer::TestCase
     assert_match "123456", mail.body.encoded
   end
 
+  test "otp_email text part carries the code" do
+    user = User.new(otp_code: "123456", email: "alice@Insertrix.com")
+    text = UserMailer.with(user: user).otp_email.text_part.body.decoded
+
+    assert_includes text, "123456"
+    assert_not_includes text, "find me in"
+  end
+
   test "otp_email uses the indigo palette" do
     user = User.new(otp_code: "123456", email: "alice@Insertrix.com")
     mail = UserMailer.with(user: user).otp_email

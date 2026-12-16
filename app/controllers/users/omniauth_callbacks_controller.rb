@@ -8,7 +8,7 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def failure
-    redirect_to new_user_session_path, alert: "L'authentification a échoué. Veuillez réessayer."
+    redirect_to new_user_session_path, alert: t("flash.oauth_failed")
   end
 
   private
@@ -33,8 +33,8 @@ class Users::OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
     redirect_to_url = request.env["omniauth.params"]&.fetch("redirect_to", nil)
 
-    if redirect_to_url.present? && redirect_to_url.start_with?("/")
-      redirect_to redirect_to_url
+    if (path = safe_redirect_path(redirect_to_url))
+      redirect_to path
     else
       redirect_to after_sign_in_path_for(resource)
     end

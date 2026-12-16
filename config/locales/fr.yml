@@ -147,6 +147,7 @@ fr:
       providers:
         stripe: "Carte bancaire"
         pawapay: "Mobile Money"
+        free: "Offert"
       index:
         title: "Diagnostics"
         summary:
@@ -435,6 +436,17 @@ fr:
     cta: "Faire mon diagnostic"
   diagnostics:
     pay:
+      phone: "Numéro Mobile Money"
+      momo_submit: "Payer %{price}"
+      method: "Moyen de paiement"
+      momo: "Mobile Money"
+      card: "Carte bancaire"
+      phone_hint: "Tu recevras une demande de confirmation sur ton téléphone."
+      sending: "Envoi de la demande…"
+      card_info: "Tu seras redirigé vers la page de paiement sécurisée Stripe, puis ramené à tes résultats."
+      card_submit: "Continuer vers le paiement"
+      redirecting: "Redirection vers Stripe…"
+      no_operator: "Aucun opérateur disponible pour ce pays."
       completed: "Diagnostic terminé"
       report_ready: "Ton rapport est prêt"
       price_aria: "Prix habituel %{standard}, offert pendant la phase de test"
@@ -447,14 +459,9 @@ fr:
       free_title: "Votre diagnostic est offert"
       free_description: "Profitez gratuitement du diagnostic complet et de votre rapport personnalisé pendant notre phase de test."
       free_submit: "Accéder gratuitement à mes résultats"
-      stripe_title: "Payer par carte bancaire"
-      stripe_submit: "Payer par carte — %{price}"
-      momo_title: "Payer par Mobile Money"
       country: "Pays"
-      phone: "Numéro de téléphone"
       phone_placeholder: "Ex: 0701234567"
       operator: "Opérateur"
-      momo_submit: "Payer par Mobile Money — %{price}"
 
     why_section:
       title: "Pourquoi langue et métier ?"
@@ -605,7 +612,82 @@ fr:
     priority:
       hint: "Nous l'utilisons pour présenter les débouchés, jamais pour écarter un métier."
     submit: "Enregistrer et continuer"
+  user_mailer:
+    otp_email:
+      subject: "Ton code de connexion Insertrix"
+      greeting: "Bonjour,"
+      intro: "Voici ton code de confirmation (valide pendant 10 minutes) :"
+      ignore: "Si tu n'as pas demandé ce code, tu peux ignorer cet e-mail en toute sécurité. Le code expirera automatiquement."
+  diagnostic_mailer:
+    incomplete_reminder:
+      greeting: "Bonjour %{name},"
+      subjects:
+        30m: "Vous avez commencé un diagnostic... terminez-le !"
+        1h: "Votre diagnostic vous attend ! Découvrez votre profil."
+        1d: "Dernier rappel : Ne passez pas à côté de votre diagnostic d'orientation."
+        default: "N'oubliez pas votre diagnostic !"
+      bodies:
+        30m: "Nous avons remarqué que vous avez commencé un diagnostic d'orientation, mais que vous ne l'avez pas encore terminé. Ne perdez pas votre progression !"
+        1h: "Votre diagnostic d'orientation n'attend plus que vous. Terminer cette évaluation est la première étape vers la découverte des métiers qui correspondent vraiment à votre profil."
+        1d: "C'est votre dernier rappel. Ne laissez pas votre diagnostic inachevé ! Prenez quelques minutes dès maintenant pour explorer votre potentiel et découvrir vos résultats personnalisés."
+      resume_hint: "Cliquez sur le bouton ci-dessous pour reprendre là où vous vous étiez arrêté :"
+      cta: "Reprendre mon diagnostic"
   mailer:
     sign_off: "À bientôt,"
     team: "L'équipe Insertrix"
     automatic: "Cet e-mail a été envoyé automatiquement, merci de ne pas y répondre."
+  flash:
+    forbidden: "Vous n'avez pas accès à cette action."
+    academic_field_created: "Filière créée."
+    academic_field_deleted: "Filière supprimée."
+    academic_field_updated: "Filière mise à jour."
+    account_creation_failed: "Impossible de créer le compte pour le moment."
+    answer_all_questions: "Veuillez répondre à toutes les questions."
+    answer_all_statements: "Veuillez répondre à toutes les affirmations."
+    assessment_activated: "L'évaluation est maintenant active."
+    assessment_created: "Évaluation créée."
+    assessment_deleted: "Évaluation supprimée."
+    assessment_updated: "Évaluation mise à jour."
+    email_required: "L'adresse e-mail est requise."
+    finalize_failed: "Impossible de finaliser le diagnostic. Veuillez vérifier vos réponses."
+    free_diagnostic_ready: "Votre diagnostic gratuit est maintenant disponible."
+    invalid_code: "Code incorrect ou expiré."
+    no_assessment: "Aucune évaluation disponible pour le moment."
+    not_enough_careers: "Cette combinaison de filières n'a pas encore assez de métiers disponibles. Réessayez ou contactez le support."
+    oauth_failed: "L'authentification a échoué. Veuillez réessayer."
+    onboarding_completed: "Profil complété avec succès !"
+    onboarding_done: "Vous êtes déjà enregistré."
+    operator_created: "Opérateur créé."
+    operator_deleted: "Opérateur supprimé."
+    operator_updated: "Opérateur mis à jour."
+    previous_steps: "Veuillez compléter les étapes précédentes."
+    profile_required: "Veuillez finaliser votre profil avant de continuer."
+    question_created: "Question créée."
+    question_deleted: "Question supprimée."
+    question_updated: "Question mise à jour."
+    role_updated: "Rôle mis à jour."
+    session_expired: "Session expirée, merci de vous reconnecter."
+    signed_in: "Connexion réussie."
+    skill_created: "Compétence créée."
+    skill_deleted: "Compétence supprimée."
+    skill_updated: "Compétence mise à jour."
+    trajectory_created: "Trajectoire créée."
+    trajectory_deleted: "Trajectoire supprimée."
+    trajectory_updated: "Trajectoire mise à jour."
+  payments:
+    waiting:
+      title: "Vérifiez votre téléphone"
+      text: "Confirmez la demande de paiement pour accéder à tes résultats."
+      status: "En attente de confirmation…"
+      amount: "Montant"
+      method: "Moyen de paiement"
+      auto_refresh: "Cette page se met à jour toute seule dès que le paiement est confirmé."
+      change_method: "Changer de moyen de paiement"
+    confirmed:
+      title: "Paiement confirmé"
+      text: "Ton diagnostic est maintenant accessible."
+      cta: "Voir mes résultats"
+    failed:
+      title: "Le paiement n'a pas abouti"
+      text: "Aucun montant n'a été débité. Tu peux réessayer ou choisir un autre moyen de paiement."
+      cta: "Réessayer le paiement"

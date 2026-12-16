@@ -1,4 +1,5 @@
 require "test_helper"
+require "minitest/mock"
 
 class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
   def setup
@@ -155,6 +156,27 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{process_payment_diagnostic_path(d)}'] div.sticky button[data-turbo-submits-with]", count: 1
   end
 
+  test "GET pay shows the Mobile Money and card choices when the diagnostic is not free" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
+    MobileOperator.create!(name: "MTN Mobile Money", code: "MTN_MOMO_BJ_#{SecureRandom.hex(2)}", country_code: "BJ")
+
+    Diagnostic.stub(:price, 2_000) do
+      get pay_diagnostic_path(d)
+    end
+
+    assert_response :success
+    assert_select "header a[aria-label]", count: 1
+    assert_select "input[type='radio'][name='pay_method'][value='momo'][checked]"
+    assert_select "input[type='radio'][name='pay_method'][value='card']"
+    assert_select "form input[name='payment_method'][value='pawapay']"
+    assert_select "form input[name='payment_method'][value='stripe']"
+    assert_select "input[type='radio'][name='operator_code']", minimum: 1
+    assert_select "input[type='tel'][name='phone'][required]"
+    assert_select "button", text: "Payer 2 000 F CFA"
+    assert_select "button", text: "Continuer vers le paiement"
+  end
+
   test "POST process_payment unlocks a free diagnostic without an external payment" do
     sign_in @user
     d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
@@ -166,6 +188,8 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to results_diagnostic_path(d)
     assert d.reload.paid?
     assert d.payment.confirmed?
+    assert d.payment.free?
+    assert_equal 0, d.payment.amount_cents
   end
 
   test "GET results renders honest empty states for sparse diagnostic data" do

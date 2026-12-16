@@ -8,6 +8,6 @@ class UserMailer < ApplicationMailer
     @user = params[:user]
     @otp_code = @user.otp_code
 
-    mail(to: @user.email, subject: "Ton code de connexion Insertrix")
+    mail(to: @user.email, subject: t("user_mailer.otp_email.subject"))
   end
 end

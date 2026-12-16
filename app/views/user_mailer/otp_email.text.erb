@@ -1,3 +1,10 @@
-User#otp_email
+<%= t("user_mailer.otp_email.greeting") %>
 
-<%= @greeting %>, find me in app/views/user_mailer/otp_email.text.erb
+<%= t("user_mailer.otp_email.intro") %>
+
+<%= @otp_code %>
+
+<%= t("user_mailer.otp_email.ignore") %>
+
+<%= t("mailer.sign_off") %>
+<%= t("mailer.team") %>
