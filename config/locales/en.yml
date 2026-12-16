@@ -259,3 +259,56 @@ en:
     sign_off: "See you soon,"
     team: "The Insertrix team"
     automatic: "This e-mail was sent automatically, please do not reply."
+  admin:
+    badge: "ADMIN"
+    navigation_label: "Administration"
+    open_menu: "Open the menu"
+    close_menu: "Close the menu"
+    actions:
+      search: "Search"
+    diagnostics:
+      statuses:
+        in_progress: "In progress"
+        pending_payment: "Awaiting payment"
+        paid: "Paid"
+        completed: "Completed"
+      providers:
+        stripe: "Bank card"
+        pawapay: "Mobile Money"
+      index:
+        title: "Diagnostics"
+        summary:
+          one: "%{count} diagnostic shown"
+          other: "%{count} diagnostics shown"
+        search_label: "Search"
+        search_placeholder: "Candidate name or e-mail"
+        status_filter_label: "Filter by status"
+        all: "All"
+        open: "Open"
+        open_label: "Open the diagnostic of %{name}"
+        empty: "No diagnostic matches these criteria."
+        columns:
+          candidate: "CANDIDATE"
+          primary: "MAIN CAREER"
+          complementary: "COMPLEMENTARY CAREER"
+          payment: "PAYMENT"
+          status: "STATUS"
+          action: "Action"
+      show:
+        page_title: "Diagnostic of %{name}"
+        back: "All diagnostics"
+        created_on: "Started on %{date}"
+        pdf: "View the PDF report"
+        pdf_missing: "PDF report not generated yet"
+        primary_career: "MAIN CAREER"
+        complementary_career: "COMPLEMENTARY CAREER"
+        payment_statuses:
+          confirmed: "Paid"
+          pending: "Payment pending"
+          failed: "Payment failed"
+        interests:
+          title: "Interests"
+          subtitle: "Score per field · the top 3 feed the finalists"
+        disc:
+          title: "DISC personality"
+          subtitle: "Describes the working style · removes no career, only breaks ties between two careers of the same field"

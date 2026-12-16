@@ -71,7 +71,86 @@ class Admin::DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     get admin_diagnostic_path(@diagnostic)
 
     assert_response :success
-    assert_select ".text-success", text: "confirmed"
+    assert_select "span", text: /Payé · Carte bancaire/
+  end
+
+  test "index lists every status by default and filters by the chosen status" do
+    other_user = User.create!(email: "other#{SecureRandom.hex(4)}@test.com", password: "password123",
+                              first_name: "Awa", last_name: "Koné")
+    pending = Diagnostic.create!(user: other_user, status: :pending_payment)
+
+    get admin_diagnostics_path
+
+    assert_response :success
+    assert_select "a[href=?]", admin_diagnostic_path(@diagnostic)
+    assert_select "a[href=?]", admin_diagnostic_path(pending)
+    assert_select "a[aria-current='page']", text: "Tous"
+
+    get admin_diagnostics_path(status: "pending_payment")
+
+    assert_select "a[href=?]", admin_diagnostic_path(pending)
+    assert_select "a[href=?]", admin_diagnostic_path(@diagnostic), count: 0
+    assert_select "a[aria-current='page']", text: "Attente de paiement"
+  end
+
+  test "index ignores an unknown status filter" do
+    get admin_diagnostics_path(status: "bogus")
+
+    assert_response :success
+    assert_select "a[href=?]", admin_diagnostic_path(@diagnostic)
+  end
+
+  test "index searches candidates by name or e-mail and keeps the status filter" do
+    other_user = User.create!(email: "awa#{SecureRandom.hex(4)}@test.com", password: "password123",
+                              first_name: "Awa", last_name: "Koné")
+    other = Diagnostic.create!(user: other_user, status: :completed)
+
+    get admin_diagnostics_path(q: "diag test")
+
+    assert_select "a[href=?]", admin_diagnostic_path(@diagnostic)
+    assert_select "a[href=?]", admin_diagnostic_path(other), count: 0
+
+    get admin_diagnostics_path(q: other_user.email.upcase, status: "completed")
+
+    assert_select "a[href=?]", admin_diagnostic_path(other)
+    assert_select "a[href=?]", admin_diagnostic_path(@diagnostic), count: 0
+    assert_select "input[name='status'][value='completed']"
+  end
+
+  test "index treats SQL wildcards in the search as plain text" do
+    get admin_diagnostics_path(q: "%")
+
+    assert_response :success
+    assert_select "a[href=?]", admin_diagnostic_path(@diagnostic), count: 0
+    assert_includes response.body, "Aucun diagnostic ne correspond"
+  end
+
+  test "show draws the interest and DISC bars and flags a disagreement" do
+    AcademicField.find_or_create_by!(slug: "langues") { |field| field.name = "Langues" }
+    @diagnostic.update!(feedback: "pas_vraiment", score_data: {
+      "academic_field_scores"    => { "langues" => 82.0, "geo" => 40.0 },
+      "dominant_academic_fields" => [ "langues" ],
+      "disc_scores"              => { "I" => 78.0, "D" => 69.0 },
+      "dominant_disc_types"      => [ "I" ],
+      "retained_careers" => [
+        { "career_id" => @primary.id, "academic_field_slug" => "langues", "academic_field_score" => 82.0,
+          "skill_score" => 90.0, "affirmation_score" => 70.0, "skills_ready" => true, "fit_level" => "tres_forte" },
+        { "career_id" => @secondary.id, "academic_field_slug" => "geo", "academic_field_score" => 40.0,
+          "skill_score" => 30.0, "affirmation_score" => 50.0, "skills_ready" => false, "fit_level" => "a_explorer" }
+      ]
+    })
+
+    get admin_diagnostic_path(@diagnostic)
+
+    assert_response :success
+    assert_select "h2#interests-title", text: "Intérêts"
+    assert_select "span.font-semibold", text: "Langues"
+    assert_select "h2#disc-title", text: "Personnalité DISC"
+    assert_select "div.bg-disc-i[style='width: 78%']"
+    assert_select "span", text: "Principal"
+    assert_select "span", text: "Complémentaire"
+    assert_select "dd.text-fit-explore", text: "Oui"
+    assert_includes response.body, "Rapport PDF pas encore généré"
   end
 
   test "show renders the answer filter bar with category data attributes on each row" do

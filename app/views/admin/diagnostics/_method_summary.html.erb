@@ -4,59 +4,116 @@
 <% if finalists.any? %>
   <% scope = "admin.diagnostic_method.summary" %>
   <% careers = Career.where(id: finalists.map { |entry| entry["career_id"] }).index_by { |career| career.id.to_s } %>
+  <% field_names = AcademicField.where(slug: finalists.map { |entry| entry["academic_field_slug"] }.compact).pluck(:slug, :name).to_h %>
   <% quality = data["quality"].is_a?(Hash) ? data["quality"] : {} %>
-  <section class="rounded-2xl border border-slate-200 bg-white p-6 space-y-6">
-    <h2 class="text-lg font-bold text-slate-900"><%= t("#{scope}.title") %></h2>
+  <% primary_entry = finalists.find { |entry| entry["career_id"].to_s == diagnostic.primary_career_id.to_s } || finalists.first %>
+  <% ok_pill = "bg-fit-strong-bg text-fit-strong" %>
+  <% warn_pill = "bg-fit-explore-bg text-fit-explore" %>
+  <% neutral_pill = "bg-secondary-50 text-ink-700" %>
+
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6" aria-labelledby="finalists-title">
+    <%= render "admin/diagnostics/section_heading", number: "03", id: "finalists-title",
+               title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
     <div class="overflow-x-auto">
-      <table class="w-full text-sm">
+      <table class="w-full min-w-[760px] border-collapse text-[15px]">
         <thead>
-          <tr class="text-left text-slate-500">
-            <th class="py-2 pr-4"><%= t("#{scope}.career") %></th>
-            <th class="pr-4"><%= t("#{scope}.field_interest") %></th>
-            <th class="pr-4"><%= t("#{scope}.affinity") %></th>
-            <th class="pr-4"><%= t("#{scope}.skills") %></th>
-            <th><%= t("#{scope}.level") %></th>
+          <tr class="text-left text-[13px] text-ink-500">
+            <th scope="col" class="border-b border-border px-4 py-3 font-semibold uppercase"><%= t("#{scope}.career") %></th>
+            <th scope="col" class="border-b border-border px-4 py-3 font-semibold uppercase"><%= t("#{scope}.field_interest") %></th>
+            <th scope="col" class="border-b border-border px-4 py-3 font-semibold uppercase"><%= t("#{scope}.affinity_sorted") %></th>
+            <th scope="col" class="border-b border-border px-4 py-3 font-semibold uppercase"><%= t("#{scope}.skills") %></th>
+            <th scope="col" class="border-b border-border px-4 py-3 font-semibold uppercase"><%= t("#{scope}.level_shown") %></th>
           </tr>
         </thead>
         <tbody>
-          <% finalists.each_with_index do |entry, rank| %>
-            <tr class="border-t border-slate-100">
-              <td class="py-2 pr-4 font-semibold text-slate-800">
-                <%= careers[entry["career_id"].to_s]&.title %>
-                <% if rank < 2 %><span class="ml-2 text-xs text-slate-500"><%= t(rank.zero? ? "#{scope}.primary" : "#{scope}.complementary") %></span><% end %>
+          <% finalists.each do |entry| %>
+            <% career_id = entry["career_id"].to_s %>
+            <% role, role_class = if career_id == diagnostic.primary_career_id.to_s
+                                    [ t("#{scope}.primary"), "bg-highlight text-secondary" ]
+                                  elsif career_id == diagnostic.complementary_career_id.to_s
+                                    [ t("#{scope}.complementary"), "bg-secondary-100 text-secondary-600" ]
+                                  else
+                                    [ t("#{scope}.other_track"), neutral_pill ]
+                                  end %>
+            <tr>
+              <td class="border-b border-sand-200 px-4 py-3.5">
+                <div class="flex flex-col items-start gap-1">
+                  <span class="font-semibold text-secondary"><%= careers[career_id]&.title || "—" %></span>
+                  <span class="rounded-full px-2 py-0.5 text-[12px] font-semibold <%= role_class %>"><%= role %></span>
+                </div>
               </td>
-              <td class="pr-4"><%= entry["academic_field_score"].to_f.round %></td>
-              <td class="pr-4 font-bold"><%= entry["affirmation_score"].to_f.round %></td>
-              <td class="pr-4 whitespace-nowrap"><%= entry["skill_score"].to_f.round %> <span class="text-xs text-slate-500">· <%= Diagnostics::FitLevel.skills_label(entry["skills_ready"]) %></span></td>
-              <td><%= render "diagnostics/fit_badge", level: entry["fit_level"], prefix: false %></td>
+              <td class="border-b border-sand-200 px-4 py-3.5 tabular-nums text-ink-700">
+                <%= [ field_names[entry["academic_field_slug"]], "#{entry["academic_field_score"].to_f.round} %" ].compact.join(" · ") %>
+              </td>
+              <td class="border-b border-sand-200 px-4 py-3.5 font-bold tabular-nums text-secondary"><%= entry["affirmation_score"].to_f.round %></td>
+              <td class="whitespace-nowrap border-b border-sand-200 px-4 py-3.5 tabular-nums text-ink-700">
+                <%= entry["skill_score"].to_f.round %>
+                <span class="text-[12px] font-semibold <%= entry["skills_ready"] ? "text-fit-strong" : "text-fit-explore" %>">· <%= Diagnostics::FitLevel.skills_label(entry["skills_ready"]) %></span>
+              </td>
+              <td class="border-b border-sand-200 px-4 py-3.5"><%= render "diagnostics/fit_badge", level: entry["fit_level"], prefix: false %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
-    <p class="text-xs text-slate-500"><%= Diagnostics::FitLevel.rule %> <%= t("#{scope}.rule_suffix") %></p>
-
-    <dl class="grid grid-cols-1 gap-4 text-sm md:grid-cols-3">
-      <div>
-        <dt class="text-slate-500"><%= t("#{scope}.straight_lining") %></dt>
-        <dd class="font-semibold"><%= Array(quality["straight_lining_steps"]).map { |step| t("#{scope}.steps.#{step}", default: step.to_s) }.presence&.join(", ") || t("#{scope}.no") %></dd>
-      </div>
-      <div>
-        <dt class="text-slate-500"><%= t("#{scope}.reverse_items") %></dt>
-        <dd class="font-semibold"><%= t("#{scope}.reverse_count", consistent: quality["reverse_items_consistent"].to_i, total: quality["reverse_items_total"].to_i) %></dd>
-      </div>
-      <div>
-        <dt class="text-slate-500"><%= t("#{scope}.duration") %></dt>
-        <dd class="font-semibold"><%= quality["duration_minutes"] ? t("#{scope}.minutes", count: quality["duration_minutes"]) : "—" %></dd>
-      </div>
-    </dl>
-
-    <p class="text-sm">
-      <span class="text-slate-500"><%= t("#{scope}.feedback") %></span>
-      <strong><%= t("#{scope}.feedback_values.#{diagnostic.feedback.presence || "none"}") %></strong>
-    </p>
-    <% if quality["needs_review"] %>
-      <p class="rounded-lg bg-fit-explore-bg px-3 py-2 text-sm font-semibold text-fit-explore"><%= t("#{scope}.needs_review") %></p>
-    <% end %>
+    <p class="text-[13px] leading-relaxed text-ink-500"><%= Diagnostics::FitLevel.rule %> <%= t("#{scope}.rule_suffix") %></p>
   </section>
+
+  <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+    <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6" aria-labelledby="quality-title">
+      <%= render "admin/diagnostics/section_heading", number: "04", id: "quality-title",
+                 title: t("#{scope}.quality_title"), subtitle: t("#{scope}.quality_subtitle") %>
+      <% if quality.any? %>
+        <% steps = Array(quality["straight_lining_steps"]) %>
+        <% consistent = quality["reverse_items_consistent"].to_i %>
+        <% total = quality["reverse_items_total"].to_i %>
+        <% duration = quality["duration_minutes"] %>
+        <% checks = [
+             [ t("#{scope}.straight_lining"),
+               steps.map { |step| t("#{scope}.steps.#{step}", default: step.to_s) }.presence&.join(", ") || t("#{scope}.no"),
+               steps.any? ? warn_pill : ok_pill ],
+             [ t("#{scope}.reverse_items"),
+               t("#{scope}.reverse_count", consistent: consistent, total: total),
+               total.positive? && consistent < total * Diagnostics::QualityChecks::MIN_CONSISTENT_RATIO ? warn_pill : ok_pill ],
+             [ t("#{scope}.duration"),
+               duration ? t("#{scope}.minutes", count: duration) : "—",
+               duration && duration.to_i < Diagnostics::QualityChecks::MIN_DURATION_MINUTES ? warn_pill : (duration ? ok_pill : neutral_pill) ]
+           ] %>
+        <dl class="flex flex-col gap-2.5">
+          <% checks.each do |label, value, pill| %>
+            <div class="flex items-center justify-between gap-3 border-b border-sand-200 pb-2.5 text-[14px]">
+              <dt class="text-foreground"><%= label %></dt>
+              <dd class="shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold <%= pill %>"><%= value %></dd>
+            </div>
+          <% end %>
+        </dl>
+        <% if quality["needs_review"] %>
+          <p class="rounded-[10px] bg-fit-explore-bg px-3 py-2 text-[14px] font-semibold text-fit-explore"><%= t("#{scope}.needs_review") %></p>
+        <% end %>
+      <% else %>
+        <p class="text-[14px] text-ink-500"><%= t("#{scope}.quality_missing") %></p>
+      <% end %>
+    </section>
+
+    <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6" aria-labelledby="feedback-title">
+      <%= render "admin/diagnostics/section_heading", number: "05", id: "feedback-title",
+                 title: t("#{scope}.feedback_title"), subtitle: t("#{scope}.feedback_subtitle") %>
+      <% feedback = diagnostic.feedback.presence %>
+      <% disagreement = feedback == "pas_vraiment" && primary_entry["fit_level"] == "tres_forte" %>
+      <dl class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-3 border-b border-sand-200 pb-2.5 text-[14px]">
+          <dt class="text-foreground"><%= t("#{scope}.feedback_question") %></dt>
+          <dd class="shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold <%= { "oui" => ok_pill, "pas_vraiment" => warn_pill }.fetch(feedback, neutral_pill) %>">
+            <%= t("#{scope}.feedback_values.#{feedback || "none"}", default: feedback.to_s) %>
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-3 text-[14px]">
+          <dt class="text-foreground"><%= t("#{scope}.disagreement") %></dt>
+          <dd class="shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold <%= disagreement ? warn_pill : ok_pill %>">
+            <%= t(disagreement ? "#{scope}.yes" : "#{scope}.no") %>
+          </dd>
+        </div>
+      </dl>
+    </section>
+  </div>
 <% end %>

@@ -132,6 +132,58 @@ fr:
     deleted: "Carrière supprimée"
 
   admin:
+    badge: "ADMIN"
+    navigation_label: "Administration"
+    open_menu: "Ouvrir le menu"
+    close_menu: "Fermer le menu"
+    actions:
+      search: "Rechercher"
+    diagnostics:
+      statuses:
+        in_progress: "En cours"
+        pending_payment: "Attente de paiement"
+        paid: "Payé"
+        completed: "Terminé"
+      providers:
+        stripe: "Carte bancaire"
+        pawapay: "Mobile Money"
+      index:
+        title: "Diagnostics"
+        summary:
+          one: "%{count} diagnostic affiché"
+          other: "%{count} diagnostics affichés"
+        search_label: "Rechercher"
+        search_placeholder: "Nom ou e-mail du candidat"
+        status_filter_label: "Filtrer par statut"
+        all: "Tous"
+        open: "Ouvrir"
+        open_label: "Ouvrir le diagnostic de %{name}"
+        empty: "Aucun diagnostic ne correspond à ces critères."
+        columns:
+          candidate: "CANDIDAT"
+          primary: "MÉTIER PRINCIPAL"
+          complementary: "MÉTIER COMPLÉMENTAIRE"
+          payment: "PAIEMENT"
+          status: "STATUT"
+          action: "Action"
+      show:
+        page_title: "Diagnostic de %{name}"
+        back: "Tous les diagnostics"
+        created_on: "Commencé le %{date}"
+        pdf: "Voir le rapport PDF"
+        pdf_missing: "Rapport PDF pas encore généré"
+        primary_career: "MÉTIER PRINCIPAL"
+        complementary_career: "MÉTIER COMPLÉMENTAIRE"
+        payment_statuses:
+          confirmed: "Payé"
+          pending: "Paiement en attente"
+          failed: "Paiement échoué"
+        interests:
+          title: "Intérêts"
+          subtitle: "Score par filière · les 3 premières alimentent les finalistes"
+        disc:
+          title: "Personnalité DISC"
+          subtitle: "Décrit le style de travail · ne retire aucun métier, sert seulement à départager deux métiers d’une même filière"
     shared:
       confirm_delete: "Confirmer la suppression ?"
     dashboard:

@@ -37,20 +37,29 @@ fr:
       summary:
         title: Adéquation des finalistes
         career: Métier
+        subtitle: Finalistes issus des 3 filières les plus fortes · classés par affinité ; à égalité, les compétences départagent · pas de score combiné
         field_interest: Intérêt filière
-        affinity: Affinité
+        affinity_sorted: Affinité ↓
         skills: Compétences
-        level: Niveau
+        level_shown: Niveau affiché
         primary: Principal
         complementary: Complémentaire
+        other_track: Autre piste
         rule_suffix: Le candidat ne voit que les niveaux.
-        straight_lining: Même réponse partout
+        straight_lining: Même réponse à toutes les questions
         'no': Non
+        'yes': Oui
+        quality_title: Contrôles qualité
+        quality_subtitle: Profil à vérifier si un contrôle échoue
+        quality_missing: Contrôles non disponibles pour ce diagnostic.
         reverse_items: Questions inversées cohérentes
         reverse_count: "%{consistent} sur %{total}"
         duration: Durée
         minutes: "%{count} min"
-        feedback: 'Avis du candidat :'
+        feedback_title: Avis du candidat
+        feedback_subtitle: Suivi du pilote de validation
+        feedback_question: Le métier principal vous parle-t-il ?
+        disagreement: Désaccord à étudier (« Pas vraiment » sur « Très forte »)
         feedback_values:
           oui: Oui, tout à fait
           pas_vraiment: Pas vraiment

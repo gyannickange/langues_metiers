@@ -1,10 +1,20 @@
-# app/controllers/admin/diagnostics_controller.rb
 class Admin::DiagnosticsController < Admin::BaseController
-  def index
-    @status_filter = params[:status] || "completed"
+  STATUS_FILTERS = %w[all in_progress pending_payment paid completed].freeze
 
-    scope = Diagnostic.includes(:user, :primary_career, :payment).order(created_at: :desc)
-    scope = scope.where(status: @status_filter) if @status_filter != "all"
+  def index
+    @status_filter = STATUS_FILTERS.include?(params[:status]) ? params[:status] : "all"
+    @query = params[:q].to_s.strip
+
+    scope = Diagnostic.includes(:user, :primary_career, :complementary_career, :payment).order(created_at: :desc)
+    scope = scope.where(status: @status_filter) unless @status_filter == "all"
+    if @query.present?
+      pattern = "%#{Diagnostic.sanitize_sql_like(@query)}%"
+      scope = scope.joins(:user).where(
+        "users.first_name ILIKE :q OR users.last_name ILIKE :q OR users.email ILIKE :q " \
+        "OR CONCAT_WS(' ', users.first_name, users.last_name) ILIKE :q",
+        q: pattern
+      )
+    end
 
     @pagy, @diagnostics = pagy(scope)
   end

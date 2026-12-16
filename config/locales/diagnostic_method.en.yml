@@ -37,20 +37,29 @@ en:
       summary:
         title: Fit of the finalists
         career: Career
+        subtitle: Finalists drawn from the 3 strongest fields · ranked by affinity; on a tie, skills decide · no combined score
         field_interest: Field interest
-        affinity: Affinity
+        affinity_sorted: Affinity ↓
         skills: Skills
-        level: Level
+        level_shown: Level shown
         primary: Main
         complementary: Complementary
+        other_track: Other track
         rule_suffix: The candidate only sees the levels.
-        straight_lining: Same answer everywhere
+        straight_lining: Same answer to every question
         'no': 'No'
+        'yes': 'Yes'
+        quality_title: Quality checks
+        quality_subtitle: Profile to review if a check fails
+        quality_missing: No checks available for this diagnostic.
         reverse_items: Consistent reverse-scored items
         reverse_count: "%{consistent} of %{total}"
         duration: Duration
         minutes: "%{count} min"
-        feedback: 'Candidate''s answer:'
+        feedback_title: Candidate's opinion
+        feedback_subtitle: Validation pilot follow-up
+        feedback_question: Does the main career speak to you?
+        disagreement: Disagreement to study ("Not really" on "Very strong")
         feedback_values:
           oui: Yes, absolutely
           pas_vraiment: Not really

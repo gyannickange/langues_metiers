@@ -49,7 +49,7 @@ class Admin::AcademicFieldsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "nav a[href='#{admin_academic_fields_path}']", text: /Filières académiques/
-    assert_select "nav a[href='#{admin_academic_fields_path}'].bg-\\[var\\(--color-primary\\)\\]\\/10"
+    assert_select "nav a[href='#{admin_academic_fields_path}'][aria-current='page']"
   end
 
   test "sidebar link to Academic fields is not active on another admin page" do
@@ -57,7 +57,7 @@ class Admin::AcademicFieldsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "nav a[href='#{admin_academic_fields_path}']", text: /Filières académiques/
-    assert_select "nav a[href='#{admin_academic_fields_path}'].bg-\\[var\\(--color-primary\\)\\]\\/10", count: 0
+    assert_select "nav a[href='#{admin_academic_fields_path}'][aria-current='page']", count: 0
   end
 
   test "show renders version history after an update" do
