@@ -7,6 +7,7 @@ class UserMailerTest < ActionMailer::TestCase
 
     assert_equal "Ton code de connexion Insertrix", mail.subject
     assert_equal [ "alice@Insertrix.com" ], mail.to
+    assert_equal [ "no-reply@insertrix.com" ], mail.from
     assert_match "123456", mail.body.encoded
   end
 
