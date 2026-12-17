@@ -17,8 +17,8 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
       selected_skills: [ "langues_etrangeres" ],
       score_data: {
         "retained_careers" => [
-          { "career_id" => @c1.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false },
-          { "career_id" => @c2.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [], "disc_match_count" => 0, "fallback" => false }
+          { "career_id" => @c1.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1 },
+          { "career_id" => @c2.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [], "disc_match_count" => 0 }
         ]
       }
     )
@@ -31,7 +31,7 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
     @diagnostic.diagnostic_answers.create!(career: @c2, affirmation_index: 1, affirmation_text: "d", answer_value: "3", points_awarded: 3, effective_value: 3)
   end
 
-  test "sets primary and complementary careers by final_score" do
+  test "sets primary and complementary careers by affirmation_score" do
     Diagnostics::ScoringService.call(@diagnostic)
     @diagnostic.reload
     assert_equal @c1, @diagnostic.primary_career
@@ -57,12 +57,6 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
     Diagnostics::ScoringService.call(@diagnostic)
     entry = @diagnostic.reload.score_data["retained_careers"].find { |e| e["career_id"] == @c1.id }
     assert_equal 100.0, entry["affirmation_score"]
-  end
-
-  test "final_score weights skill_score at 40% and affirmation_score at 60%" do
-    Diagnostics::ScoringService.call(@diagnostic)
-    entry = @diagnostic.reload.score_data["retained_careers"].find { |e| e["career_id"] == @c1.id }
-    assert_equal 80.0, entry["final_score"] # 0.4*50 + 0.6*100
   end
 
   test "sets status to pending_payment and completed_at" do
@@ -94,7 +88,7 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
     end
   end
 
-  test "breaks ties on career_id when final_score, affirmation_score, disc_match_count and academic_field_score are all equal" do
+  test "breaks ties on career_id when affirmation_score, skill_score, disc_match_count and academic_field_score are all equal" do
     tied = Career.create!(title: "Tied #{SecureRandom.hex(4)}", status: :published, academic_field_slug: "langues",
                            required_skills: [], affirmations: [])
     @diagnostic.update!(
@@ -115,9 +109,9 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
     assert_equal expected_primary, @diagnostic.primary_career
   end
 
-  test "breaks a final_score/affirmation_score tie on disc_match_count" do
+  test "breaks an affirmation_score/skill_score tie on disc_match_count" do
     # both careers: no required_skills (skill_score 0 for both) and no affirmations (affirmation_score 0 for
-    # both) -> final_score ties at 0 for both. Only disc_match_count differs, so it must decide the winner.
+    # both) -> both tie at 0. Only disc_match_count differs, so it must decide the winner.
     higher_disc = Career.create!(title: "Higher DISC #{SecureRandom.hex(4)}", status: :published,
                                   academic_field_slug: "langues", required_skills: [], affirmations: [])
     lower_disc  = Career.create!(title: "Lower DISC #{SecureRandom.hex(4)}", status: :published,
@@ -140,7 +134,7 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
     assert_equal lower_disc, @diagnostic.complementary_career
   end
 
-  test "breaks a final_score/affirmation_score/disc_match_count tie on academic_field_score" do
+  test "breaks an affirmation_score/skill_score/disc_match_count tie on academic_field_score" do
     # same shape as above, but disc_match_count also ties (0 for both) -> academic_field_score must decide.
     higher_field = Career.create!(title: "Higher Field #{SecureRandom.hex(4)}", status: :published,
                                    academic_field_slug: "langues", required_skills: [], affirmations: [])
@@ -162,5 +156,78 @@ class Diagnostics::ScoringServiceTest < ActiveSupport::TestCase
 
     assert_equal higher_field, @diagnostic.primary_career
     assert_equal lower_field, @diagnostic.complementary_career
+  end
+
+  test "computes the skill score from the declared levels" do
+    @diagnostic.update!(skill_levels: { "langues_etrangeres" => 3, "numerique" => 1 })
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert_in_delta 66.67, entry_for(@c1)["skill_score"], 0.01 # (3 + 1) / (2 × 3) × 100
+    assert_equal({ "langues_etrangeres" => 3, "numerique" => 1 }, entry_for(@c1)["skill_levels_snapshot"])
+  end
+
+  test "a legacy diagnostic with selected_skills keeps its former skill percentage" do
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert_equal 50.0, entry_for(@c1)["skill_score"] # 1 of 2 skills ticked, as before
+  end
+
+  test "ranks by affinity, even when another career has more skills" do
+    # c1: skills 100 (selected_skills too, so the former service sees it)
+    @diagnostic.update!(skill_levels: { "langues_etrangeres" => 3, "numerique" => 3 }, selected_skills: %w[langues_etrangeres numerique])
+    @diagnostic.diagnostic_answers.where(career: @c1).update_all(points_awarded: 2, effective_value: 2) # c1: affinity 25
+    @diagnostic.diagnostic_answers.where(career: @c2).update_all(points_awarded: 4, effective_value: 4) # c2: affinity 75
+    Diagnostics::ScoringService.call(@diagnostic)
+    @diagnostic.reload
+    assert_equal @c2, @diagnostic.primary_career # with the former 40/60, c1 would have won: 55 vs 45
+    assert_equal @c1, @diagnostic.complementary_career
+  end
+
+  test "on equal affinity, skills break the tie" do
+    @diagnostic.diagnostic_answers.where(career: @c2).update_all(points_awarded: 5, effective_value: 5) # c2: affinity 100, like c1
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert_equal @c1, @diagnostic.reload.primary_career # skills 50 vs 0
+  end
+
+  test "gives the level from the affinity × skills matrix" do
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert_equal "forte",      entry_for(@c1)["fit_level"]         # affinity 100, skills 50 < 60
+    assert_equal false,        entry_for(@c1)["skills_ready"]
+    assert_equal "tres_forte", entry_for(@c1)["affirmation_level"]
+    assert_equal "a_explorer", entry_for(@c2)["fit_level"]         # affinity 50 < 60
+
+    @diagnostic.update!(skill_levels: { "langues_etrangeres" => 3, "numerique" => 2 }) # skills 83
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert_equal "tres_forte", entry_for(@c1)["fit_level"]
+  end
+
+  test "stores no combined score, weighting or stability" do
+    @diagnostic.score_data["weights"] = { "skill" => 0.4 }
+    @diagnostic.score_data["retained_careers"].first["final_score"] = 80.0
+    @diagnostic.save!
+    Diagnostics::ScoringService.call(@diagnostic)
+    data = @diagnostic.reload.score_data
+    assert data["retained_careers"].none? { |e| e.key?("final_score") }
+    assert_not data.key?("weights")
+    assert_not data.key?("stability")
+    assert_equal "affinite_puis_competences", data["ranking_rule"]
+  end
+
+  test "stores finalists ranked after the first two in other_tracks" do
+    c3 = Career.create!(title: "Métier 3 #{SecureRandom.hex(4)}", status: :published, academic_field_slug: "langues", required_skills: [], affirmations: %w[e])
+    @diagnostic.score_data["retained_careers"] << { "career_id" => c3.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [], "disc_match_count" => 0 }
+    @diagnostic.save!
+    @diagnostic.diagnostic_answers.create!(career: c3, affirmation_index: 0, affirmation_text: "e", answer_value: "1", points_awarded: 1, effective_value: 1)
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert_equal [ c3.id ], @diagnostic.reload.score_data["other_tracks"]
+  end
+
+  test "stores the quality checks" do
+    Diagnostics::ScoringService.call(@diagnostic)
+    assert @diagnostic.reload.score_data["quality"].key?("needs_review")
+  end
+
+  private
+
+  def entry_for(career)
+    @diagnostic.reload.score_data["retained_careers"].find { |e| e["career_id"] == career.id }
   end
 end

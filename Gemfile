@@ -50,6 +50,10 @@ gem "sidekiq"
 gem "redis", "~> 5.0"
 gem "rails-i18n"
 gem "pagy", "~> 6.0"
+
+# CSV export of the admin dashboard; no longer a default gem from Ruby 3.4.
+gem "csv"
+
 gem "friendly_id", "~> 5.5"
 
 gem "stripe"

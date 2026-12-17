@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_07_24_000004) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_15_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -75,6 +75,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_24_000004) do
     t.string "academic_field_slug"
     t.jsonb "affirmations", default: [], null: false
     t.string "slug"
+    t.jsonb "reverse_affirmation_indexes", default: [], null: false
     t.index ["slug"], name: "index_careers_on_slug", unique: true
     t.index ["status"], name: "index_careers_on_status"
   end
@@ -146,6 +147,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_24_000004) do
     t.datetime "updated_at", null: false
     t.uuid "assessment_id"
     t.jsonb "selected_skills", default: [], null: false
+    t.jsonb "skill_levels", default: {}, null: false
+    t.string "feedback"
+    t.datetime "feedback_at"
     t.index ["assessment_id"], name: "index_diagnostics_on_assessment_id"
     t.index ["status"], name: "index_diagnostics_on_status"
     t.index ["user_id"], name: "index_diagnostics_on_user_id"
@@ -197,6 +201,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_24_000004) do
     t.datetime "updated_at", null: false
     t.string "slug"
     t.integer "position"
+    t.text "situation"
     t.index ["slug"], name: "index_skills_on_slug", unique: true
   end
 
@@ -372,6 +377,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_24_000004) do
     t.string "country"
     t.string "diploma"
     t.string "employment_status"
+    t.string "priority"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

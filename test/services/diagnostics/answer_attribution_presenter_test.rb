@@ -32,12 +32,12 @@ class Diagnostics::AnswerAttributionPresenterTest < ActiveSupport::TestCase
         "retained_careers" => [
           {
             "career_id" => @primary.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0,
-            "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false,
+            "matched_disc_types" => [ "D" ], "disc_match_count" => 1,
             "skill_score" => 100.0, "missing_required_skills" => false, "affirmation_score" => 100.0, "final_score" => 100.0
           },
           {
             "career_id" => @secondary.id, "academic_field_slug" => "geo", "academic_field_score" => 60.0,
-            "matched_disc_types" => [], "disc_match_count" => 0, "fallback" => true,
+            "matched_disc_types" => [], "disc_match_count" => 0,
             "skill_score" => 0.0, "missing_required_skills" => true, "affirmation_score" => 0.0, "final_score" => 0.0
           }
         ]
@@ -100,17 +100,48 @@ class Diagnostics::AnswerAttributionPresenterTest < ActiveSupport::TestCase
     assert @presenter.overview_cards.all? { |c| c[:has_affirmation_data] }
   end
 
-  test "overview_cards total matches final_score" do
+  test "a legacy diagnostic keeps its 40/60 total, without a level" do
     card = @presenter.overview_cards.first
-    assert_equal 100.0, card[:total]
+    assert_equal 100.0, card[:legacy_total]
+    assert_nil card[:fit_level]
+    assert_equal 100, card[:affinity]
+    assert @presenter.legacy?
+  end
+
+  test "a new diagnostic shows affinity, skills and level, without a total" do
+    card = Diagnostics::AnswerAttributionPresenter.new(new_method_diagnostic!).overview_cards.first
+    assert_equal "tres_forte", card[:fit_level]
+    assert_nil card[:legacy_total]
+    assert_equal 100, card[:skills]
+    assert_not card.key?(:total)
   end
 
   test "category_breakdown reports the filière académique, DISC, compétences, and affirmations rows" do
     card = @presenter.overview_cards.first
     labels = card[:categories].map { |c| c[:label] }
-    assert_equal [ "Filière académique", "Personnalité (DISC)", "Compétences", "Affirmations" ], labels
+    assert_equal [ "Filière académique", "Personnalité (DISC)", "Compétences", "Affinité (affirmations)" ], labels
 
     disc_row = card[:categories].find { |c| c[:label] == "Personnalité (DISC)" }
     assert_equal({ label: "Personnalité (DISC)", points: 1, max: 2 }, disc_row)
+  end
+
+  test "a new diagnostic describes DISC as a tie-break and the 3 dominant fields" do
+    presenter = Diagnostics::AnswerAttributionPresenter.new(new_method_diagnostic!)
+    assert_not presenter.legacy?
+    assert_equal "Départage dans une filière", presenter.contribution_details_for(@disc_answer).sole[:rule]
+    assert_equal "Choix des finalistes", presenter.contribution_details_for(@interest_answer).find { |d| d[:label] == "Métier 1" }[:rule]
+    assert_match(/3 filières dominantes/, presenter.no_contribution_text(@interest_question))
+  end
+
+  private
+
+  def new_method_diagnostic!
+    data = @diagnostic.score_data.deep_dup
+    data["retained_careers"].each { |entry| entry.delete("final_score") }
+    data["retained_careers"][0].merge!("fit_level" => "tres_forte", "skills_ready" => true)
+    data["retained_careers"][1].merge!("fit_level" => "a_explorer", "skills_ready" => false)
+    data["ranking_rule"] = "affinite_puis_competences"
+    @diagnostic.update!(score_data: data)
+    @diagnostic
   end
 end

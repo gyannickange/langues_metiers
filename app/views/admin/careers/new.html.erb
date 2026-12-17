@@ -1,7 +1,11 @@
-<% content_for :page_title, t("New Career") %>
+<% scope = "admin.careers.new" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
-<div class="bg-white rounded shadow p-4">
-  <%= render "form", career: @career %>
-</div>
+<%= render "shared/page_header",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.careers.back"),
+    action_url: admin_careers_path,
+    action_icon: "arrow-left" %>
 
-
+<%= render "form", career: @career %>

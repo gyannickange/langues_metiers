@@ -10,23 +10,23 @@ module Diagnostics
     end
 
     def primary_name
-      primary&.title.presence || score_profile(:dominant_profile, "name") || "Profil principal indisponible"
+      primary&.title.presence || score_profile(:dominant_profile, "name") || I18n.t("diagnostics.results.presenter.primary_unavailable")
     end
 
     def primary_description
       primary&.description.presence ||
         score_profile(:dominant_profile, "description") ||
-        "Une description détaillée sera ajoutée dès que les informations de ce métier seront complètes."
+        I18n.t("diagnostics.results.presenter.description_pending")
     end
 
     def secondary_name
-      secondary&.title.presence || score_profile(:secondary_profile, "name") || "Profil secondaire indisponible"
+      secondary&.title.presence || score_profile(:secondary_profile, "name") || I18n.t("diagnostics.results.presenter.secondary_unavailable")
     end
 
     def secondary_description
       secondary&.description.presence ||
         score_profile(:secondary_profile, "description") ||
-        "Une description détaillée sera ajoutée dès que les informations de ce métier seront complètes."
+        I18n.t("diagnostics.results.presenter.description_pending")
     end
 
     def sectors
@@ -59,8 +59,8 @@ module Diagnostics
       if dominant_disc.any?
         factors << {
           key: :disc,
-          title: "Votre manière de travailler",
-          text: "Votre profil met en avant #{dominant_disc.to_sentence}, ce qui donne une indication sur l’environnement de travail dans lequel vous pouvez être à l’aise."
+          title: I18n.t("diagnostics.results.presenter.disc_title"),
+          text: I18n.t("diagnostics.results.disc_factor", types: dominant_disc.to_sentence)
         }
       end
 
@@ -68,8 +68,8 @@ module Diagnostics
       if dominant_fields.any?
         factors << {
           key: :interest,
-          title: "Vos centres d’intérêt",
-          text: "Votre intérêt pour #{dominant_fields.to_sentence} a orienté la sélection des métiers proposés."
+          title: I18n.t("diagnostics.results.presenter.interest_title"),
+          text: I18n.t("diagnostics.results.presenter.interest_text", fields: dominant_fields.to_sentence)
         }
       end
 
@@ -77,30 +77,56 @@ module Diagnostics
       if skills.any?
         factors << {
           key: :skills,
-          title: "Les compétences mobilisées",
-          text: "Les compétences associées à ce métier comprennent notamment #{skills.to_sentence}."
+          title: I18n.t("diagnostics.results.presenter.skills_title"),
+          text: I18n.t("diagnostics.results.presenter.skills_text", skills: skills.to_sentence)
         }
       end
 
       if diagnostic.diagnostic_answers.where(career_id: primary&.id).exists?
         factors << {
           key: :affirmations,
-          title: "Votre validation finale",
-          text: "Vous avez également évalué des affirmations qui vous correspondent dans ce métier."
+          title: I18n.t("diagnostics.results.presenter.affirmations_title"),
+          text: I18n.t("diagnostics.results.presenter.affirmations_text")
         }
       end
 
       factors
     end
 
-    def reading_guide
-      "Votre résultat croise plusieurs signaux : il ne s’agit ni d’une note scolaire, ni d’un test où chaque réponse est simplement vraie ou fausse."
-    end
-
     def score_explanation_available?
       score_data = diagnostic.score_data
       score_data.is_a?(Hash) && score_data["retained_careers"].is_a?(Array) &&
-        score_data["retained_careers"].any? { |entry| entry.is_a?(Hash) && entry.key?("final_score") }
+        score_data["retained_careers"].any? { |entry| entry.is_a?(Hash) && (entry.key?("final_score") || entry.key?("fit_level")) }
+    end
+
+    def disclaimer = I18n.t("diagnostics.results.disclaimer")
+
+    def priority_label
+      diagnostic.user&.priority_label
+    end
+
+    def fit_level_for(career)
+      entry_for(career)&.dig("fit_level")
+    end
+
+    # Two dimensions shown side by side, never added up.
+    def sub_levels_for(career)
+      entry = entry_for(career)
+      return [] unless entry&.key?("fit_level")
+
+      [
+        { label: I18n.t("diagnostics.results.affinity_label"), text: Diagnostics::FitLevel.label(entry["affirmation_level"]) },
+        { label: I18n.t("diagnostics.results.skills_label"),   text: Diagnostics::FitLevel.skills_label(entry["skills_ready"]) }
+      ]
+    end
+
+    def other_tracks
+      ids = Array(score_data_hash["other_tracks"])
+      careers = Career.where(id: ids).index_by { |career| career.id.to_s }
+      ids.filter_map do |id|
+        career = careers[id.to_s]
+        { career: career, level: fit_level_for(career) } if career
+      end
     end
 
     def answer_summary
@@ -117,7 +143,25 @@ module Diagnostics
       end
     end
 
+    # Dominant DISC types as [letter, name] pairs, shown as work-style chips.
+    def dominant_disc_types
+      Array(score_data_hash["dominant_disc_types"]).filter_map do |type|
+        name = Diagnostics::Vocabulary::DISC_TYPES[type.to_s]
+        [ type.to_s, name ] if name
+      end
+    end
+
     private
+
+    def score_data_hash
+      diagnostic.score_data.is_a?(Hash) ? diagnostic.score_data : {}
+    end
+
+    def entry_for(career)
+      return nil unless career
+
+      Array(score_data_hash["retained_careers"]).find { |entry| entry.is_a?(Hash) && entry["career_id"].to_s == career.id.to_s }
+    end
 
     def academic_field_name(slug)
       return nil if slug.blank?
@@ -126,24 +170,14 @@ module Diagnostics
     end
 
     def answer_kind_label(question)
-      {
-        "disc" => "Profil de travail",
-        "interest" => "Intérêt",
-        "skill" => "Compétence"
-      }.fetch(question.kind.to_s, question.kind.to_s.humanize)
+      I18n.t("diagnostics.results.presenter.answer_kinds.#{question.kind}", default: question.kind.to_s.humanize)
     end
 
     def response_label(question, value)
       option = Array(question.options).find { |item| item.is_a?(Hash) && item["value"].to_s == value.to_s }
       return option["text"].presence || option["label"].presence || value.to_s if option
 
-      {
-        "1" => "Pas du tout moi",
-        "2" => "Plutôt pas moi",
-        "3" => "Partiellement moi",
-        "4" => "Plutôt moi",
-        "5" => "Tout à fait moi"
-      }.fetch(value.to_s, value.to_s)
+      I18n.t("diagnostics.results.presenter.likert.#{value}", default: value.to_s)
     end
 
     def score_profile(key, attribute)

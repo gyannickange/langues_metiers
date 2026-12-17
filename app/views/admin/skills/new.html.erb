@@ -1,9 +1,10 @@
-<% content_for :page_title, "Nouvelle Compétence" %>
+<% scope = "admin.skills.new" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header",
-    title: "Nouvelle Compétence",
-    subtitle: "Ajouter une compétence au référentiel",
-    action_text: "Retour aux compétences",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.skills.back"),
     action_url: admin_skills_path,
     action_icon: "arrow-left" %>
 

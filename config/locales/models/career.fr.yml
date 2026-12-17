@@ -1,0 +1,10 @@
+fr:
+  activerecord:
+    models:
+      career: "Métier"
+    enums:
+      career:
+        status:
+          draft: "Brouillon"
+          published: "Publié"
+          archived: "Archivé"

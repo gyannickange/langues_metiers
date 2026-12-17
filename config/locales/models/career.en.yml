@@ -1,0 +1,10 @@
+en:
+  activerecord:
+    models:
+      career: "Career"
+    enums:
+      career:
+        status:
+          draft: "Draft"
+          published: "Published"
+          archived: "Archived"

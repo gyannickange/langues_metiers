@@ -36,6 +36,8 @@ export default class extends Controller {
       this.labelTarget.dataset.readyLabel = this.labelTarget.textContent.trim()
     }
 
-    this.labelTarget.textContent = `${this.waitingLabelValue} (${this.remainingSeconds} s)`
+    const minutes = Math.floor(this.remainingSeconds / 60)
+    const seconds = String(this.remainingSeconds % 60).padStart(2, "0")
+    this.labelTarget.textContent = `${this.waitingLabelValue} ${minutes}:${seconds}`
   }
 }

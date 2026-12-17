@@ -111,4 +111,10 @@ class CareerTest < ActiveSupport::TestCase
       career.update!(title: "Traducteur juridique")
     end
   end
+
+  test "reverse_affirmation? reads reverse_affirmation_indexes" do
+    career = Career.new(affirmations: %w[a b c d], reverse_affirmation_indexes: [ 3 ])
+    assert career.reverse_affirmation?(3)
+    assert_not career.reverse_affirmation?(0)
+  end
 end

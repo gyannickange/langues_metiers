@@ -35,7 +35,7 @@
   background-color: var(--primary);
   border-color: var(--primary);
   color: var(--secondary);
-  box-shadow: 0 4px 6px -1px rgba(231, 200, 115, 0.2);
+  box-shadow: 0 4px 6px -1px rgba(180, 71, 47, 0.2);
 }
 
 .progress-fill {

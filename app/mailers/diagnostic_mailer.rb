@@ -1,15 +1,12 @@
 class DiagnosticMailer < ApplicationMailer
+  REMINDER_DELAYS = %w[30m 1h 1d].freeze
+
   def incomplete_reminder(diagnostic_id, delay_type)
     @diagnostic = Diagnostic.find(diagnostic_id)
     @user = @diagnostic.user
-    @delay_type = delay_type
+    @delay_type = delay_type.to_s
 
-    subjects = {
-      "30m" => "Vous avez commencé un diagnostic... terminez-le !",
-      "1h"  => "Votre diagnostic vous attend ! Découvrez votre profil.",
-      "1d"  => "Dernier rappel : Ne passez pas à côté de votre diagnostic d'orientation."
-    }
-
-    mail(to: @user.email, subject: subjects[delay_type] || "N'oubliez pas votre diagnostic !")
+    key = REMINDER_DELAYS.include?(@delay_type) ? @delay_type : "default"
+    mail(to: @user.email, subject: t("diagnostic_mailer.incomplete_reminder.subjects.#{key}"))
   end
 end

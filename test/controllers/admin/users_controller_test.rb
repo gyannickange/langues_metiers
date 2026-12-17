@@ -44,4 +44,25 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_equal "user", @user.reload.role
   end
+
+  test "an admin cannot change their own role" do
+    patch admin_user_path(@admin), params: { user: { role: "user" } }
+
+    assert_redirected_to admin_root_path
+    assert_equal I18n.t("flash.forbidden"), flash[:alert]
+    assert_equal "admin", @admin.reload.role
+  end
+
+  test "own profile hides the role form" do
+    get admin_user_path(@admin)
+
+    assert_response :success
+    assert_select "form[action=?]", admin_user_path(@admin), count: 0
+  end
+
+  test "another user's profile shows the role form" do
+    get admin_user_path(@user)
+
+    assert_select "form[action=?]", admin_user_path(@user), count: 1
+  end
 end

@@ -28,6 +28,20 @@ class Career < ApplicationRecord
     self.affirmations = split_lines(value)
   end
 
+  # Admins type 1-based affirmation numbers ("4"); indexes are stored 0-based.
+  def reverse_affirmation_numbers_text
+    Array(reverse_affirmation_indexes).map { |index| index.to_i + 1 }.join(", ")
+  end
+
+  def reverse_affirmation_numbers_text=(value)
+    numbers = value.to_s.split(/[\s,;]+/).filter_map { |token| Integer(token, exception: false) }
+    self.reverse_affirmation_indexes = numbers.select(&:positive?).map { |number| number - 1 }
+  end
+
+  def reverse_affirmation?(index)
+    Array(reverse_affirmation_indexes).map(&:to_i).include?(index.to_i)
+  end
+
   def active_trajectory
     trajectories.active.last
   end
@@ -41,6 +55,9 @@ class Career < ApplicationRecord
   def normalize_diagnostic_arrays
     self.disc_types           = Array(disc_types).map(&:to_s).reject(&:blank?)
     self.required_skills = Array(required_skills).map(&:to_s).reject(&:blank?)
+    self.reverse_affirmation_indexes = Array(reverse_affirmation_indexes).reject(&:blank?)
+                                                                        .map { |index| Integer(index.to_s, exception: false) }
+                                                                        .compact.select { |index| index >= 0 }.uniq.sort
   end
 
   def diagnostic_arrays_within_vocabulary

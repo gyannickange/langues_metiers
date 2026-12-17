@@ -1,10 +1,39 @@
-<%# app/views/payments/_waiting.html.erb %>
-<div data-controller="poll"
+<%# locals: (payment:) %>
+<div id="payment-status" class="flex flex-1 flex-col gap-8"
+     data-controller="poll"
      data-poll-url-value="<%= status_payment_path(payment, format: :turbo_stream) %>"
      data-poll-interval-value="5000">
-  <div class="text-5xl mb-4">📱</div>
-  <h2 class="text-xl font-bold text-gray-900 mb-2">Vérifiez votre téléphone</h2>
-  <p class="text-gray-600 mb-4">Confirmez la demande de paiement pour accéder à l'évaluation.</p>
+  <div class="mt-10 flex flex-col items-center gap-6 text-center">
+    <div class="relative flex h-[120px] w-[120px] items-center justify-center" aria-hidden="true">
+      <span class="absolute inset-0 rounded-full bg-highlight opacity-35 motion-safe:animate-ping"></span>
+      <span class="relative flex h-[88px] w-[88px] items-center justify-center rounded-full bg-highlight text-secondary">
+        <%= lucide_icon "smartphone", class: "h-10 w-10" %>
+      </span>
+    </div>
+    <div class="flex flex-col gap-2.5">
+      <h1 class="font-display text-[30px] font-bold leading-[1.15]"><%= t("payments.waiting.title") %></h1>
+      <p class="text-[16px] leading-[1.55] text-secondary-200"><%= t("payments.waiting.text") %></p>
+    </div>
+    <p role="status" class="flex items-center gap-2.5 text-[15px] font-semibold text-highlight">
+      <span class="h-2 w-2 rounded-full bg-highlight" aria-hidden="true"></span>
+      <%= t("payments.waiting.status") %>
+    </p>
+  </div>
 
-  <div class="animate-pulse text-blue-600 text-sm">En attente de confirmation…</div>
+  <dl class="flex flex-col gap-3 rounded-2xl border border-white/15 bg-white/5 p-[18px] text-[15px]">
+    <div class="flex justify-between gap-3">
+      <dt class="text-secondary-200"><%= t("payments.waiting.amount") %></dt>
+      <dd class="font-semibold"><%= Diagnostic.formatted_price %></dd>
+    </div>
+    <div class="flex justify-between gap-3">
+      <dt class="text-secondary-200"><%= t("payments.waiting.method") %></dt>
+      <dd class="font-semibold"><%= t("admin.diagnostics.providers.#{payment.provider}") %></dd>
+    </div>
+  </dl>
+
+  <div class="mt-auto flex flex-col items-center gap-3 text-center">
+    <p class="text-[14px] leading-[1.5] text-secondary-200"><%= t("payments.waiting.auto_refresh") %></p>
+    <%= link_to t("payments.waiting.change_method"), pay_diagnostic_path(payment.diagnostic),
+                class: "flex min-h-11 items-center text-[15px] font-semibold text-highlight underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-highlight" %>
+  </div>
 </div>

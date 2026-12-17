@@ -1,0 +1,240 @@
+---
+en:
+  admin:
+    diagnostic_method:
+      reverse_affirmations_label: Numbers of the reverse-scored affirmations
+      reverse_affirmations_placeholder: E.g. 4
+      situation_label: Situation shown to the candidate
+      situation_placeholder: E.g. Present a project to a group.
+      audit:
+        affinity_row: Affinity (statements)
+        interest_no_contribution: This field is not one of the 3 dominant fields kept.
+        skill_no_contribution: Skills are rated per situation at the skills step, on 4 levels.
+        disc_text: Shared DISC type %{type}
+        disc_rule: Tie-break within a field
+        disc_tooltip: 'This career shares the user''s dominant type %{type}: with equal interest in its field, that gave it the edge. DISC rules out no career.'
+        interest_rule: Choice of finalists
+        interest_tooltip: This career belongs to one of the user's 3 dominant academic fields.
+        key_point: 'No combined score: careers are ranked by affinity, skills break ties and give the level. The field picks the finalists; DISC only breaks a tie between two careers of the same field.'
+        rules:
+        - title: Academic field
+          label: Choice of finalists
+          description: The 3 strongest fields give the 5 finalists.
+        - title: DISC
+          label: Tie-break within a field
+          description: Rules out no career; describes the working style.
+        - title: Affinity
+          label: Ranks the careers
+          description: Average of the 1 to 5 ratings given to the career's statements, scaled to 100.
+        - title: Skills
+          label: Break ties and give the level
+          description: Average of the declared levels (from “Never done” to “With ease”) over the required skills.
+        affinity: Affinity
+        skills: Skills
+        legacy_total: former 40/60 calculation
+        legacy_points: "%{points} pts (former calculation)"
+        answer_counts: This answer counts in the affinity with the career concerned.
+      summary:
+        title: Fit of the finalists
+        career: Career
+        subtitle: Finalists drawn from the 3 strongest fields · ranked by affinity; on a tie, skills decide · no combined score
+        field_interest: Field interest
+        affinity_sorted: Affinity ↓
+        skills: Skills
+        level_shown: Level shown
+        primary: Main
+        complementary: Complementary
+        other_track: Other track
+        rule_suffix: The candidate only sees the levels.
+        straight_lining: Same answer to every question
+        'no': 'No'
+        'yes': 'Yes'
+        quality_title: Quality checks
+        quality_subtitle: Profile to review if a check fails
+        quality_missing: No checks available for this diagnostic.
+        reverse_items: Consistent reverse-scored items
+        reverse_count: "%{consistent} of %{total}"
+        duration: Duration
+        minutes: "%{count} min"
+        feedback_title: Candidate's opinion
+        feedback_subtitle: Validation pilot follow-up
+        feedback_question: Does the main career speak to you?
+        disagreement: Disagreement to study ("Not really" on "Very strong")
+        feedback_values:
+          oui: Yes, absolutely
+          pas_vraiment: Not really
+          none: Not given yet
+        needs_review: Profile to review
+        steps:
+          interest: interests
+          disc: working style
+          validation: statements
+      quality:
+        disagreements: Disagreements to study
+        primary_levels: Level of the main career
+  diagnostics:
+    fit_levels:
+      tres_forte: Very strong
+      forte: Strong
+      a_explorer: To explore
+      badge_prefixed: "%{level} fit"
+      skills_ready: Already there
+      skills_to_develop: To develop
+      rule: 'Ranked by affinity; on a tie, skills decide. Affinity ≥ %{affinity_min} and skills ≥ %{skills_min}: “Very strong”. Affinity ≥ %{affinity_min} and skills < %{skills_min}: “Strong, skills to develop”. Affinity < %{affinity_min}: “To explore”. Thresholds to be calibrated.'
+    skill_scale:
+      levels:
+      - Never done
+      - With help
+      - On my own
+      - With ease
+    skills:
+      title: What you can do
+      intro: For each situation, say how far you can already do it. There is no right answer.
+      empty: No situation to rate at this step. You can continue straight away.
+      submit: Continue to validation
+      incomplete: Please answer every situation.
+    validation:
+      title: Do these statements sound like you?
+      intro: Rate each statement from 1 (not me at all) to 5 (totally me).
+      submit: Confirm and continue to payment
+    results:
+      title: Your career orientation
+      issued_on: Report issued on %{date}
+      sectors_label: Related sectors
+      other_tracks_explore_hint: Appeals to you less for now
+      why_title: Why this career suits you
+      why_unavailable: The detailed analysis is not available for this older diagnostic, but the recommended career can still be seen above.
+      work_style_title: Your way of working
+      disc_note: This profile describes your work style. It did not rule out any career.
+      key_skills_title: Key skills for this career
+      key_skills_empty: No key skill has been entered for this career yet.
+      axes_title: Development paths
+      axes_empty: No development path has been entered for this career yet.
+      first_action_title: Recommended first step
+      answers_label: Your personal reading
+      answers_title: See the answers taken into account
+      answers_intro: Here are your answers as they were recorded. For rated questions, the label always comes with the value from 1 to 5.
+      pdf_download: Download my PDF report
+      pdf_pending_title: Generating your report
+      pdf_pending_text: The download will be available here as soon as it is ready.
+      pdf_error: Unable to check the PDF status.
+      pdf_retry: Try again
+      primary_label: Main career
+      secondary_label: Complementary career
+      affinity_label: Affinity with the career
+      skills_label: Skills
+      presenter:
+        primary_unavailable: Main profile unavailable
+        secondary_unavailable: Secondary profile unavailable
+        description_pending: A detailed description will be added as soon as this career's information is complete.
+        disc_title: Your way of working
+        interest_title: Your interests
+        interest_text: Your interest in %{fields} guided the choice of the careers suggested.
+        skills_title: The skills involved
+        skills_text: The skills linked to this career include %{skills}.
+        affirmations_title: Your final validation
+        affirmations_text: You also rated statements that match you in this career.
+        answer_kinds:
+          disc: Working profile
+          interest: Interest
+          skill: Skill
+        likert:
+          '1': Not me at all
+          '2': Rather not me
+          '3': Partly me
+          '4': Rather me
+          '5': Totally me
+      disc_factor: 'Your way of working highlights %{types}. It describes your style: it ruled out no career.'
+      disclaimer: 'This diagnostic is an aid to reflection, not a psychological test. It rests on today''s answers: talk it over with an adviser before deciding.'
+      other_tracks_title: Other tracks to explore
+      other_tracks_forte_hint: Appeals to you · skills to develop
+      other_tracks_rule: 'Your careers are ranked by what appeals to you most. Your skills do not change the order, except on a tie: they show whether you can aim for the career now or should train first.'
+      priority_title: Your priority
+      priority_note: 'Keep it in mind while reading these tracks: it did not change how the careers are ranked.'
+      feedback_question: Does the main career speak to you?
+      feedback_yes: Yes, absolutely
+      feedback_no: Not really
+      feedback_thanks: Thank you, your answer is saved.
+      feedback_notice: Thank you for your answer.
+      pdf_primary: MAIN CAREER
+      pdf_secondary: COMPLEMENTARY CAREER
+      pdf_fit: "%{level} FIT"
+      pdf_other_tracks: OTHER TRACKS TO EXPLORE
+    pdf:
+      badge: DIAGNOSTIC REPORT
+      title_line1: STRATEGIC
+      title_line2: REPOSITIONING
+      issued_on: ISSUED ON %{date}
+      participant: PARTICIPANT
+      location: LOCATION
+      diploma: DEGREE
+      status: STATUS
+      sectors: RELATED SECTORS
+      affinity_short: Affinity
+      forces_title: KEY STRENGTHS
+      forces_empty: No key skill entered
+      axes_title: DEVELOPMENT PATHS
+      axes_empty: No development path entered
+      first_action: RECOMMENDED FIRST STEP
+      ranking_note: Careers are ranked by what appeals to you most; your skills show whether they are within reach right now.
+    interest_scale:
+      low: I would not like it at all
+      high: I would like it a lot
+      title: Your interests
+      intro: For each activity, say whether you would like doing it, from 1 (I would not like it at all) to 5 (I would like it a lot).
+    disc_step:
+      title: How do you work?
+      intro: Rate each statement from 1 (not me at all) to 5 (totally me).
+    steps:
+      home_label: Insertrix home
+      label: Diagnostic steps
+      counter: Step %{step} of %{total}
+      names:
+        interest: Interests
+        disc: Personality
+        skills: Skills
+        validation: Validation
+      continue: Continue
+      scale_low: Not me at all
+      scale_high: Totally me
+      out_of_five: " out of 5"
+      progress:
+        one: "%{count} answer out of %{total}"
+        other: "%{count} answers out of %{total}"
+  onboarding:
+    priority:
+      legend: What matters most to you
+      optional: "(optional)"
+  home:
+    method:
+      solution_items:
+      - Your main career and a complementary career
+      - What you can already do
+      - Three other tracks to explore
+      - Why these careers fit you
+      sample_primary: International communications officer
+      sample_complementary: Translator
+      sample_other_tracks:
+      - Cultural intelligence analyst
+      - Localisation manager
+      - UX writer
+      affinity: Affinity
+      skills: Skills
+      complementary: Complementary
+      primary: Main career
+      complementary_career: Complementary career
+      other_tracks: Other tracks to explore
+      skills_title: What you can already do
+      sample_skills:
+      - Write in several languages
+      - Present to an audience
+      - Run social media accounts
+      - Analyse data
+      ranking_note: 'Careers are ranked by what appeals to you; your skills show whether you can aim for them now (“Strong”: skills to develop).'
+      levels_note: 'Levels are indicative: this diagnostic is an aid to reflection, not a psychological test.'
+      pricing_items:
+      - Full assessment
+      - Immediate report with fit levels
+      - Main career and complementary career
+      - 3 other tracks to explore
+      duration: About 25 minutes

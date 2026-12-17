@@ -6,68 +6,68 @@
 <% sortable_enabled = kind_filter != "all" %>
 <% colspan = sortable_enabled ? 7 : 6 %>
 <% row_id = mode == :create ? dom_id(question) : "#{dom_id(question)}_edit" %>
-<% row_attrs = { id: row_id, class: "bg-slate-50/70", hidden: hidden } %>
+<% row_attrs = { id: row_id, class: "bg-sand-50", hidden: hidden } %>
 <% row_attrs[:data] = { row_toggle_target: "newRow" } if new_row %>
 <%= tag.tr(**row_attrs) do %>
   <td colspan="<%= colspan %>" class="px-4 py-4">
     <%= form_with model: [:admin, assessment, question], data: { controller: "assessment-question-form" }, class: "grid grid-cols-1 md:grid-cols-2 gap-4" do |f| %>
       <div>
-        <%= f.label :kind, "Type de question", class: "block text-xs font-bold text-slate-500 mb-1" %>
-        <%= f.select :kind, [["DISC (personnalité)", "disc"], ["Intérêt thématique", "interest"], ["Skill", "skill"]],
+        <%= f.label :kind, t("admin.diagnostic_questions.form.kind"), class: "mb-1.5 block text-[14px] font-semibold text-secondary" %>
+        <%= f.select :kind, %w[disc interest skill].map { |kind| [ t("admin.diagnostic_questions.form.kinds.#{kind}"), kind ] },
               {}, data: { assessment_question_form_target: "kind", action: "change->assessment-question-form#toggle" },
-              class: "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" %>
+              class: "min-h-11 w-full rounded-[10px] border-[1.5px] bg-white px-3 py-2 text-[15px] text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary border-secondary-200" %>
       </div>
 
       <div class="md:col-span-2">
-        <%= f.label :text, "Texte de la question / affirmation", class: "block text-xs font-bold text-slate-500 mb-1" %>
-        <%= f.text_area :text, rows: 2, class: "w-full border rounded-xl px-3 py-2 text-sm #{edit_errors&.key?(:text) ? "border-destructive" : "border-slate-200"}" %>
+        <%= f.label :text, t("admin.diagnostic_questions.form.text"), class: "mb-1.5 block text-[14px] font-semibold text-secondary" %>
+        <%= f.text_area :text, rows: 2, class: "min-h-11 w-full rounded-[10px] border-[1.5px] bg-white px-3 py-2 text-[15px] text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary #{edit_errors&.key?(:text) ? "border-destructive" : "border-secondary-200"}" %>
         <% if edit_errors&.key?(:text) %>
-          <p class="text-red-500 text-xs mt-1"><%= edit_errors[:text].first %></p>
+          <p class="mt-1 text-[13px] text-destructive"><%= edit_errors[:text].first %></p>
         <% end %>
       </div>
 
       <div data-assessment-question-form-target="discField">
-        <%= f.label :disc_type, "Type DISC", class: "block text-xs font-bold text-slate-500 mb-1" %>
+        <%= f.label :disc_type, t("admin.diagnostic_questions.form.disc_type"), class: "mb-1.5 block text-[14px] font-semibold text-secondary" %>
         <%= f.select :disc_type, Diagnostics::Vocabulary.disc_type_options,
-              { include_blank: "— choisir —" }, class: "w-full border rounded-xl px-3 py-2 text-sm #{edit_errors&.key?(:disc_type) ? "border-destructive" : "border-slate-200"}" %>
+              { include_blank: t("admin.common.choose") }, class: "min-h-11 w-full rounded-[10px] border-[1.5px] bg-white px-3 py-2 text-[15px] text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary #{edit_errors&.key?(:disc_type) ? "border-destructive" : "border-secondary-200"}" %>
         <% if edit_errors&.key?(:disc_type) %>
-          <p class="text-red-500 text-xs mt-1"><%= edit_errors[:disc_type].first %></p>
+          <p class="mt-1 text-[13px] text-destructive"><%= edit_errors[:disc_type].first %></p>
         <% end %>
       </div>
 
       <div data-assessment-question-form-target="academicField">
-        <%= f.label :academic_field_slug, "Academic field", class: "block text-xs font-bold text-slate-500 mb-1" %>
+        <%= f.label :academic_field_slug, t("admin.diagnostic_questions.form.academic_field"), class: "mb-1.5 block text-[14px] font-semibold text-secondary" %>
         <%= f.select :academic_field_slug, Diagnostics::Vocabulary.academic_field_options,
-              { include_blank: "— choisir —" }, class: "w-full border rounded-xl px-3 py-2 text-sm #{edit_errors&.key?(:academic_field_slug) ? "border-destructive" : "border-slate-200"}" %>
+              { include_blank: t("admin.common.choose") }, class: "min-h-11 w-full rounded-[10px] border-[1.5px] bg-white px-3 py-2 text-[15px] text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary #{edit_errors&.key?(:academic_field_slug) ? "border-destructive" : "border-secondary-200"}" %>
         <% if edit_errors&.key?(:academic_field_slug) %>
-          <p class="text-red-500 text-xs mt-1"><%= edit_errors[:academic_field_slug].first %></p>
+          <p class="mt-1 text-[13px] text-destructive"><%= edit_errors[:academic_field_slug].first %></p>
         <% end %>
       </div>
 
       <div data-assessment-question-form-target="skillField" class="space-y-3 md:col-span-2 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
         <div>
-          <%= f.label :skill_slug, "Skill", class: "block text-xs font-bold text-slate-500 mb-1" %>
+          <%= f.label :skill_slug, t("admin.diagnostic_questions.form.skill"), class: "mb-1.5 block text-[14px] font-semibold text-secondary" %>
           <%= f.select :skill_slug, Diagnostics::Vocabulary.skill_options,
-                { include_blank: "— choisir —" }, class: "w-full border rounded-xl px-3 py-2 text-sm #{edit_errors&.key?(:skill_slug) ? "border-destructive" : "border-slate-200"}" %>
+                { include_blank: t("admin.common.choose") }, class: "min-h-11 w-full rounded-[10px] border-[1.5px] bg-white px-3 py-2 text-[15px] text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary #{edit_errors&.key?(:skill_slug) ? "border-destructive" : "border-secondary-200"}" %>
           <% if edit_errors&.key?(:skill_slug) %>
-            <p class="text-red-500 text-xs mt-1"><%= edit_errors[:skill_slug].first %></p>
+            <p class="mt-1 text-[13px] text-destructive"><%= edit_errors[:skill_slug].first %></p>
           <% end %>
         </div>
         <div>
-          <%= f.label :skill_label, "Label affiché", class: "block text-xs font-bold text-slate-500 mb-1" %>
-          <%= f.text_field :skill_label, placeholder: "Ex: Skills numériques",
-                class: "w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" %>
+          <%= f.label :skill_label, t("admin.diagnostic_questions.form.skill_label"), class: "mb-1.5 block text-[14px] font-semibold text-secondary" %>
+          <%= f.text_field :skill_label, placeholder: t("admin.diagnostic_questions.form.skill_label_placeholder"),
+                class: "min-h-11 w-full rounded-[10px] border-[1.5px] bg-white px-3 py-2 text-[15px] text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary border-secondary-200" %>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <%= f.check_box :active, class: "rounded border-slate-300 text-primary focus:ring-primary w-4 h-4 cursor-pointer" %>
-        <%= f.label :active, "Active", class: "text-xs font-bold text-slate-500 cursor-pointer" %>
+      <div class="flex min-h-11 items-center gap-2.5">
+        <%= f.check_box :active, class: "h-5 w-5 cursor-pointer rounded border-secondary-200 text-secondary focus:ring-primary" %>
+        <%= f.label :active, t("admin.diagnostic_questions.form.active"), class: "cursor-pointer text-[15px] font-semibold text-foreground" %>
       </div>
 
-      <div class="flex items-center gap-2">
-        <%= f.check_box :reverse_scored, class: "rounded border-slate-300 text-primary focus:ring-primary w-4 h-4 cursor-pointer" %>
-        <%= f.label :reverse_scored, "Formulation négative (inverser le score)", class: "text-xs font-bold text-slate-500 cursor-pointer" %>
+      <div class="flex min-h-11 items-center gap-2.5">
+        <%= f.check_box :reverse_scored, class: "h-5 w-5 cursor-pointer rounded border-secondary-200 text-secondary focus:ring-primary" %>
+        <%= f.label :reverse_scored, t("admin.diagnostic_questions.form.reverse_scored"), class: "cursor-pointer text-[15px] font-semibold text-foreground" %>
       </div>
 
       <div class="md:col-span-2 flex justify-end gap-3 pt-2">
@@ -77,11 +77,11 @@
                   data-row-toggle-display-id-param="<%= dom_id(question) %>"
                   data-row-toggle-edit-id-param="<%= dom_id(question) %>_edit"
                 <% end %>
-                class="px-4 py-2 rounded-xl font-bold text-xs text-slate-500 hover:bg-slate-100 transition-colors">
-          Annuler
+                class="inline-flex min-h-11 items-center rounded-[10px] px-4 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary">
+          <%= t("admin.common.cancel") %>
         </button>
-        <%= f.submit mode == :create ? "Créer" : "Enregistrer",
-              class: "px-4 py-2 rounded-xl font-bold text-xs bg-slate-900 text-white hover:shadow-lg transition-all cursor-pointer" %>
+        <%= f.submit mode == :create ? t("admin.diagnostic_questions.form.create") : t("admin.common.save"),
+              class: "inline-flex min-h-11 cursor-pointer items-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
       </div>
     <% end %>
   </td>

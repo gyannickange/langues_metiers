@@ -2,7 +2,7 @@
 <%# locals: assessment, questions, kind_filter %>
 <% sortable_enabled = kind_filter != "all" %>
 <% colspan = sortable_enabled ? 7 : 6 %>
-<tbody id="questions_tbody" class="divide-y divide-slate-100"
+<tbody id="questions_tbody" class="divide-y divide-sand-200"
     <% if sortable_enabled %>
       data-controller="sortable"
       data-sortable-url-value="<%= reorder_admin_assessment_diagnostic_questions_path(assessment, kind: kind_filter) %>"
@@ -12,8 +12,8 @@
       <td colspan="<%= colspan %>" class="p-0">
         <%= render "shared/empty_state",
               icon: "list-checks",
-              title: "Aucune question",
-              description: kind_filter == "all" ? "Aucune question pour cette évaluation." : "Aucune question de ce type pour cette évaluation." %>
+              title: t("admin.diagnostic_questions.empty.title"),
+              description: t(kind_filter == "all" ? "admin.diagnostic_questions.empty.all" : "admin.diagnostic_questions.empty.kind") %>
       </td>
     </tr>
   <% end %>

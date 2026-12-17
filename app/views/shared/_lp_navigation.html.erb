@@ -1,45 +1,47 @@
 <% home_anchors = local_assigns.fetch(:home_anchors, false) %>
 <% about_path = home_anchors ? "#public" : root_path(anchor: "public") %>
 <% contact_path = home_anchors ? "#contact" : root_path(anchor: "contact") %>
+<% links = [
+  [ t("home.navigation.home"), root_path, current_page?(root_path) ],
+  [ t("home.navigation.careers"), careers_path, current_page?(careers_path) ],
+  [ t("home.navigation.about"), about_path, false ],
+  [ t("home.navigation.contact"), contact_path, false ]
+] %>
 
-<header class="relative z-20 container mx-auto px-4 py-5 sm:px-6 sm:py-8" data-controller="mobile-menu">
-  <div class="flex items-center justify-between gap-6">
-    <%= link_to root_path, class: "flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" do %>
-      <span class="text-2xl font-extrabold tracking-tight text-secondary sm:text-3xl">
-        Insertrix<span class="text-primary">.</span>
-      </span>
+<header class="relative z-20 mx-auto max-w-[1264px] px-5 py-6 leading-[normal] sm:px-8" data-controller="mobile-menu">
+  <div class="flex items-center justify-between gap-4">
+    <%= link_to root_path, class: "font-display text-[24px] font-bold text-secondary no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" do %>
+      Insertrix<span class="text-primary">.</span>
     <% end %>
 
-    <nav class="hidden items-center space-x-8 font-medium text-gray-600 lg:flex">
-      <%= link_to t("home.navigation.home"), root_path, class: "transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" %>
-      <%= link_to "Les Métiers", careers_path, class: "transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" %>
-      <%= link_to "Nouveau Diagnostic", (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" %>
-      <%= link_to "CLE", cle_path, class: "transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" %>
-      <%= link_to t("home.navigation.about"), about_path, class: "transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" %>
-      <%= link_to t("home.navigation.contact"), contact_path, class: "transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4" %>
+    <nav aria-label="<%= t("home.navigation.label") %>" class="hidden items-center gap-7 text-[15px] lg:flex">
+      <% links.each do |label, path, active| %>
+        <%= link_to label, path, class: "#{active ? "font-semibold text-secondary" : "text-ink-700"} no-underline transition-colors duration-150 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-4", aria: { current: (active ? "page" : nil) } %>
+      <% end %>
       <% if user_signed_in? %>
-        <%= button_to "Déconnexion", destroy_user_session_path, method: :delete, form_class: "inline", class: "lp-action-secondary min-h-11 !px-4 !py-2 text-sm" %>
+        <%= button_to t("home.navigation.logout"), destroy_user_session_path, method: :delete, form_class: "inline", class: "lp-action-outline text-[15px]" %>
+      <% else %>
+        <%= link_to t("home.navigation.login"), new_user_session_path, class: "lp-action-outline text-[15px] no-underline" %>
       <% end %>
     </nav>
 
-    <button data-mobile-menu-target="button" data-action="click->mobile-menu#toggle keydown.esc@window->mobile-menu#close" type="button" aria-controls="mobile-menu" aria-expanded="false" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 hover:text-primary focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:hidden">
-      <span class="sr-only">Ouvrir le menu principal</span>
+    <button data-mobile-menu-target="button" data-action="click->mobile-menu#toggle keydown.esc@window->mobile-menu#close" type="button" aria-controls="mobile-menu" aria-expanded="false" class="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-secondary hover:text-primary focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:hidden">
+      <span class="sr-only"><%= t("home.navigation.open_menu") %></span>
       <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
     </button>
   </div>
 
-  <div id="mobile-menu" data-mobile-menu-target="menu" class="absolute left-4 right-4 z-50 mt-4 hidden max-h-[calc(100svh-6rem)] overflow-y-auto rounded-2xl border border-gray-200 bg-white px-4 pb-4 shadow-sm lg:hidden">
-    <nav class="flex flex-col space-y-2 pt-4">
-      <%= link_to t("home.navigation.home"), root_path, class: "flex min-h-11 items-center rounded-lg px-3 text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary", data: { action: "click->mobile-menu#close" } %>
-      <%= link_to "Les Métiers", careers_path, class: "flex min-h-11 items-center rounded-lg px-3 text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary", data: { action: "click->mobile-menu#close" } %>
-      <%= link_to "Nouveau Diagnostic", (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "flex min-h-11 items-center rounded-lg px-3 text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary", data: { action: "click->mobile-menu#close" } %>
-      <%= link_to "CLE", cle_path, class: "flex min-h-11 items-center rounded-lg px-3 text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary", data: { action: "click->mobile-menu#close" } %>
-      <%= link_to t("home.navigation.about"), about_path, class: "flex min-h-11 items-center rounded-lg px-3 text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary", data: { action: "click->mobile-menu#close" } %>
-      <%= link_to t("home.navigation.contact"), contact_path, class: "flex min-h-11 items-center rounded-lg px-3 text-gray-700 transition-colors hover:bg-gray-50 hover:text-primary", data: { action: "click->mobile-menu#close" } %>
+  <div id="mobile-menu" data-mobile-menu-target="menu" class="absolute left-4 right-4 z-50 mt-4 hidden max-h-[calc(100svh-6rem)] overflow-y-auto rounded-2xl border border-border bg-white px-4 pb-4 shadow-sm lg:hidden">
+    <nav aria-label="<%= t("home.navigation.label") %>" class="flex flex-col gap-1 pt-4 text-[15px]">
+      <% links.each do |label, path, active| %>
+        <%= link_to label, path, class: "flex min-h-11 items-center rounded-lg px-3 #{active ? "font-semibold text-secondary" : "text-ink-700"} no-underline transition-colors hover:bg-background hover:text-primary", aria: { current: (active ? "page" : nil) }, data: { action: "click->mobile-menu#close" } %>
+      <% end %>
       <% if user_signed_in? %>
-        <%= button_to "Déconnexion", destroy_user_session_path, method: :delete, form_class: "w-full pt-2", class: "lp-action-secondary min-h-11 w-full !px-4 !py-3 text-sm" %>
+        <%= button_to t("home.navigation.logout"), destroy_user_session_path, method: :delete, form_class: "w-full pt-2", class: "lp-action-outline min-h-11 w-full text-[15px]" %>
+      <% else %>
+        <%= link_to t("home.navigation.login"), new_user_session_path, class: "lp-action-outline mt-2 min-h-11 w-full text-[15px] no-underline" %>
       <% end %>
     </nav>
   </div>

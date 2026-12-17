@@ -25,10 +25,12 @@ class Admin::DiagnosticQuestionsControllerTest < ActionDispatch::IntegrationTest
     get admin_assessment_diagnostic_questions_path(@assessment, kind: "disc")
 
     disc_tab = css_select("a").find { |node| node.text.strip == "DISC" }
-    assert_includes disc_tab["class"], "bg-white"
+    assert_equal "page", disc_tab["aria-current"]
+    assert_includes disc_tab["class"], "bg-secondary"
 
     interest_tab = css_select("a").find { |node| node.text.strip == "Intérêt" }
-    assert_includes interest_tab["class"], "text-slate-400"
+    assert_nil interest_tab["aria-current"]
+    assert_includes interest_tab["class"], "bg-white"
   end
 
   test "index groups questions by kind then position when viewing all kinds" do
@@ -416,7 +418,7 @@ class Admin::DiagnosticQuestionsControllerTest < ActionDispatch::IntegrationTest
     get history_admin_assessment_diagnostic_question_path(@assessment, question)
 
     assert_response :success
-    assert_select "turbo-frame#question_history h3", text: "Historique des modifications"
+    assert_select "turbo-frame#question_history h2", text: "Historique des modifications"
     assert_select "*", text: /Modification/
   end
 

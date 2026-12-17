@@ -1,9 +1,10 @@
-<% content_for :page_title, "Nouvelle filière académique" %>
+<% scope = "admin.academic_fields.new" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header",
-    title: "Nouvelle filière académique",
-    subtitle: "Ajouter une filière académique",
-    action_text: "Retour aux filières académiques",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.academic_fields.back"),
     action_url: admin_academic_fields_path,
     action_icon: "arrow-left" %>
 

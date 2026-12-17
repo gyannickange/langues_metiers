@@ -1,33 +1,34 @@
-<% content_for :page_title, "Détails de la Compétence" %>
+<% scope = "admin.skills.show" %>
+<% content_for :page_title, t("#{scope}.page_title") %>
 
 <%= render "shared/page_header", 
-    title: "Compétence",
-    subtitle: "Consulter les détails du référentiel de compétences",
-    action_text: "Modifier",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.common.edit"),
     action_url: edit_admin_skill_path(@skill),
     action_icon: "edit-3",
     action_type: :primary %>
 
-<div class="space-y-8 max-w-2xl">
+<div class="flex max-w-2xl flex-col gap-6">
   <%= render "shared/show_card", 
       title: @skill.name,
       icon: :award,
       items: [
-        { label: "Nom de la compétence", value: @skill.name },
-        { label: "Slug", value: content_tag(:span, @skill.slug, class: "font-mono text-xs") },
-        { label: "Position", value: @skill.position },
-        { label: "Description", value: content_tag(:div, @skill.description, class: "leading-relaxed text-slate-600") }
+        { label: t("#{scope}.name"), value: @skill.name },
+        { label: t("admin.common.slug"), value: content_tag(:span, @skill.slug, class: "font-mono text-[13px]") },
+        { label: t("admin.common.position"), value: @skill.position },
+        { label: t("admin.common.description"), value: content_tag(:div, @skill.description, class: "leading-relaxed text-ink-700") }
       ] %>
 
-  <div class="flex items-center gap-4">
-    <%= link_to admin_skills_path, class: "inline-flex items-center px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors" do %>
-      <%= lucide_icon "arrow-left", class: "w-4 h-4 mr-2" %>
-      Retour à la liste
+  <div class="flex flex-wrap items-center gap-3">
+    <%= link_to admin_skills_path, class: "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-secondary bg-white px-4 text-[15px] font-semibold text-secondary transition-colors hover:bg-secondary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+      <%= lucide_icon "arrow-left", class: "h-4 w-4", "aria-hidden": true %>
+      <%= t("admin.common.back_to_list") %>
     <% end %>
 
-    <%= button_to admin_skill_path(@skill), method: :delete, data: { turbo_confirm: "Confirmer la suppression ?" }, class: "inline-flex items-center px-4 py-2 bg-red-50 text-red-600 rounded-xl text-xs font-bold hover:bg-red-100 transition-colors border-0 cursor-pointer" do %>
-      <%= lucide_icon "trash-2", class: "w-4 h-4 mr-2" %>
-      Supprimer
+    <%= button_to admin_skill_path(@skill), method: :delete, data: { turbo_confirm: t("admin.shared.confirm_delete") }, class: "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-primary-200 bg-white px-4 text-[15px] font-semibold text-primary-700 transition-colors hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+      <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
+      <%= t("admin.common.delete") %>
     <% end %>
   </div>
 

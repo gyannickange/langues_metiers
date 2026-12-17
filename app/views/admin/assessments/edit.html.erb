@@ -1,9 +1,10 @@
-<% content_for :page_title, "Modifier l'Évaluation" %>
+<% scope = "admin.assessments.edit" %>
+<% content_for :page_title, t("#{scope}.page_title") %>
 
 <%= render "shared/page_header", 
-    title: "Modifier : #{@assessment.title}",
-    subtitle: "Mettre à jour les informations de l'évaluation",
-    action_text: "Retour aux évaluations",
+    title: t("#{scope}.title", name: @assessment.title),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.assessments.back"),
     action_url: admin_assessments_path,
     action_icon: "arrow-left" %>
 

@@ -14,6 +14,26 @@ class User < ApplicationRecord
   has_many :diagnostics, dependent: :destroy
   has_many :payments,    dependent: :destroy
 
+  # What matters most to the candidate (optional, asked at onboarding). Shown on the results;
+  # it never changes the ranking. Labels: activerecord.enums.user.priority.<value>.
+  PRIORITIES = %w[emploi_rapide passion international entreprendre].freeze
+
+  validates :priority, inclusion: { in: PRIORITIES }, allow_nil: true
+
+  def self.priority_label_for(value)
+    return nil if value.blank?
+
+    I18n.t("activerecord.enums.user.priority.#{value}")
+  end
+
+  def self.priority_options
+    PRIORITIES.map { |value| [ priority_label_for(value), value ] }
+  end
+
+  def priority_label
+    self.class.priority_label_for(priority)
+  end
+
   def onboarded?
     return true if admin?
 

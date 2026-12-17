@@ -1,27 +1,28 @@
-<% content_for :page_title, "Compétences" %>
+<% scope = "admin.skills.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: "Compétences",
-    subtitle: "Gérer le référentiel des compétences techniques et transversales",
-    action_text: "Nouvelle Compétence",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_skill_path,
     action_icon: "plus" %>
 
 <%= render "shared/table",
   columns: [
-    { header: "Nom",      cell: ->(s){ link_to s.name, admin_skill_path(s), class: "text-[var(--color-primary)] font-bold hover:underline" } },
-    { header: "Slug",     cell: ->(s){ content_tag(:span, s.slug, class: "text-slate-500 font-mono text-xs") } },
-    { header: "Position", cell: ->(s){ content_tag(:span, s.position, class: "text-slate-500") } }
+    { header: t("#{scope}.columns.name"),      cell: ->(s){ link_to s.name, admin_skill_path(s), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
+    { header: t("#{scope}.columns.slug"),     cell: ->(s){ content_tag(:span, s.slug, class: "font-mono text-[13px] text-ink-500") } },
+    { header: t("#{scope}.columns.position"), cell: ->(s){ content_tag(:span, s.position, class: "text-ink-500") } }
   ],
   rows: @skills,
   pagy: @pagy,
   actions: ->(s){
     capture do %>
-      <%= link_to edit_admin_skill_path(s), class: "p-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors" do %>
-        <%= lucide_icon "edit-3", class: "w-4 h-4" %>
+      <%= link_to edit_admin_skill_path(s), class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-secondary-200 text-secondary hover:border-secondary hover:bg-secondary-50", aria: { label: t("admin.table.edit") } do %>
+        <%= lucide_icon "edit-3", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
-      <%= button_to admin_skill_path(s), method: :delete, data: { turbo_confirm: t("admin.shared.confirm_delete") }, class: "p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors border-0" do %>
-        <%= lucide_icon "trash-2", class: "w-4 h-4" %>
+      <%= button_to admin_skill_path(s), method: :delete, data: { turbo_confirm: t("admin.shared.confirm_delete") }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
+        <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
     <% end
   } %>

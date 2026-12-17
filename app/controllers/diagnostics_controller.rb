@@ -4,14 +4,14 @@ class DiagnosticsController < ApplicationController
   before_action :set_diagnostic, only: [
     :show, :interest, :submit_interest, :disc, :submit_disc,
     :skills, :submit_skills, :validation, :submit_validation,
-    :pay, :process_payment, :results, :pdf_status, :download_pdf
+    :pay, :process_payment, :results, :pdf_status, :download_pdf, :feedback
   ]
-  before_action :require_paid!, only: [ :results, :pdf_status, :download_pdf ]
+  before_action :require_paid!, only: [ :results, :pdf_status, :download_pdf, :feedback ]
 
   def new
     assessment = Assessment.find_by(active: true) || Assessment.first
     unless assessment
-      redirect_to root_path, alert: "Aucune évaluation disponible pour le moment."
+      redirect_to root_path, alert: t("flash.no_assessment")
       return
     end
     redirect_to interest_diagnostics_path
@@ -20,7 +20,7 @@ class DiagnosticsController < ApplicationController
   def interest_start
     assessment = Assessment.find_by(active: true) || Assessment.first
     unless assessment
-      redirect_to root_path, alert: "Aucune évaluation disponible pour le moment."
+      redirect_to root_path, alert: t("flash.no_assessment")
       return
     end
     @questions = assessment.diagnostic_questions.interest.active.ordered
@@ -29,7 +29,7 @@ class DiagnosticsController < ApplicationController
   def create_from_interest
     assessment = Assessment.find_by(active: true) || Assessment.first
     unless assessment
-      redirect_to root_path, alert: "Aucune évaluation disponible pour le moment."
+      redirect_to root_path, alert: t("flash.no_assessment")
       return
     end
 
@@ -38,7 +38,7 @@ class DiagnosticsController < ApplicationController
       numeric_value = Integer(value, exception: false)
       numeric_value if (1..5).include?(numeric_value)
     end
-    return redirect_to interest_diagnostics_path, alert: "Veuillez répondre à toutes les questions." unless answers
+    return redirect_to interest_diagnostics_path, alert: t("flash.answer_all_questions") unless answers
 
     ActiveRecord::Base.transaction do
       @diagnostic = current_user.diagnostics.create!(status: :in_progress, assessment: assessment)
@@ -70,15 +70,16 @@ class DiagnosticsController < ApplicationController
 
   def skills
     @careers = retained_career_records
-    return redirect_to disc_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if @careers.size < 2
+    return redirect_to disc_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if @careers.size < 2
 
-    slugs = @careers.flat_map(&:required_skills).uniq
-    @skills = Skill.where(slug: slugs).order(:position)
+    @skills = required_skills_for(@careers)
   end
 
   def validation
     @top_careers = retained_career_records
-    redirect_to skills_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if @top_careers.size < 2
+    return redirect_to skills_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if @top_careers.size < 2
+
+    @affirmation_items = Diagnostics::AffirmationDeck.new(@diagnostic, @top_careers).items
   end
 
   def submit_interest
@@ -129,29 +130,32 @@ class DiagnosticsController < ApplicationController
     redirect_to skills_diagnostic_path(@diagnostic)
   rescue Diagnostics::PreScoringService::InsufficientCareersError
     redirect_to interest_diagnostic_path(@diagnostic),
-      alert: "Cette combinaison de filières n'a pas encore assez de métiers disponibles. Réessayez ou contactez le support."
+      alert: t("flash.not_enough_careers")
   end
 
   def submit_skills
     careers = retained_career_records
-    return redirect_to disc_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if careers.size < 2
+    return redirect_to disc_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if careers.size < 2
 
-    allowed = careers.flat_map(&:required_skills).uniq
-    selected = Array(params[:selected_skills]).map { |s| s.to_s.strip }.reject(&:blank?).uniq & allowed
+    submitted = params[:skill_levels].respond_to?(:to_unsafe_h) ? params[:skill_levels].to_unsafe_h : {}
+    levels    = required_skills_for(careers).to_h { |skill| [ skill.slug, Integer(submitted[skill.slug].to_s, 10, exception: false) ] }
+    unless levels.values.all? { |value| Diagnostics::SkillScale.valid?(value) }
+      return redirect_to skills_diagnostic_path(@diagnostic), alert: t("diagnostics.skills.incomplete")
+    end
 
-    @diagnostic.update!(selected_skills: selected)
+    @diagnostic.update!(skill_levels: levels)
     redirect_to validation_diagnostic_path(@diagnostic)
   end
 
   def submit_validation
     careers = retained_career_records
-    return redirect_to skills_diagnostic_path(@diagnostic), alert: "Veuillez compléter les étapes précédentes." if careers.size < 2
+    return redirect_to skills_diagnostic_path(@diagnostic), alert: t("flash.previous_steps") if careers.size < 2
 
     ratings = params.fetch(:affirmations, {}).to_unsafe_h
     all_present = careers.all? do |career|
       career.affirmations.each_index.all? { |i| ratings.dig(career.id.to_s, i.to_s).present? }
     end
-    return redirect_to validation_diagnostic_path(@diagnostic), alert: "Veuillez répondre à toutes les affirmations." unless all_present
+    return redirect_to validation_diagnostic_path(@diagnostic), alert: t("flash.answer_all_statements") unless all_present
 
     invalid_rating = false
     ActiveRecord::Base.transaction do
@@ -172,18 +176,18 @@ class DiagnosticsController < ApplicationController
             affirmation_text: text,
             answer_value:     value.to_s,
             points_awarded:   value,
-            effective_value:  Diagnostics::LikertScoring.effective_value(value, reverse_scored: false)
+            effective_value:  Diagnostics::LikertScoring.effective_value(value, reverse_scored: career.reverse_affirmation?(index))
           )
           answer.save!
         end
       end
     end
-    return redirect_to validation_diagnostic_path(@diagnostic), alert: "Veuillez répondre à toutes les affirmations." if invalid_rating
+    return redirect_to validation_diagnostic_path(@diagnostic), alert: t("flash.answer_all_statements") if invalid_rating
 
     Diagnostics::ScoringService.call(@diagnostic)
     redirect_to pay_diagnostic_path(@diagnostic)
   rescue Diagnostics::ScoringService::InsufficientCareersError
-    redirect_to skills_diagnostic_path(@diagnostic), alert: "Impossible de finaliser le diagnostic. Veuillez vérifier vos réponses."
+    redirect_to skills_diagnostic_path(@diagnostic), alert: t("flash.finalize_failed")
   end
 
   def pay
@@ -199,10 +203,11 @@ class DiagnosticsController < ApplicationController
       @diagnostic.create_payment!(
         user: @diagnostic.user,
         provider: payment_provider_param,
-        provider_payment_id: "dev_payment_#{SecureRandom.hex(4)}",
-        status: :confirmed
+        provider_payment_id: "#{Payment::FREE_ID_PREFIX}#{SecureRandom.hex(4)}",
+        status: :confirmed,
+        amount_cents: 0
       )
-      redirect_to results_diagnostic_path(@diagnostic), notice: "Votre diagnostic gratuit est maintenant disponible."
+      redirect_to results_diagnostic_path(@diagnostic), notice: t("flash.free_diagnostic_ready")
       return
     end
 
@@ -235,6 +240,18 @@ class DiagnosticsController < ApplicationController
     end
   end
 
+# The candidate's own answer to "does the main career speak to you?". Admins can open any
+# diagnostic, but must not answer on the candidate's behalf. The first answer is kept.
+def feedback
+  return head :forbidden unless @diagnostic.user_id == current_user.id
+
+  value = params[:feedback].to_s
+  return head :unprocessable_entity unless Diagnostic::FEEDBACK_VALUES.include?(value)
+
+  @diagnostic.update!(feedback: value, feedback_at: Time.current) if @diagnostic.feedback.nil?
+  redirect_to results_diagnostic_path(@diagnostic, anchor: "avis"), notice: t("diagnostics.results.feedback_notice")
+end
+
   private
 
   def set_diagnostic
@@ -262,13 +279,13 @@ class DiagnosticsController < ApplicationController
     end
   end
 
-  # The skills/validation steps no longer create DiagnosticQuestion-linked answers (skills selections
-  # live on diagnostic.selected_skills; affirmation answers carry career_id, not diagnostic_question_id),
-  # so progress past the personality step can't be read off diagnostic_questions.kind — it's read off
-  # retained_careers/selected_skills/career-affirmation-answers instead.
+  # The skills/validation steps no longer create DiagnosticQuestion-linked answers (skill levels
+  # live on diagnostic.skill_levels, and legacy diagnostics keep diagnostic.selected_skills; affirmation
+  # answers carry career_id, not diagnostic_question_id), so progress past the personality step can't be
+  # read off diagnostic_questions.kind — it's read off retained_careers/skill_levels/career-affirmation-answers instead.
   def resolve_in_progress_step(diagnostic)
     return validation_diagnostic_path(diagnostic) if diagnostic.diagnostic_answers.where.not(career_id: nil).exists?
-    return validation_diagnostic_path(diagnostic) if diagnostic.selected_skills.present?
+    return validation_diagnostic_path(diagnostic) if diagnostic.skill_levels.present? || diagnostic.selected_skills.present?
     return skills_diagnostic_path(diagnostic) if retained_career_ids.size >= 2
 
     answered_kinds = diagnostic.diagnostic_answers
@@ -297,7 +314,7 @@ class DiagnosticsController < ApplicationController
   end
 
   def redirect_incomplete_answers(step)
-    redirect_to public_send(:"#{step}_diagnostic_path", @diagnostic), alert: "Veuillez répondre à toutes les questions."
+    redirect_to public_send(:"#{step}_diagnostic_path", @diagnostic), alert: t("flash.answer_all_questions")
   end
 
   def retained_career_ids
@@ -305,6 +322,12 @@ class DiagnosticsController < ApplicationController
     return [] unless score_data.is_a?(Hash) && score_data["retained_careers"].is_a?(Array)
 
     score_data["retained_careers"].filter_map { |entry| entry["career_id"] if entry.is_a?(Hash) }
+  end
+
+  # Skills the candidate rates at the skills step: those required by at least one finalist
+  # and backed by a Skill record (a slug with no record cannot be shown, so it is not required).
+  def required_skills_for(careers)
+    Skill.where(slug: careers.flat_map(&:required_skills).uniq).order(:position, :id)
   end
 
   def retained_career_records

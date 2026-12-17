@@ -16,7 +16,7 @@ module Payments
         payment_method_types: [ "card" ],
         line_items: [ {
           price_data: {
-            currency:     Rails.application.credentials.dig(:stripe, :currency) || "xof",
+            currency:     currency.downcase,
             product_data: { name: "Diagnostic de Repositionnement Stratégique" },
             unit_amount:  Diagnostic.price * 100
           },
@@ -33,12 +33,20 @@ module Payments
         user:                @diagnostic.user,
         provider:            :stripe,
         provider_payment_id: session.id,
-        status:              :pending
+        status:              :pending,
+        amount_cents:        Payment.amount_cents_for(Diagnostic.price),
+        currency:            currency.upcase
       )
 
       { success: true, url: session.url }
     rescue Stripe::StripeError => e
       { success: false, error: e.message }
+    end
+
+    private
+
+    def currency
+      Rails.application.credentials.dig(:stripe, :currency).presence || "xof"
     end
   end
 end

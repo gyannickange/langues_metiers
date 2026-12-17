@@ -1,63 +1,67 @@
-<%= turbo_frame_tag "auth_flow" do %>
-  <div>
-    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-100 text-secondary" aria-hidden="true">
-      <%= lucide_icon "mail-check", class: "h-6 w-6" %>
-    </div>
+<%= turbo_frame_tag "auth_flow", class: "flex flex-1 flex-col gap-6" do %>
+  <div class="flex items-center justify-between">
+    <%= link_to new_user_session_path(redirect_to: local_assigns[:redirect_to]),
+        data: { turbo: false },
+        class: "flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-secondary-200 bg-white text-secondary transition-colors hover:border-secondary-600 focus:outline-none focus:ring-2 focus:ring-primary",
+        aria: { label: t("auth.change_email") } do %>
+      <%= lucide_icon "chevron-left", class: "h-5 w-5", "aria-hidden": true %>
+    <% end %>
+    <span class="font-display text-[22px] font-bold text-secondary">Insertrix<span class="text-primary">.</span></span>
+    <span class="w-11" aria-hidden="true"></span>
+  </div>
 
-    <h2 class="mt-6 text-2xl font-extrabold tracking-tight text-secondary"><%= t("auth.verify_title") %></h2>
-    <p class="mt-3 text-base leading-relaxed text-secondary-700">
+  <header class="flex flex-col gap-2.5">
+    <h1 class="font-display text-[30px] font-bold leading-[1.15] text-secondary"><%= t("auth.verify_title") %></h1>
+    <p class="text-[15px] leading-[1.55] text-ink-700">
       <%= t("auth.verify_subtitle") %>
-      <strong class="block break-all font-bold text-secondary"><%= email %></strong>
+      <strong class="break-all text-secondary"><%= email %></strong>.
     </p>
+  </header>
 
-    <div class="mt-5 rounded-xl border border-primary-700/20 bg-primary-50 p-4 text-sm leading-relaxed text-secondary-800" role="status" aria-live="polite">
-      <strong class="font-bold text-secondary"><%= t("auth.code_sent") %></strong>
-      <span><%= t("auth.code_validity") %></span>
-    </div>
+  <div class="flex items-center gap-2.5 rounded-xl bg-fit-strong-bg px-3.5 py-3 text-[14px] leading-[1.45] text-fit-strong" role="status" aria-live="polite">
+    <%= lucide_icon "check", class: "h-[18px] w-[18px] shrink-0", "aria-hidden": true %>
+    <span><%= t("auth.code_sent") %><%= t("auth.code_validity") %></span>
+  </div>
 
-    <%= form_with url: verify_otp_path, method: :post, data: { turbo: true, turbo_frame: "_top" }, class: "mt-6 space-y-6", aria: { label: t("auth.otp_form_label") } do |f| %>
-      <%= f.hidden_field :email, value: email %>
-      <%= f.hidden_field :redirect_to, value: local_assigns[:redirect_to] %>
+  <%= form_with url: verify_otp_path, method: :post, data: { turbo: true, turbo_frame: "_top" }, class: "flex flex-col gap-2", aria: { label: t("auth.otp_form_label") } do |f| %>
+    <%= f.hidden_field :email, value: email %>
+    <%= f.hidden_field :redirect_to, value: local_assigns[:redirect_to] %>
 
-      <% if flash[:alert] %>
-        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800" role="alert" aria-live="assertive">
-          <%= flash[:alert] %>
-        </div>
-      <% end %>
-
-      <div>
-        <%= f.label :otp_code, t("auth.otp_label"), class: "block text-sm font-bold text-secondary" %>
-        <p id="otp-hint" class="mt-1.5 text-sm leading-relaxed text-secondary-700"><%= t("auth.otp_hint") %></p>
-        <%= f.text_field :otp_code,
-            required: true,
-            maxlength: 6,
-            autofocus: true,
-            inputmode: "numeric",
-            pattern: "[0-9]{6}",
-            autocomplete: "one-time-code",
-            aria: { describedby: "otp-hint", invalid: flash[:alert].present? },
-            class: "mt-3 min-h-14 w-full rounded-xl border border-secondary-900/15 bg-[#fafafa] px-4 py-3.5 text-center font-mono text-2xl font-bold tracking-[0.35em] text-secondary shadow-inner focus:border-secondary focus:bg-white focus:outline-none focus:ring-2 focus:ring-secondary/25" %>
+    <% if flash[:alert] %>
+      <div class="mb-2 rounded-xl border border-primary-200 bg-primary-50 px-3.5 py-3 text-[14px] font-semibold text-primary-700" role="alert" aria-live="assertive">
+        <%= flash[:alert] %>
       </div>
-
-      <%= f.submit t("auth.otp_submit"),
-          data: { turbo_submits_with: t("auth.verifying_code") },
-          class: "min-h-12 w-full cursor-pointer rounded-xl border border-primary-700/20 bg-primary px-5 py-3.5 text-base font-extrabold text-secondary-900 shadow-sm transition-colors duration-200 hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70" %>
     <% end %>
 
-    <div class="mt-6 border-t border-secondary-900/10 pt-6 text-sm" data-controller="otp-resend" data-otp-resend-seconds-value="30" data-otp-resend-waiting-label-value="<%= t("auth.resend_waiting") %>">
-      <p class="text-secondary-700"><%= t("auth.did_not_receive") %></p>
-      <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <%= button_to send_otp_path,
-            method: :post,
-            params: { email: email, redirect_to: local_assigns[:redirect_to] },
-            form: { class: "inline", data: { turbo: true } },
-            class: "min-h-11 rounded-lg font-bold text-secondary underline decoration-primary-700 underline-offset-4 transition-colors hover:text-primary-800 focus:outline-none focus:ring-2 focus:ring-secondary disabled:cursor-not-allowed disabled:text-secondary-600 disabled:no-underline",
-            data: { otp_resend_target: "button", turbo_submits_with: t("auth.resending_code") } do %>
-          <span data-otp-resend-target="label"><%= t("auth.resend_code") %></span>
-        <% end %>
+    <%= f.label :otp_code, t("auth.otp_label"), class: "text-[15px] font-semibold text-secondary" %>
+    <%= f.text_field :otp_code,
+        required: true,
+        maxlength: 6,
+        autofocus: true,
+        inputmode: "numeric",
+        pattern: "[0-9]{6}",
+        autocomplete: "one-time-code",
+        placeholder: t("auth.otp_placeholder"),
+        aria: { describedby: "otp-hint", invalid: flash[:alert].present? },
+        class: "h-16 w-full rounded-xl border-[1.5px] border-secondary-200 bg-white px-3.5 text-center font-mono text-[28px] font-bold tracking-[0.35em] text-secondary placeholder:text-ink-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary" %>
+    <span id="otp-hint" class="text-[13px] leading-[1.45] text-ink-500"><%= t("auth.otp_hint") %></span>
+    <%= f.submit t("auth.otp_submit"),
+        data: { turbo_submits_with: t("auth.verifying_code") },
+        class: "mt-2 h-[54px] w-full cursor-pointer rounded-xl bg-primary text-[17px] font-semibold text-primary-foreground transition-colors hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70" %>
+  <% end %>
 
-        <%= link_to t("auth.change_email"), new_user_session_path(redirect_to: local_assigns[:redirect_to]), data: { turbo: false }, class: "inline-flex min-h-11 items-center rounded-lg font-bold text-secondary-700 transition-colors hover:text-secondary focus:outline-none focus:ring-2 focus:ring-secondary" %>
-      </div>
-    </div>
+  <div class="flex flex-col items-center gap-3 text-center" data-controller="otp-resend" data-otp-resend-seconds-value="45" data-otp-resend-waiting-label-value="<%= t("auth.resend_waiting") %>">
+    <p class="text-[14px] leading-[1.5] text-ink-700"><%= t("auth.did_not_receive") %></p>
+    <%= button_to send_otp_path,
+        method: :post,
+        params: { email: email, redirect_to: local_assigns[:redirect_to] },
+        form: { data: { turbo: true } },
+        class: "h-11 cursor-pointer rounded-lg px-4 text-[15px] font-semibold text-primary transition-colors hover:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary disabled:cursor-not-allowed disabled:text-ink-500",
+        data: { otp_resend_target: "button", turbo_submits_with: t("auth.resending_code") } do %>
+      <span data-otp-resend-target="label"><%= t("auth.resend_code") %></span>
+    <% end %>
+    <%= link_to t("auth.change_email"), new_user_session_path(redirect_to: local_assigns[:redirect_to]), data: { turbo: false }, class: "rounded-lg text-[15px] font-semibold text-primary underline hover:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary" %>
   </div>
+
+  <p class="mt-auto text-center text-[13px] leading-[1.5] text-ink-500"><%= t("auth.panel_footer") %></p>
 <% end %>

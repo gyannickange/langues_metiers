@@ -59,6 +59,7 @@ Rails.application.routes.draw do
       get  :results
       get  :pdf_status
       get  :download_pdf
+      post :feedback
     end
   end
 
@@ -78,6 +79,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root to: "dashboard#index"
+    get "dashboard/export", to: "dashboard#export", as: :dashboard_export
     resources :users, only: [ :index, :show, :update ]
     resources :careers
     resources :user_skills, only: [ :create, :destroy ]

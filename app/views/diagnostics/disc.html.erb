@@ -1,21 +1,19 @@
 <%# app/views/diagnostics/disc.html.erb %>
-<div class="max-w-2xl mx-auto px-4 py-8">
-  <div class="mb-8">
-    <p class="text-xs font-bold uppercase text-[var(--color-primary)] mb-2">Étape 2 sur 4</p>
-    <h1 class="text-2xl font-bold text-slate-800">Comment travaillez-vous ?</h1>
-    <p class="text-slate-500 mt-1">Évaluez chaque affirmation de 1 (pas du tout moi) à 5 (tout à fait moi).</p>
+<%= render "step_header", step: 2 %>
+<div class="min-h-screen bg-background font-sans leading-[normal] text-foreground">
+  <div class="mx-auto w-full max-w-2xl px-5 pt-6">
+    <header class="mb-5 flex flex-col gap-2">
+      <h1 class="font-display text-[28px] font-bold leading-[1.15] text-secondary"><%= t("diagnostics.disc_step.title") %></h1>
+      <p class="text-[15px] leading-[1.5] text-ink-700"><%= t("diagnostics.disc_step.intro") %></p>
+    </header>
+
+    <%= form_with url: submit_disc_diagnostic_path(@diagnostic), method: :post, data: { turbo: false, **diagnostic_progress_data(@questions.size) } do |f| %>
+      <div class="flex flex-col gap-5">
+        <% @questions.each_with_index do |question, i| %>
+          <%= render "likert_question", name: "answers[#{question.id}]", text: question.text, index: i, current_value: nil %>
+        <% end %>
+      </div>
+      <%= render "step_actions", form: f, label: t("diagnostics.steps.continue"), total: @questions.size, answered: 0 %>
+    <% end %>
   </div>
-
-  <%= form_with url: submit_disc_diagnostic_path(@diagnostic), method: :post, data: { turbo: false } do |f| %>
-    <div class="space-y-4">
-      <% @questions.each_with_index do |question, i| %>
-        <%= render "likert_question", name: "answers[#{question.id}]", text: question.text, index: i, current_value: nil %>
-      <% end %>
-    </div>
-
-    <div class="mt-8">
-      <%= f.submit "Continuer →",
-            class: "diagnostic-action w-full min-h-12 py-4 bg-[var(--color-primary)] text-secondary-900 font-bold rounded-xl hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-700 focus-visible:ring-offset-2 transition-colors cursor-pointer" %>
-    </div>
-  <% end %>
 </div>

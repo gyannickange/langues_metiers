@@ -1,78 +1,52 @@
-<section class="min-h-screen flex items-center justify-center bg-[#fbfbfb] text-secondary font-sans relative overflow-hidden">
-  
-  <!-- Subtle decorative elements -->
-  <div class="absolute inset-0 overflow-hidden pointer-events-none">
-    <div class="absolute -left-16 top-32 w-48 h-48 bg-primary rounded-full opacity-60 mix-blend-multiply blur-3xl"></div>
-    <div class="absolute right-1/4 bottom-10 w-64 h-64 bg-secondary-300 rounded-full opacity-20 mix-blend-multiply blur-3xl"></div>
-  </div>
+<% content_for :title, t("auth.login") %>
 
-  <div class="w-full max-w-lg px-6 relative z-10 animate-fade-in-up">
+<section class="min-h-screen bg-background font-sans leading-[normal] text-foreground">
+  <div class="mx-auto flex min-h-screen w-full max-w-[440px] flex-col px-5 py-6">
+    <%= turbo_frame_tag "auth_flow", class: "flex flex-1 flex-col gap-6" do %>
+      <%= link_to root_path, class: "self-start rounded-lg font-display text-[22px] font-bold text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2", aria: { label: t("auth.back_home") } do %>
+        Insertrix<span class="text-primary">.</span>
+      <% end %>
 
-    <!-- The Auth Card -->
-    <div class="bg-white/80 backdrop-blur-xl border border-gray-100 rounded-3xl p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-      
-      <!-- Headers -->
-      <div class="text-center mb-10">
-        <!-- Back / Home Nuanced Link -->
-        <div class="mb-6 flex justify-center">
-          <%= link_to root_path, class: "group flex items-center justify-center space-x-2 text-secondary" do %>
-            <span class="text-3xl font-extrabold tracking-tight">
-              Insertrix<span class="text-primary">.</span>
-            </span>
-          <% end %>
-        </div>
-        <p class="text-gray-500 font-light"><%= t('auth.login_subtitle') %></p>
+      <header class="flex flex-col gap-2.5">
+        <span class="self-start rounded-full bg-highlight-100 px-2.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-secondary"><%= t("auth.passwordless_label") %></span>
+        <h1 class="font-display text-[30px] font-bold leading-[1.15] text-secondary"><%= t("auth.login_title") %></h1>
+        <p class="text-[15px] leading-[1.55] text-ink-700"><%= t("auth.login_subtitle") %></p>
+      </header>
+
+      <%= button_to user_google_oauth2_omniauth_authorize_path(redirect_to: params[:redirect_to]),
+          data: { turbo: false },
+          form: { class: "flex" },
+          class: "flex h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border-[1.5px] border-secondary-200 bg-white text-[16px] font-semibold text-foreground transition-colors hover:border-secondary-600 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1" do %>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        <span><%= t("auth.google_login") %></span>
+      <% end %>
+
+      <div class="flex items-center gap-3 text-[13px] text-ink-500">
+        <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+        <%= t("auth.or_divider") %>
+        <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
       </div>
 
-      <!-- Turbo Frame for seamless Email -> OTP transition -->
-      <%= turbo_frame_tag "auth_flow" do %>
-        <!-- OAuth Providers -->
-        <div class="space-y-4">
-          <%= button_to user_google_oauth2_omniauth_authorize_path(redirect_to: params[:redirect_to]), data: { turbo: false }, class: "w-full flex items-center justify-center space-x-3 py-3.5 px-4 bg-white border border-gray-200 rounded-full hover:bg-gray-50 hover:border-gray-300 transition-all duration-300 shadow-sm text-secondary font-medium group" do %>
-            <svg class="h-5 w-5 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/><path d="M1 1h22v22H1z" fill="none"/></svg>
-            <span><%= t('auth.google_login') %></span>
-          <% end %>
-
-        </div>
-
-        <!-- Divider -->
-          <div class="my-8 flex items-center justify-center space-x-4">
-            <span class="h-px bg-gray-200 flex-1"></span>
-            <span class="text-sm font-medium text-gray-400 tracking-wider"><%= t('auth.or_divider') %></span>
-
-            <span class="h-px bg-gray-200 flex-1"></span>
-          </div>
-
-        <!-- Step 1: Email Input Form -->
-        <%= form_with url: send_otp_path, method: :post, data: { turbo: true }, class: "space-y-6" do |f| %>
-            
-            <%= f.hidden_field :redirect_to, value: params[:redirect_to] %>
-
-            <div class="space-y-2">
-              <%= f.label :email, t('auth.email_label'), class: "block text-sm font-semibold text-secondary" %>
-
-              <div class="relative">
-                <%= f.email_field :email, 
-                    placeholder: t('auth.email_placeholder'),
-
-                    required: true,
-                    autocomplete: "email",
-                    class: "w-full bg-gray-50 border border-gray-200 text-secondary placeholder-gray-400 rounded-xl px-4 py-4 focus:ring-2 focus:ring-primary focus:bg-white transition-all duration-300 shadow-inner" %>
-              </div>
-            </div>
-
-            <%= f.submit t('auth.email_submit'), class: "w-full flex justify-center items-center py-4 px-4 border-transparent rounded-full shadow-lg text-[1.1rem] font-bold text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all transform hover:-translate-y-0.5 cursor-pointer" %>
-
-            
-        <% end %>
+      <%= form_with url: send_otp_path, method: :post, data: { turbo: true }, class: "flex flex-col gap-2", aria: { label: t("auth.email_form_label") } do |f| %>
+        <%= f.hidden_field :redirect_to, value: params[:redirect_to] %>
+        <%= f.label :email, t("auth.email_label"), class: "text-[15px] font-semibold text-secondary" %>
+        <%= f.email_field :email,
+            placeholder: t("auth.email_placeholder"),
+            required: true,
+            autocomplete: "email",
+            aria: { describedby: "email-hint" },
+            class: "h-[52px] w-full rounded-xl border-[1.5px] border-secondary-200 bg-white px-3.5 text-[16px] text-foreground placeholder:text-ink-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary" %>
+        <span id="email-hint" class="text-[13px] leading-[1.45] text-ink-500"><%= t("auth.email_hint") %></span>
+        <%= f.submit t("auth.email_submit"),
+            data: { turbo_submits_with: t("auth.sending_code") },
+            class: "mt-2 h-[54px] w-full cursor-pointer rounded-xl bg-primary text-[17px] font-semibold text-primary-foreground transition-colors hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70" %>
       <% end %>
-    </div>
-    
-    <!-- Footer Context -->
-    <p class="mt-8 text-center text-xs text-gray-400">
-      <%= t('auth.legal_text', terms: link_to(t('auth.terms'), "#", class: "underline hover:text-primary transition-colors"), privacy: link_to(t('auth.privacy'), "#", class: "underline hover:text-primary transition-colors")).html_safe %>
-    </p>
 
-
+      <p class="mt-auto text-center text-[13px] leading-[1.5] text-ink-500">
+        <%= t("auth.legal_text",
+              terms: link_to(t("auth.terms"), terms_path, class: "text-primary underline hover:text-primary-600", data: { turbo_frame: "_top" }),
+              privacy: link_to(t("auth.privacy"), privacy_path, class: "text-primary underline hover:text-primary-600", data: { turbo_frame: "_top" })).html_safe %>
+      </p>
+    <% end %>
   </div>
 </section>

@@ -1,4 +1,5 @@
-<% content_for :page_title, "Utilisateur" %>
+<% scope = "admin.users.show" %>
+<% content_for :page_title, t("#{scope}.page_title") %>
 
 <%= render "shared/page_header",
     title: [@user.first_name, @user.last_name].select(&:present?).join(" ").presence || @user.email,
@@ -6,56 +7,54 @@
     action_text: nil,
     action_url: nil %>
 
-<div class="space-y-6 max-w-4xl">
+<div class="flex max-w-4xl flex-col gap-6">
 
-  <%# Role — inline edit form %>
-  <div class="glass-card rounded-2xl p-6 shadow-premium animate-premium-in">
-    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
-      <div class="p-2 bg-[var(--color-primary)]/10 text-[var(--color-primary)] rounded-lg">
-        <%= lucide_icon "shield", class: "h-5 w-5" %>
-      </div>
-      <h3 class="text-lg font-display text-slate-800">Rôle</h3>
-    </div>
+  <%# Role — inline edit form, hidden on the admin's own profile (UserPolicy#update?) %>
+  <% if policy([:admin, @user]).update? %>
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6">
+    <h2 class="flex items-center gap-2.5 font-display text-[20px] font-bold text-secondary">
+      <%= lucide_icon "shield", class: "h-5 w-5 text-primary", "aria-hidden": true %>
+      <%= t("#{scope}.role") %>
+    </h2>
 
-    <%= form_with model: [:admin, @user], method: :patch, class: "flex items-end gap-4" do |f| %>
-      <div class="flex-1">
+    <%= form_with model: [:admin, @user], method: :patch, class: "flex flex-wrap items-end gap-3" do |f| %>
+      <div class="min-w-[200px] flex-1">
         <%= render partial: "shared/form_field", locals: {
           form: f,
           field: :role,
-          label: "Rôle",
+          label: t("#{scope}.role"),
           type: "select",
-          options: User.roles.keys.map { |k| [k.humanize, k] }
+          options: User.roles.keys.map { |k| [ t("activerecord.enums.user.role.#{k}"), k ] }
         } %>
       </div>
-      <%= f.submit "Enregistrer", class: "mb-1 px-5 py-2 bg-[var(--color-primary)] text-white rounded-xl text-xs font-bold hover:opacity-90 transition-all cursor-pointer" %>
+      <%= f.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
     <% end %>
-  </div>
+  </section>
+  <% end %>
 
   <%# Profile — read-only %>
   <%= render "shared/show_card",
-      title: "Profil",
+      title: t("#{scope}.profile"),
       icon: :user,
       items: [
-        { label: "Prénom",              value: @user.first_name.presence || "—" },
-        { label: "Nom",                 value: @user.last_name.presence  || "—" },
-        { label: "Ville",               value: @user.city.presence       || "—" },
-        { label: "Pays",                value: @user.country.presence    || "—" },
-        { label: "Diplôme",             value: @user.diploma.presence    || "—" },
-        { label: "Situation",           value: @user.employment_status.presence || "—" },
-        { label: "Inscrit le",          value: l(@user.created_at, format: :short) },
-        { label: "Onboarding",          value: render("shared/badge",
-            label: @user.onboarded? ? "Complet" : "Incomplet",
+        { label: t("#{scope}.first_name"), value: @user.first_name.presence || "—" },
+        { label: t("#{scope}.last_name"), value: @user.last_name.presence  || "—" },
+        { label: t("#{scope}.city"), value: @user.city.presence       || "—" },
+        { label: t("#{scope}.country"), value: @user.country.presence    || "—" },
+        { label: t("#{scope}.diploma"), value: @user.diploma.presence    || "—" },
+        { label: t("#{scope}.employment_status"), value: @user.employment_status.presence || "—" },
+        { label: t("#{scope}.signed_up_at"), value: l(@user.created_at, format: :short) },
+        { label: t("#{scope}.onboarding"), value: render("shared/badge",
+            label: @user.onboarded? ? t("#{scope}.onboarded") : t("#{scope}.not_onboarded"),
             color: @user.onboarded? ? :green : :gray) }
       ] %>
 
   <%# Skills %>
-  <div class="glass-card rounded-2xl p-6 shadow-premium animate-premium-in">
-    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
-      <div class="p-2 bg-[var(--color-primary)]/10 text-[var(--color-primary)] rounded-lg">
-        <%= lucide_icon "award", class: "h-5 w-5" %>
-      </div>
-      <h3 class="text-lg font-display text-slate-800">Compétences</h3>
-    </div>
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6">
+    <h2 class="flex items-center gap-2.5 font-display text-[20px] font-bold text-secondary">
+      <%= lucide_icon "award", class: "h-5 w-5 text-primary", "aria-hidden": true %>
+      <%= t("#{scope}.skills") %>
+    </h2>
     <% if @user.skills.any? %>
       <div class="flex flex-wrap gap-2">
         <% @user.skills.each do |skill| %>
@@ -63,83 +62,79 @@
         <% end %>
       </div>
     <% else %>
-      <p class="text-sm text-slate-400">Aucune compétence enregistrée.</p>
+      <p class="text-[15px] text-ink-500"><%= t("#{scope}.no_skills") %></p>
     <% end %>
-  </div>
+  </section>
 
   <%# Diagnostics %>
-  <div class="glass-card rounded-2xl p-6 shadow-premium animate-premium-in">
-    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
-      <div class="p-2 bg-[var(--color-primary)]/10 text-[var(--color-primary)] rounded-lg">
-        <%= lucide_icon "activity", class: "h-5 w-5" %>
-      </div>
-      <h3 class="text-lg font-display text-slate-800">Diagnostics</h3>
-    </div>
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6">
+    <h2 class="flex items-center gap-2.5 font-display text-[20px] font-bold text-secondary">
+      <%= lucide_icon "activity", class: "h-5 w-5 text-primary", "aria-hidden": true %>
+      <%= t("#{scope}.diagnostics") %>
+    </h2>
     <% if @user.diagnostics.any? %>
-      <table class="w-full text-sm">
+      <div class="relative overflow-x-auto"><table class="w-full min-w-[480px] text-[15px]">
         <thead>
-          <tr class="text-left text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
-            <th class="pb-2">Date</th>
-            <th class="pb-2">Statut</th>
-            <th class="pb-2">Complété le</th>
+          <tr class="border-b border-border text-left text-[13px] tracking-[0.04em] text-ink-500">
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.date") %></th>
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.status") %></th>
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.completed_at") %></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-50">
+        <tbody class="divide-y divide-sand-200">
           <% @user.diagnostics.order(created_at: :desc).each do |diagnostic| %>
-            <tr class="text-slate-700">
-              <td class="py-3"><%= l(diagnostic.created_at, format: :short) %></td>
-              <td class="py-3"><%= diagnostic.status.humanize %></td>
-              <td class="py-3"><%= diagnostic.completed_at ? l(diagnostic.completed_at, format: :short) : "—" %></td>
+            <tr class="text-ink-700">
+              <td class="px-3 py-3 first:pl-0"><%= l(diagnostic.created_at, format: :short) %></td>
+              <td class="px-3 py-3 first:pl-0"><%= admin_diagnostic_status_label(diagnostic.status) %></td>
+              <td class="px-3 py-3 first:pl-0"><%= diagnostic.completed_at ? l(diagnostic.completed_at, format: :short) : "—" %></td>
             </tr>
           <% end %>
         </tbody>
-      </table>
+      </table></div>
     <% else %>
-      <p class="text-sm text-slate-400">Aucun diagnostic.</p>
+      <p class="text-[15px] text-ink-500"><%= t("#{scope}.no_diagnostics") %></p>
     <% end %>
-  </div>
+  </section>
 
   <%# Payments %>
-  <div class="glass-card rounded-2xl p-6 shadow-premium animate-premium-in">
-    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
-      <div class="p-2 bg-[var(--color-primary)]/10 text-[var(--color-primary)] rounded-lg">
-        <%= lucide_icon "credit-card", class: "h-5 w-5" %>
-      </div>
-      <h3 class="text-lg font-display text-slate-800">Paiements</h3>
-    </div>
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6">
+    <h2 class="flex items-center gap-2.5 font-display text-[20px] font-bold text-secondary">
+      <%= lucide_icon "credit-card", class: "h-5 w-5 text-primary", "aria-hidden": true %>
+      <%= t("#{scope}.payments") %>
+    </h2>
     <% if @user.payments.any? %>
-      <table class="w-full text-sm">
+      <div class="relative overflow-x-auto"><table class="w-full min-w-[480px] text-[15px]">
         <thead>
-          <tr class="text-left text-[10px] font-black uppercase text-slate-400 border-b border-slate-100">
-            <th class="pb-2">Date</th>
-            <th class="pb-2">Montant</th>
-            <th class="pb-2">Statut</th>
-            <th class="pb-2">Fournisseur</th>
+          <tr class="border-b border-border text-left text-[13px] tracking-[0.04em] text-ink-500">
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.date") %></th>
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.amount") %></th>
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.status") %></th>
+            <th scope="col" class="px-3 pb-2.5 font-semibold first:pl-0"><%= t("#{scope}.columns.provider") %></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-50">
+        <tbody class="divide-y divide-sand-200">
           <% @user.payments.order(created_at: :desc).each do |payment| %>
-            <tr class="text-slate-700">
-              <td class="py-3"><%= l(payment.created_at, format: :short) %></td>
-              <td class="py-3"><%= payment.amount_cents / 100 %> <%= payment.currency %></td>
-              <td class="py-3"><%= payment.status.humanize %></td>
-              <td class="py-3"><%= payment.provider.humanize %></td>
+            <tr class="text-ink-700">
+              <td class="px-3 py-3 first:pl-0"><%= l(payment.created_at, format: :short) %></td>
+              <td class="px-3 py-3 first:pl-0"><%= payment.amount_cents / 100 %> <%= payment.currency %></td>
+              <td class="px-3 py-3 first:pl-0"><%= t("admin.diagnostics.show.payment_statuses.#{payment.status}") %></td>
+              <td class="px-3 py-3 first:pl-0"><%= t("admin.diagnostics.providers.#{payment.provider}") %></td>
             </tr>
           <% end %>
         </tbody>
-      </table>
+      </table></div>
     <% else %>
-      <p class="text-sm text-slate-400">Aucun paiement.</p>
+      <p class="text-[15px] text-ink-500"><%= t("#{scope}.no_payments") %></p>
     <% end %>
-  </div>
+  </section>
 
   <%# Role change history %>
   <%= render "shared/version_history", versions: @user.versions.reverse_chronological %>
 
   <div>
-    <%= link_to admin_users_path, class: "inline-flex items-center px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200 transition-colors" do %>
-      <%= lucide_icon "arrow-left", class: "w-4 h-4 mr-2" %>
-      Retour à la liste
+    <%= link_to admin_users_path, class: "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-secondary bg-white px-4 text-[15px] font-semibold text-secondary transition-colors hover:bg-secondary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+      <%= lucide_icon "arrow-left", class: "h-4 w-4", "aria-hidden": true %>
+      <%= t("admin.common.back_to_list") %>
     <% end %>
   </div>
 

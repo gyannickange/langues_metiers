@@ -1,9 +1,11 @@
-<%# app/views/mobile_operators/_list.html.erb %>
-<% operators.each do |op| %>
-  <label class="diagnostic-choice group relative flex items-center gap-4 min-h-11 p-4 border border-secondary-300 rounded-xl cursor-pointer hover:bg-white/10 transition-colors">
-    <div class="relative flex items-center justify-center">
-      <input type="radio" name="operator_code" value="<%= op.code %>" required class="peer appearance-none w-5 h-5 border-2 border-secondary-200 rounded-full checked:border-primary checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary transition-colors cursor-pointer">
-    </div>
-    <span class="text-sm font-bold text-secondary-100 group-hover:text-white transition-colors"><%= op.name %></span>
+<%# locals: (operators:) %>
+<% operators.each_with_index do |operator, index| %>
+  <label class="flex h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border-[1.5px] border-secondary-200 bg-white px-4 text-[16px] font-medium text-foreground transition-colors has-[:checked]:border-2 has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
+    <span><%= operator.name %></span>
+    <input type="radio" name="operator_code" value="<%= operator.code %>" required <%= "checked" if index.zero? %>
+           class="h-[18px] w-[18px] shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-secondary-400 checked:border-[6px] checked:border-primary focus:outline-none">
   </label>
+<% end %>
+<% if operators.empty? %>
+  <p class="text-[14px] text-ink-500"><%= t("diagnostics.pay.no_operator") %></p>
 <% end %>

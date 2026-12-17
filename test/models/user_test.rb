@@ -77,4 +77,16 @@ class UserTest < ActiveSupport::TestCase
       user.update!(first_name: "Updated")
     end
   end
+
+  test "priority accepts a known value and gives its label" do
+    user = User.new(email: "prio#{SecureRandom.hex(3)}@test.com", password: "password123", priority: "international")
+    assert user.valid?
+    assert_equal "Travailler à l'international", user.priority_label
+  end
+
+  test "priority rejects an unknown value" do
+    user = User.new(email: "prio#{SecureRandom.hex(3)}@test.com", password: "password123", priority: "autre")
+    assert_not user.valid?
+    assert user.errors[:priority].any?
+  end
 end

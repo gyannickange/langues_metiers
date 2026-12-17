@@ -12,11 +12,11 @@
     data         - forwarded to the underlying field helper (Stimulus targets/actions)
     collection, value_method, text_method, layout ("inline" default | "grid") - checkbox_collection
 %>
-<% base_input_classes = "mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-gabon-blue focus:border-gabon-blue sm:text-sm" %>
+<% base_input_classes = "block min-h-11 w-full rounded-[10px] border-[1.5px] border-secondary-200 bg-white px-3 py-2 text-[15px] text-foreground placeholder:text-ink-500 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary" %>
 <% input_classes = [ base_input_classes, local_assigns[:extra_classes] ].compact.join(" ") %>
-<% label_classes = "text-[10px] font-black text-slate-400" %>
+<% label_classes = "text-[14px] font-semibold text-secondary" %>
 <% field_label = local_assigns[:label] || field.to_s.humanize %>
-<div class="space-y-1">
+<div class="flex flex-col gap-1.5">
   <% case local_assigns[:type]
      when "text_area" %>
     <%= form.label field, field_label, class: label_classes %>
@@ -39,26 +39,26 @@
     <%= form.label field, field_label, class: label_classes %>
     <%= form.number_field field, class: input_classes, placeholder: local_assigns[:placeholder], min: local_assigns[:min], data: local_assigns[:data] %>
   <% when "checkbox" %>
-    <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-xl">
-      <%= form.check_box field, class: "w-5 h-5 rounded-lg border-slate-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/20 cursor-pointer", data: local_assigns[:data] %>
-      <%= form.label field, field_label, class: "text-sm font-bold text-slate-700 cursor-pointer" %>
+    <div class="flex items-center gap-3 rounded-[10px] border border-border bg-sand-50 p-4">
+      <%= form.check_box field, class: "h-5 w-5 cursor-pointer rounded border-secondary-200 text-secondary focus:ring-primary", data: local_assigns[:data] %>
+      <%= form.label field, field_label, class: "cursor-pointer text-[15px] font-semibold text-foreground" %>
     </div>
   <% when "radio" %>
     <%= form.label field, field_label, class: label_classes %>
     <div class="flex flex-wrap gap-4">
       <% (local_assigns[:options] || []).each do |opt_label, opt_value| %>
-        <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-          <%= form.radio_button field, opt_value, class: "rounded-full border-slate-300 text-[var(--color-primary)] focus:ring-[var(--color-primary)]/20" %>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 text-[15px] text-foreground">
+          <%= form.radio_button field, opt_value, class: "border-secondary-200 text-secondary focus:ring-primary" %>
           <%= opt_label %>
         </label>
       <% end %>
     </div>
   <% when "checkbox_collection" %>
     <%= form.label field, field_label, class: label_classes %>
-    <div class="<%= local_assigns[:layout] == "grid" ? "grid grid-cols-2 gap-2" : "flex flex-wrap gap-4" %>">
+    <div class="<%= local_assigns[:layout] == "grid" ? "grid grid-cols-1 gap-x-4 sm:grid-cols-2" : "flex flex-wrap gap-x-4" %>">
       <%= form.collection_check_boxes field, local_assigns[:collection], local_assigns[:value_method], local_assigns[:text_method] do |b| %>
-        <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
-          <%= b.check_box(class: "rounded border-slate-300 text-[var(--color-primary)]") %>
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 text-[15px] text-foreground">
+          <%= b.check_box(class: "rounded border-secondary-200 text-secondary focus:ring-primary") %>
           <%= b.text %>
         </label>
       <% end %>
@@ -68,6 +68,6 @@
     <%= form.text_field field, class: input_classes, type: local_assigns[:type] || "text", placeholder: local_assigns[:placeholder], data: local_assigns[:data] %>
   <% end %>
   <% if form.object&.errors&.[](field)&.any? %>
-    <p class="mt-1 text-sm text-red-600"><%= form.object&.errors&.[](field)&.first %></p>
+    <p class="text-[14px] text-destructive"><%= form.object&.errors&.[](field)&.first %></p>
   <% end %>
 </div>

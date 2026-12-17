@@ -1,0 +1,20 @@
+<%# Locals: step (Integer, 1 to 4). Sticky header shared by the four questionnaire steps. %>
+<% step_keys = %w[interest disc skills validation] %>
+<header class="sticky top-0 z-20 border-b border-border bg-white">
+  <div class="mx-auto flex w-full max-w-2xl flex-col gap-3.5 px-5 pb-4 pt-5">
+    <div class="flex items-center justify-between">
+      <%= link_to root_path, class: "rounded-lg font-display text-[20px] font-bold text-secondary focus:outline-none focus:ring-2 focus:ring-primary", aria: { label: t("diagnostics.steps.home_label") } do %>
+        Insertrix<span class="text-primary">.</span>
+      <% end %>
+      <span class="text-[14px] font-semibold text-ink-500"><%= t("diagnostics.steps.counter", step: step, total: step_keys.size) %></span>
+    </div>
+    <ol class="grid grid-cols-4 gap-1.5" aria-label="<%= t("diagnostics.steps.label") %>">
+      <% step_keys.each_with_index do |key, index| %>
+        <li class="flex flex-col gap-2" <%= 'aria-current="step"'.html_safe if index + 1 == step %>>
+          <span class="h-1.5 rounded-[3px] <%= index + 1 <= step ? "bg-primary" : "bg-border" %>" aria-hidden="true"></span>
+          <span class="truncate text-[12px] <%= index + 1 == step ? "font-semibold text-secondary" : "text-ink-500" %> <%= { 0 => "text-left", 3 => "text-right" }.fetch(index, "text-center") %>"><%= t("diagnostics.steps.names.#{key}") %></span>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+</header>

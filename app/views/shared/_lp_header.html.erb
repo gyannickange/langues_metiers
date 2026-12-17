@@ -1,36 +1,21 @@
-<section class="relative min-h-[100svh] overflow-hidden bg-[#fbfbfb] font-sans text-secondary">
-  <div class="pointer-events-none absolute inset-0 overflow-hidden">
-    <div class="absolute -left-16 top-32 h-32 w-32 rounded-full bg-primary opacity-25"></div>
-  </div>
+<div class="bg-background font-sans leading-[normal] text-foreground">
+  <%= render "shared/lp_navigation", home_anchors: true %>
 
-  <div class="relative z-10">
-    <%= render "shared/lp_navigation", home_anchors: true %>
-
-    <main class="container mx-auto px-4 pb-10 sm:px-6 sm:pb-12 lg:pb-0">
-      <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-        <div data-home-motion-target="hero" class="mt-8 max-w-3xl sm:mt-12 lg:mt-0 xl:pr-12">
-          <h1 class="mb-6 max-w-2xl text-balance text-4xl font-extrabold leading-[1.1] tracking-tight text-secondary sm:text-5xl lg:mb-8">
-            <%= t("home.hero.title_part1") %>
-            <span class="relative mt-2 inline-block px-2 py-1 sm:px-4 sm:py-2">
-              <span class="absolute inset-0 rounded-lg bg-primary/20 text-secondary"></span>
-              <span class="relative z-10 text-secondary"><%= t("home.hero.title_part2") %></span>
-            </span>
-            <br><%= t("home.hero.title_part3") %>
-          </h1>
-
-          <p class="mb-8 max-w-xl text-pretty text-lg leading-relaxed text-gray-600 lg:mb-10 lg:text-xl">
-            <%= t("home.hero.description") %>
-          </p>
-
-          <%= link_to (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "lp-action-primary min-h-12 w-full text-base sm:w-auto sm:px-8 sm:text-lg" do %>
-            <%= t("home.hero.cta") %>
-          <% end %>
-        </div>
-
-        <div data-home-motion-target="hero" class="relative mt-6 flex h-[360px] w-full justify-center sm:mt-10 sm:h-[500px] lg:mt-0 lg:h-[868px] lg:justify-end xl:-mr-20">
-          <%= image_tag "hero-sideimg.webp", alt: "Jeune diplômée construisant sa trajectoire professionnelle", fetchpriority: "high", class: "relative z-10 h-full object-contain object-left lg:w-full lg:object-cover lg:object-center" %>
-        </div>
+  <section class="mx-auto flex max-w-[1264px] flex-col gap-10 px-5 pb-16 pt-6 sm:px-8 sm:pt-8 lg:flex-row lg:items-center lg:gap-14 lg:pb-20">
+    <div data-home-motion-target="hero" class="flex min-w-0 flex-1 flex-col gap-7 lg:flex-[1_1_480px]">
+      <span class="self-start rounded-full bg-highlight-100 px-3.5 py-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary"><%= t("home.hero.badge") %></span>
+      <h1 class="m-0 text-[40px] font-bold leading-[1.05] tracking-[-0.02em] text-secondary sm:text-[52px] lg:text-[60px]">
+        <%= t("home.hero.title_part1") %> <span class="text-primary"><%= t("home.hero.title_part2") %></span> <%= t("home.hero.title_part3") %>
+      </h1>
+      <p class="m-0 max-w-[540px] text-[17px] leading-[1.6] text-ink-700 sm:text-[19px]"><%= t("home.hero.description") %></p>
+      <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+        <%= link_to t("home.hero.cta"), (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "lp-action-primary w-full px-7 py-[18px] text-[17px] no-underline sm:w-auto" %>
+        <a href="#process" class="inline-flex min-h-11 items-center justify-center px-2 text-[16px] font-semibold text-secondary no-underline hover:text-primary"><%= t("home.hero.how_link") %></a>
       </div>
-    </main>
-  </div>
-</section>
+    </div>
+
+    <div data-home-motion-target="hero" class="mx-auto w-full min-w-0 max-w-[480px] lg:flex-[1_1_400px]">
+      <%= image_tag "hero-sideimg.webp", alt: t("home.hero.image_alt"), fetchpriority: "high", width: 1024, height: 1536, class: "block aspect-[2/3] w-full object-cover" %>
+    </div>
+  </section>
+</div>

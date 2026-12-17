@@ -96,6 +96,7 @@ GEM
       bigdecimal
       rexml
     crass (1.0.6)
+    csv (3.2.8)
     date (3.4.1)
     debug (1.11.0)
       irb (~> 1.10)
@@ -477,6 +478,7 @@ PLATFORMS
 DEPENDENCIES
   bootsnap
   brakeman
+  csv
   debug
   devise
   dotenv-rails (~> 3.2)

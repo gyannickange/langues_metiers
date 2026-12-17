@@ -1,7 +1,7 @@
-<div class="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm max-w-3xl mx-auto">
+<div class="max-w-2xl rounded-[18px] border border-border bg-white p-5 md:p-7">
   <%= form_with model: [:admin, assessment], class: "space-y-6" do |f| %>
     <% if assessment.errors.any? %>
-      <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm mb-6">
+      <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
         <ul class="list-disc pl-5">
           <% assessment.errors.full_messages.each do |msg| %>
             <li><%= msg %></li>
@@ -10,15 +10,15 @@
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :title, label: "Titre de l'évaluation", type: "text" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :title, label: t("admin.assessments.form.title"), type: "text" } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :description, label: "Description (optionnelle)", type: "text_area", rows: 4 } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :description, label: t("admin.assessments.form.description"), type: "text_area", rows: 4 } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: "Définir comme évaluation active (désactivera les autres)", type: "checkbox" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: t("admin.assessments.form.active"), type: "checkbox" } %>
 
-    <div class="pt-6 border-t border-slate-100 flex justify-end gap-4">
-      <%= link_to "Annuler", admin_assessments_path, class: "px-6 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-50 transition-colors" %>
-      <%= f.submit "Enregistrer", class: "btn-primary hover:scale-[1.02] active:scale-95 transition-all shadow-md" %>
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <%= link_to t("admin.common.cancel"), admin_assessments_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= f.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
     </div>
   <% end %>
 </div>

@@ -4,6 +4,7 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
   before_action :set_question, only: [ :update, :destroy, :history ]
 
   def index
+    authorize_admin DiagnosticQuestion
     @kind_filter = params[:kind].presence || "all"
     @questions = load_questions
     scoped_questions = @kind_filter == "all" ? @assessment.diagnostic_questions : @assessment.diagnostic_questions.where(kind: @kind_filter)
@@ -13,6 +14,7 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
   def create
     @kind_filter = params[:kind].presence || "all"
     @question = @assessment.diagnostic_questions.build(question_params)
+    authorize_admin @question
     @question.position = next_position_for(@question.kind)
 
     if @question.save
@@ -20,7 +22,7 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
         render turbo_stream: turbo_stream.replace("questions_tbody", partial: "questions_table_body",
           locals: { assessment: @assessment, questions: load_questions, kind_filter: @kind_filter })
       else
-        redirect_to redirect_path, notice: "Question créée."
+        redirect_to redirect_path, notice: t("flash.question_created")
       end
     elsif inline_edit_request?
       render turbo_stream: turbo_stream.replace(helpers.dom_id(@question), partial: "question_form_row",
@@ -45,7 +47,7 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
         render turbo_stream: turbo_stream.replace(@question, partial: "question_row",
           locals: { q: @question, assessment: @assessment, kind_filter: @kind_filter, sortable_enabled: sortable_enabled })
       else
-        redirect_to redirect_path, notice: "Question mise à jour.", status: :see_other
+        redirect_to redirect_path, notice: t("flash.question_updated"), status: :see_other
       end
     elsif inline_edit_request? && full_row_edit
       render turbo_stream: turbo_stream.replace("#{helpers.dom_id(@question)}_edit", partial: "question_form_row",
@@ -63,7 +65,7 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
 
   def destroy
     @question.destroy
-    redirect_to redirect_path, notice: "Question supprimée.", status: :see_other
+    redirect_to redirect_path, notice: t("flash.question_deleted"), status: :see_other
   end
 
   def history
@@ -71,6 +73,7 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
   end
 
   def reorder
+    authorize_admin DiagnosticQuestion
     kind = params[:kind].presence
     ids  = Array(params[:ordered_ids]).reject(&:blank?)
     return head :unprocessable_content if kind.blank?
@@ -94,13 +97,15 @@ class Admin::DiagnosticQuestionsController < Admin::BaseController
 
   def set_question
     @question = @assessment.diagnostic_questions.find(params[:id])
+    authorize_admin @question
   end
 
   def load_questions
+    questions = admin_scope(@assessment.diagnostic_questions)
     if @kind_filter == "all"
-      @assessment.diagnostic_questions.order(Arel.sql("array_position(ARRAY['interest','disc','skill'], kind)"), :position)
+      questions.order(Arel.sql("array_position(ARRAY['interest','disc','skill'], kind)"), :position)
     else
-      @assessment.diagnostic_questions.where(kind: @kind_filter).ordered
+      questions.where(kind: @kind_filter).ordered
     end
   end
 

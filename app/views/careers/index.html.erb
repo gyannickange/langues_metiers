@@ -1,75 +1,67 @@
-<% content_for :title, "Insertrix - Métiers" %>
+<% content_for :title, t("careers_page.title") %>
+<% diagnostic_entry_path = user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path) %>
+<% field_names = @fields.to_h { |field| [ field.slug, field.name ] } %>
+<% disc_classes = { "D" => "bg-disc-d", "I" => "bg-disc-i", "S" => "bg-disc-s", "C" => "bg-disc-c" } %>
+<% pill_class = "inline-flex min-h-11 items-center rounded-full border-[1.5px] px-4 text-[15px] font-semibold no-underline transition-colors duration-150" %>
 
+<%# Layout, colours and sizes follow the "Métiers" artboard of the Claude Design mockup. %>
 <% content_for :header do %>
-  <section class="relative overflow-hidden bg-[#fbfbfb] font-sans text-secondary">
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div class="absolute -left-16 top-32 h-32 w-32 rounded-full bg-primary opacity-25"></div>
-    </div>
-
-    <div class="relative z-10">
-      <%= render "shared/lp_navigation" %>
-
-      <div class="container mx-auto px-4 pb-12 sm:px-6 md:pb-16 lg:pb-20">
-        <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-          <div data-home-motion-target="hero" class="max-w-2xl py-8 lg:py-16">
-            <h1 class="mb-6 text-balance text-4xl font-extrabold leading-[1.1] tracking-tight text-secondary sm:text-5xl">
-              Explorez les métiers qui
-              <span class="relative mt-2 inline-block px-2 py-1 sm:px-4 sm:py-2">
-                <span class="absolute inset-0 rounded-lg bg-primary/20"></span>
-                <span class="relative z-10">valorisent votre profil</span>
-              </span>
-            </h1>
-
-            <p class="mb-8 max-w-xl text-pretty text-lg leading-relaxed text-gray-600 lg:text-xl">
-              Découvrez 20 métiers d'avenir dans les secteurs stratégiques, conçus pour valoriser les compétences des sciences humaines, lettres et langues.
-            </p>
-
-            <%= link_to (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "lp-action-primary min-h-12 w-full text-base sm:w-auto sm:px-8 sm:text-lg" do %>
-              Faire mon diagnostic
-            <% end %>
-          </div>
-
-          <div data-home-motion-target="hero" class="relative h-[320px] overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 sm:h-[420px] lg:h-[520px]">
-            <%= image_tag "cinematic_career_hero.png", alt: "Professionnels explorant leurs perspectives de carrière", fetchpriority: "high", class: "h-full w-full object-cover object-center" %>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="bg-background font-sans leading-[normal] text-foreground">
+    <%= render "shared/lp_navigation" %>
+  </div>
 <% end %>
 
-<section id="careers" class="relative overflow-hidden bg-gray-50 py-16 md:py-24">
-  <div class="container relative z-10 mx-auto px-4 sm:px-6">
-    <div class="mb-10 text-center md:mb-16">
-      <h2 class="lp-section-title mb-4">Des trajectoires adaptées à vos forces</h2>
-      <p class="lp-section-copy mx-auto max-w-2xl text-lg">
-        Explorez les secteurs où vos compétences peuvent devenir un avantage concret.
-      </p>
+<section id="careers" class="bg-background leading-[normal] text-foreground">
+  <div class="mx-auto flex max-w-[1264px] flex-col gap-8 px-5 pb-16 pt-10 sm:px-8 md:pb-24">
+    <div class="flex max-w-[760px] flex-col gap-3">
+      <h1 class="m-0 text-[32px] leading-[1.1] text-secondary md:text-[44px]"><%= t("careers_page.heading") %></h1>
+      <p class="m-0 text-[17px] leading-[1.6] text-ink-700"><%= t("careers_page.intro") %></p>
     </div>
 
-    <div data-home-motion-target="group" class="is-visible grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-8 lg:grid-cols-3 lg:gap-10">
-      <% @careers.each_with_index do |career, index| %>
-        <%= render "shared/career_card", career: career, index: index, heading_tag: :h2 %>
-      <% end %>
-    </div>
-  </div>
-</section>
+    <% if @fields.any? %>
+      <nav aria-label="<%= t("careers_page.filter_label") %>" class="flex flex-wrap gap-2">
+        <% ([ [ t("careers_page.all_fields"), nil ] ] + @fields.map { |field| [ field.name, field.slug ] }).each do |name, slug| %>
+          <% active = @field&.slug == slug %>
+          <%= link_to name, careers_path(field: slug),
+                class: "#{pill_class} #{active ? "border-secondary bg-secondary text-white" : "border-secondary-200 bg-white text-secondary hover:border-secondary"}",
+                aria: { current: (active ? "page" : nil) } %>
+        <% end %>
+      </nav>
+    <% end %>
 
-<section class="bg-white py-16 md:py-24">
-  <div class="container mx-auto px-4 sm:px-6">
-    <div class="rounded-3xl bg-secondary p-6 text-white sm:p-12 lg:p-20">
-      <div class="mx-auto max-w-3xl text-center">
-        <h2 class="mb-6 text-balance text-3xl font-bold leading-tight md:text-5xl">
-          Prêt à découvrir votre voie stratégique ?
-        </h2>
-        <p class="mx-auto mb-10 max-w-2xl text-pretty text-lg leading-relaxed text-white/75 md:text-xl">
-          Passez notre diagnostic pour croiser vos intérêts, vos compétences et les réalités du marché de l'emploi.
-        </p>
-
-        <%= link_to (user_signed_in? ? new_diagnostic_path : new_user_session_path(redirect_to: new_diagnostic_path)), class: "lp-action-primary min-h-12 w-full px-6 py-4 text-base sm:w-auto sm:px-10 sm:text-lg" do %>
-          Démarrer mon diagnostic
+    <% if @careers.any? %>
+      <div data-home-motion-target="group" class="is-visible grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <% @careers.each_with_index do |career, index| %>
+          <article data-career-card data-motion-item style="--motion-index: <%= index %>" class="flex flex-col gap-3.5 rounded-[20px] border border-border bg-white p-6">
+            <% if (field_name = field_names[career.academic_field_slug]) %>
+              <span class="self-start rounded-full bg-secondary-100 px-2.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-secondary-600"><%= field_name %></span>
+            <% end %>
+            <h2 class="m-0 text-[22px] leading-[1.25] text-secondary"><%= career.title %></h2>
+            <% disc_types = Array(career.disc_types) & disc_classes.keys %>
+            <% if disc_types.any? %>
+              <div class="mt-auto flex items-center gap-2">
+                <span class="text-[13px] text-ink-500"><%= t("careers_page.disc_label") %></span>
+                <% disc_types.each do |type| %>
+                  <% name = Diagnostics::Vocabulary::DISC_TYPES.fetch(type) %>
+                  <span title="<%= name %>" class="inline-flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold text-white <%= disc_classes.fetch(type) %>">
+                    <span aria-hidden="true"><%= type %></span><span class="sr-only"><%= name %></span>
+                  </span>
+                <% end %>
+              </div>
+            <% end %>
+          </article>
         <% end %>
       </div>
+    <% else %>
+      <p class="m-0 text-[15px] text-ink-500"><%= t("careers_page.empty") %></p>
+    <% end %>
+
+    <div class="flex flex-col gap-6 rounded-3xl bg-secondary p-7 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex min-w-0 flex-col gap-2 lg:flex-[1_1_420px]">
+        <h2 class="m-0 text-[24px] text-white md:text-[28px]"><%= t("careers_page.cta_title") %></h2>
+        <p class="m-0 text-[16px] text-secondary-200"><%= t("careers_page.cta_text") %></p>
+      </div>
+      <%= link_to t("careers_page.cta"), diagnostic_entry_path, class: "lp-action-highlight w-full px-6 py-4 no-underline sm:w-auto" %>
     </div>
   </div>
 </section>

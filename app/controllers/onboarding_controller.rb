@@ -7,14 +7,14 @@ class OnboardingController < ApplicationController
   def show
     # If the user is an admin or already onboarded, send them to the root path
     if current_user.onboarded?
-      redirect_to root_path, notice: "Vous êtes déjà enregistré."
+      redirect_to root_path, notice: t("flash.onboarding_done")
     end
   end
 
   def update
     if current_user.update(onboarding_params)
       # You can redirect to whatever path makes sense here, e.g. the diagnostics page
-      redirect_to new_diagnostic_path, notice: "Profil complété avec succès !"
+      redirect_to new_diagnostic_path, notice: t("flash.onboarding_completed")
     else
       render :show, status: :unprocessable_entity
     end
@@ -29,7 +29,8 @@ class OnboardingController < ApplicationController
       :city,
       :country,
       :diploma,
-      :employment_status
+      :employment_status,
+      :priority
     )
   end
 end

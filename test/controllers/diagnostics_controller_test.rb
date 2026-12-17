@@ -1,4 +1,5 @@
 require "test_helper"
+require "minitest/mock"
 
 class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
   def setup
@@ -43,8 +44,8 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     d = Diagnostic.create!(user: @user, status: :in_progress, assessment: @assessment)
     get interest_diagnostic_path(d)
     assert_response :success
-    assert_includes response.body, "Pas du tout moi"
-    assert_includes response.body, "Tout à fait moi"
+    assert_includes response.body, "Je n&#39;aimerais pas du tout"
+    assert_includes response.body, "J&#39;aimerais beaucoup"
   end
 
   test "GET disc renders for diagnostic with interest answers" do
@@ -66,18 +67,58 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".peer-focus-visible\\:ring-2", count: 5
   end
 
-  test "GET validation renders a Likert question per affirmation for each retained career" do
+  test "GET validation shows shuffled affirmations without any career title" do
     sign_in @user
-    d, c1, c2 = diagnostic_with_retained_careers
+    c1 = Career.create!(title: "Traducteur #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", affirmations: %w[A1 A2])
+    c2 = Career.create!(title: "Guide #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", affirmations: %w[B1 B2])
 
-    get validation_diagnostic_path(d)
+    get validation_diagnostic_path(diagnostic_with_finalists(c1, c2))
 
     assert_response :success
-    assert_select "fieldset", count: 2
+    assert_select "h1", text: "Ces affirmations vous ressemblent-elles\u00A0?"
+    assert_select "fieldset", count: 4
     assert_select "input[type='submit'][value*='paiement']"
-    assert_includes response.body, c1.title
-    assert_includes response.body, c2.title
-    assert_includes response.body, "Ça me ressemble."
+    assert_no_match(/#{Regexp.escape(c1.title)}|#{Regexp.escape(c2.title)}/, response.body)
+  end
+
+  test "GET validation numbers affirmations from 1 across the whole page" do
+    sign_in @user
+    c1 = Career.create!(title: "T #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", affirmations: %w[A1 A2])
+    c2 = Career.create!(title: "G #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", affirmations: %w[B1 B2])
+
+    get validation_diagnostic_path(diagnostic_with_finalists(c1, c2))
+
+    assert_equal %w[1. 2. 3. 4.], css_select("legend span").map { |node| node.text.strip }
+  end
+
+  test "POST submit_validation reverses the rating of a reverse-scored affirmation" do
+    sign_in @user
+    c1 = Career.create!(title: "T #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", affirmations: %w[A1 A2], reverse_affirmation_indexes: [ 1 ])
+    c2 = Career.create!(title: "G #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", affirmations: %w[B1])
+    d = diagnostic_with_finalists(c1, c2)
+
+    post submit_validation_diagnostic_path(d), params: { affirmations: { c1.id => { "0" => "5", "1" => "2" }, c2.id => { "0" => "3" } } }
+
+    assert_equal 5, d.diagnostic_answers.find_by(career: c1, affirmation_index: 0).effective_value
+    answer = d.diagnostic_answers.find_by(career: c1, affirmation_index: 1)
+    assert_equal [ 2, 4 ], [ answer.points_awarded, answer.effective_value ]
+  end
+
+  test "GET interest uses the liking scale, and the other steps keep the identity scale" do
+    sign_in @user
+    @assessment.diagnostic_questions.create!(kind: :interest, text: "Traduire un document.", academic_field_slug: "langues", position: 1)
+    @assessment.diagnostic_questions.create!(kind: :disc, text: "Je décide vite.", disc_type: "D", position: 2)
+    d = Diagnostic.create!(user: @user, status: :in_progress, assessment: @assessment)
+
+    get interest_diagnostic_path(d)
+    assert_includes response.body, "Je n&#39;aimerais pas du tout"
+    assert_includes response.body, "J&#39;aimerais beaucoup"
+    assert_includes response.body, "indiquez si vous aimeriez la faire"
+    assert_not_includes response.body, "pas du tout moi) à 5"
+
+    get disc_diagnostic_path(d)
+    assert_includes response.body, "Pas du tout moi"
+    assert_not_includes response.body, "J&#39;aimerais beaucoup"
   end
 
   test "GET results blocked for pending_payment diagnostic" do
@@ -101,6 +142,41 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: /Payer par Mobile Money/, count: 0
   end
 
+  test "GET pay shows the free offer in the mockup layout" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
+
+    get pay_diagnostic_path(d)
+
+    assert_response :success
+    assert_select "header span", text: "Diagnostic terminé"
+    assert_select "section.bg-secondary[aria-label*='2 000 F CFA'] s", text: "2 000 F CFA"
+    assert_select "section.bg-secondary .text-highlight", text: "0 F CFA"
+    assert_select "h1", text: "Votre diagnostic est offert"
+    assert_select "form[action='#{process_payment_diagnostic_path(d)}'] div.sticky button[data-turbo-submits-with]", count: 1
+  end
+
+  test "GET pay shows the Mobile Money and card choices when the diagnostic is not free" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
+    MobileOperator.create!(name: "MTN Mobile Money", code: "MTN_MOMO_BJ_#{SecureRandom.hex(2)}", country_code: "BJ")
+
+    Diagnostic.stub(:price, 2_000) do
+      get pay_diagnostic_path(d)
+    end
+
+    assert_response :success
+    assert_select "header a[aria-label]", count: 1
+    assert_select "input[type='radio'][name='pay_method'][value='momo'][checked]"
+    assert_select "input[type='radio'][name='pay_method'][value='card']"
+    assert_select "form input[name='payment_method'][value='pawapay']"
+    assert_select "form input[name='payment_method'][value='stripe']"
+    assert_select "input[type='radio'][name='operator_code']", minimum: 1
+    assert_select "input[type='tel'][name='phone'][required]"
+    assert_select "button", text: "Payer 2 000 F CFA"
+    assert_select "button", text: "Continuer vers le paiement"
+  end
+
   test "POST process_payment unlocks a free diagnostic without an external payment" do
     sign_in @user
     d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
@@ -112,6 +188,8 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to results_diagnostic_path(d)
     assert d.reload.paid?
     assert d.payment.confirmed?
+    assert d.payment.free?
+    assert_equal 0, d.payment.amount_cents
   end
 
   test "GET results renders honest empty states for sparse diagnostic data" do
@@ -134,6 +212,44 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Aucun axe de développement n'est encore renseigné/
     assert_not_includes response.body, "Analyse Stratégique"
     assert_not_includes response.body, "Stratège de projet"
+  end
+
+  test "GET results follows the mockup: fit levels, other tracks, numbered axes and first action" do
+    sign_in @user
+    main = Career.create!(title: "Chargé de communication", status: :published, required_skills: [], first_action: "Contacter trois agences.")
+    main.trajectories.create!(axe_1: "Premier axe", axe_2: "Deuxième axe", axe_3: "")
+    complement = Career.create!(title: "Interprète", status: :published, required_skills: [])
+    other = Career.create!(title: "UX Writer", status: :published, required_skills: [])
+    d = Diagnostic.create!(
+      user: @user, status: :completed, assessment: @assessment,
+      primary_career: main, complementary_career: complement, completed_at: Time.zone.local(2026, 12, 15, 10),
+      score_data: {
+        "retained_careers" => [
+          { "career_id" => main.id, "fit_level" => "tres_forte", "affirmation_level" => "tres_forte", "skills_ready" => true },
+          { "career_id" => complement.id, "fit_level" => "forte", "affirmation_level" => "forte", "skills_ready" => false },
+          { "career_id" => other.id, "fit_level" => "a_explorer", "affirmation_level" => "a_explorer", "skills_ready" => false }
+        ],
+        "other_tracks" => [ other.id ]
+      }
+    )
+
+    Diagnostics::GeneratePdfService.stub(:call, ->(_diagnostic) { }) do
+      get results_diagnostic_path(d)
+    end
+
+    assert_response :success
+    assert_select "header span", text: "Rapport émis le 15.12.2026"
+    assert_select "section.bg-secondary" do
+      assert_select "h2", text: "Chargé de communication"
+      assert_select ".text-highlight", text: "Adéquation très forte"
+      assert_select "dl dt", count: 2
+      assert_select "dd", text: "Déjà là"
+    end
+    assert_select "#secondary-career", text: "Interprète"
+    assert_select ".text-fit-good", text: "Adéquation forte"
+    assert_select "#other-tracks-title + ul li", text: /UX Writer.*Vous attire moins pour l’instant/m
+    assert_equal %w[01 02], css_select("ol li span[aria-hidden]").map { |node| node.text.strip }
+    assert_select "section.bg-highlight-100 p", text: "Contacter trois agences."
   end
 
   test "GET results explains the recommendation and labels recorded Likert answers" do
@@ -161,10 +277,68 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Pourquoi ce métier vous correspond"
-    assert_includes response.body, "Comment lire votre résultat"
+    assert_select "li", text: /Dominant/ do
+      assert_select "span.bg-disc-d", text: "D"
+    end
     assert_includes response.body, "Plutôt moi"
     assert_select "p", text: /Les langues m'attirent\./
     assert_includes response.body, "Votre intérêt pour Langues et Géographie"
+    assert_select "#avis h2", text: "Le métier principal vous parle-t-il ?"
+    assert_match(/aide à la réflexion, pas un test psychologique/, response.body)
+  end
+
+  test "POST feedback stores the candidate's answer" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :paid, assessment: @assessment)
+
+    post feedback_diagnostic_path(d), params: { feedback: "oui" }
+
+    assert_redirected_to results_diagnostic_path(d, anchor: "avis")
+    assert_equal "oui", d.reload.feedback
+    assert_not_nil d.feedback_at
+  end
+
+  test "POST feedback rejects an unknown value" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :paid, assessment: @assessment)
+
+    post feedback_diagnostic_path(d), params: { feedback: "bof" }
+
+    assert_response :unprocessable_entity
+    assert_nil d.reload.feedback
+  end
+
+  test "POST feedback keeps the first answer on a second submission" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :paid, assessment: @assessment)
+    post feedback_diagnostic_path(d), params: { feedback: "oui" }
+    first_at = d.reload.feedback_at
+
+    post feedback_diagnostic_path(d), params: { feedback: "pas_vraiment" }
+
+    assert_redirected_to results_diagnostic_path(d, anchor: "avis")
+    assert_equal [ "oui", first_at ], [ d.reload.feedback, d.feedback_at ]
+  end
+
+  test "POST feedback is refused before payment" do
+    sign_in @user
+    d = Diagnostic.create!(user: @user, status: :pending_payment, assessment: @assessment)
+
+    post feedback_diagnostic_path(d), params: { feedback: "oui" }
+
+    assert_redirected_to pay_diagnostic_path(d)
+    assert_nil d.reload.feedback
+  end
+
+  test "POST feedback cannot be given by an admin on someone else's diagnostic" do
+    admin = User.create!(email: "admin#{SecureRandom.hex(4)}@test.com", password: "password123", role: :admin)
+    d = Diagnostic.create!(user: @user, status: :paid, assessment: @assessment)
+    sign_in admin
+
+    post feedback_diagnostic_path(d), params: { feedback: "oui" }
+
+    assert_response :forbidden
+    assert_nil d.reload.feedback
   end
 
   test "GET pdf status reports whether the report is ready" do
@@ -200,7 +374,17 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to interest_diagnostic_path(d)
   end
 
-  test "GET show resumes at validation once skills have been selected, instead of sending the user back to skills" do
+  test "GET show resumes at validation once skill levels have been given, instead of sending the user back to skills" do
+    sign_in @user
+    d, _c1, _c2 = diagnostic_with_retained_careers
+    d.update!(skill_levels: { "langues_etrangeres" => 2 })
+
+    get diagnostic_path(d)
+
+    assert_redirected_to validation_diagnostic_path(d)
+  end
+
+  test "GET show still resumes at validation for a legacy diagnostic with selected_skills" do
     sign_in @user
     d, _c1, _c2 = diagnostic_with_retained_careers
     d.update!(selected_skills: [ "numerique" ])
@@ -360,24 +544,71 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
         "dominant_academic_fields" => [ "langues" ],
         "dominant_disc_types"      => [ "D" ],
         "retained_careers" => [
-          { "career_id" => c1.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false },
-          { "career_id" => c2.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1, "fallback" => false }
+          { "career_id" => c1.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1 },
+          { "career_id" => c2.id, "academic_field_slug" => "langues", "academic_field_score" => 90.0, "matched_disc_types" => [ "D" ], "disc_match_count" => 1 }
         ]
       }
     )
     [ d, c1, c2 ]
   end
 
-  test "GET skills lists only the union of required_skills from the 2 retained careers" do
+  test "GET skills shows situations, never the skill name nor the career title" do
+    sign_in @user
+    skill = situation_skill
+    c1 = Career.create!(title: "Traducteur #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [ skill.slug ])
+    c2 = Career.create!(title: "Guide #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [ skill.slug ])
+
+    get skills_diagnostic_path(diagnostic_with_finalists(c1, c2))
+
+    assert_response :success
+    assert_select "legend", text: /Échanger par écrit avec un partenaire/
+    assert_select "input[type='radio'][name='skill_levels[#{skill.slug}]']", count: 4
+    assert_no_match(/Langues étrangères|#{Regexp.escape(c1.title)}|#{Regexp.escape(c2.title)}/, response.body)
+  end
+
+  test "GET skills lists each skill required by the finalists once" do
     sign_in @user
     d, _c1, _c2 = diagnostic_with_retained_careers
 
     get skills_diagnostic_path(d)
 
     assert_response :success
-    assert_select "input[type='checkbox'][value='langues_etrangeres']", count: 1
-    assert_select "input[type='checkbox'][value='numerique']", count: 1
-    assert_select "input[type='checkbox']", count: 2
+    assert_select "fieldset", count: 2
+    assert_select "input[type='radio'][name='skill_levels[langues_etrangeres]']", count: 4
+    assert_select "input[type='radio'][name='skill_levels[numerique]']", count: 4
+  end
+
+  test "questionnaire steps share the mockup header and sticky action bar" do
+    sign_in @user
+    q = @assessment.diagnostic_questions.create!(kind: :interest, text: "Q?", academic_field_slug: "langues", position: 1)
+    @assessment.diagnostic_questions.create!(kind: :disc, text: "D1", disc_type: "D", position: 2)
+    @assessment.diagnostic_questions.create!(kind: :disc, text: "D2", disc_type: "I", position: 3)
+    d = Diagnostic.create!(user: @user, status: :in_progress, assessment: @assessment)
+    d.diagnostic_answers.create!(diagnostic_question: q, dimension_slug: "langues", answer_value: "3", points_awarded: 3)
+
+    get disc_diagnostic_path(d)
+
+    assert_select "header.sticky", text: /Étape 2 sur 4/
+    assert_select "header ol li", count: 4
+    assert_select "header ol li[aria-current='step']", text: /Personnalité/
+    assert_select "header ol li span.bg-primary", count: 2
+    assert_select "form[data-controller='diagnostic-progress'][data-diagnostic-progress-total-value='2']"
+    assert_select "form[data-diagnostic-progress-one-value='%{count} réponse sur %{total}']"
+    assert_select "div.sticky [data-diagnostic-progress-target='counter']", text: "0 réponse sur 2"
+    assert_select "input[type='submit'][value='Continuer'][data-incomplete='true']:not([disabled])", count: 1
+  end
+
+  test "GET skills counts already saved levels and offers them as buttons" do
+    sign_in @user
+    d, _c1, _c2 = diagnostic_with_retained_careers
+    d.update!(skill_levels: { "langues_etrangeres" => 2 })
+
+    get skills_diagnostic_path(d)
+
+    assert_select "header ol li[aria-current='step']", text: /Compétences/
+    assert_select "input[type='radio'][name='skill_levels[langues_etrangeres]'][value='2'][checked].peer.sr-only", count: 1
+    assert_select "[data-diagnostic-progress-target='counter']", text: "1 réponse sur 2"
+    assert_select "input[type='submit'][value='Continuer vers la validation'][data-incomplete]", count: 1
   end
 
   test "GET skills redirects to disc when the pool hasn't been computed yet" do
@@ -389,24 +620,57 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to disc_diagnostic_path(d)
   end
 
-  test "POST submit_skills persists sanitized selected_skills restricted to the allowed union" do
+  test "POST submit_skills stores a 0 to 3 level for each required skill" do
     sign_in @user
-    d, _c1, _c2 = diagnostic_with_retained_careers
+    skill = situation_skill
+    c1 = Career.create!(title: "T #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [ skill.slug ])
+    c2 = Career.create!(title: "G #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [])
+    d = diagnostic_with_finalists(c1, c2)
 
-    post submit_skills_diagnostic_path(d), params: { selected_skills: [ "numerique", "numerique", "", "bogus_slug" ] }
+    post submit_skills_diagnostic_path(d), params: { skill_levels: { skill.slug => "2", "intrus" => "3" } }
 
-    assert_equal [ "numerique" ], d.reload.selected_skills
     assert_redirected_to validation_diagnostic_path(d)
+    assert_equal({ skill.slug => 2 }, d.reload.skill_levels)
+  end
+
+  test "POST submit_skills rejects a missing or out-of-scale answer" do
+    sign_in @user
+    skill = situation_skill
+    c1 = Career.create!(title: "T #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [ skill.slug ])
+    c2 = Career.create!(title: "G #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [])
+    d = diagnostic_with_finalists(c1, c2)
+
+    [ { skill_levels: { skill.slug => "4" } }, { skill_levels: { skill.slug => "2.5" } }, {}, { skill_levels: "2" } ].each do |params|
+      post submit_skills_diagnostic_path(d), params: params
+
+      assert_redirected_to skills_diagnostic_path(d)
+      assert_equal({}, d.reload.skill_levels)
+    end
+  end
+
+  test "POST submit_skills ignores a required skill whose Skill record was deleted, so the candidate is not stuck" do
+    sign_in @user
+    skill = situation_skill
+    removed = Skill.create!(slug: "removed_skill", name: "Removed skill", position: 99)
+    c1 = Career.create!(title: "T #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [ skill.slug, removed.slug ])
+    removed.destroy!
+    c2 = Career.create!(title: "G #{SecureRandom.hex(3)}", status: :published, academic_field_slug: "langues", required_skills: [])
+    d = diagnostic_with_finalists(c1, c2)
+
+    post submit_skills_diagnostic_path(d), params: { skill_levels: { skill.slug => "0" } }
+
+    assert_redirected_to validation_diagnostic_path(d)
+    assert_equal({ skill.slug => 0 }, d.reload.skill_levels)
   end
 
   test "POST submit_skills is idempotent across resubmissions" do
     sign_in @user
     d, _c1, _c2 = diagnostic_with_retained_careers
 
-    post submit_skills_diagnostic_path(d), params: { selected_skills: [ "numerique" ] }
-    post submit_skills_diagnostic_path(d), params: { selected_skills: [ "langues_etrangeres" ] }
+    post submit_skills_diagnostic_path(d), params: { skill_levels: { "langues_etrangeres" => "1", "numerique" => "3" } }
+    post submit_skills_diagnostic_path(d), params: { skill_levels: { "langues_etrangeres" => "2", "numerique" => "0" } }
 
-    assert_equal [ "langues_etrangeres" ], d.reload.selected_skills
+    assert_equal({ "langues_etrangeres" => 2, "numerique" => 0 }, d.reload.skill_levels)
   end
 
   test "GET validation redirects when score data is malformed" do
@@ -479,5 +743,23 @@ class DiagnosticsControllerTest < ActionDispatch::IntegrationTest
 
   def sign_in(user)
     post user_session_path, params: { user: { email: user.email, password: "password123" } }
+  end
+
+  def situation_skill
+    skill = Skill.find_or_create_by!(slug: "langues_etrangeres") { |s| s.name = "Langues étrangères"; s.position = 1 }
+    skill.update!(situation: "Échanger par écrit avec un partenaire dans une autre langue.")
+    skill
+  end
+
+  def diagnostic_with_finalists(*careers)
+    Diagnostic.create!(
+      user: @user, status: :in_progress, assessment: @assessment,
+      score_data: {
+        "retained_careers" => careers.map do |c|
+          { "career_id" => c.id, "academic_field_slug" => c.academic_field_slug, "academic_field_score" => 75.0,
+            "matched_disc_types" => [], "disc_match_count" => 0 }
+        end
+      }
+    )
   end
 end

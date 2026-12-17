@@ -1,0 +1,38 @@
+<%# locals: (data:) %>
+<% scope = "admin.diagnostics.show" %>
+<% field_scores = data["academic_field_scores"].is_a?(Hash) ? data["academic_field_scores"] : {} %>
+<% disc_scores = data["disc_scores"].is_a?(Hash) ? data["disc_scores"] : {} %>
+<% if field_scores.any? %>
+  <% dominant = Array(data["dominant_academic_fields"]).map(&:to_s) %>
+  <% names = AcademicField.where(slug: field_scores.keys).pluck(:slug, :name).to_h %>
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6" aria-labelledby="interests-title">
+    <%= render "admin/diagnostics/section_heading", number: "01", id: "interests-title",
+               title: t("#{scope}.interests.title"), subtitle: t("#{scope}.interests.subtitle") %>
+    <% field_scores.sort_by { |slug, score| [ -score.to_f, slug.to_s ] }.each do |slug, score| %>
+      <% top = dominant.include?(slug.to_s) %>
+      <div class="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-x-3 gap-y-1.5 text-[14px] sm:grid-cols-[200px_minmax(0,1fr)_56px]">
+        <span class="col-span-2 text-foreground sm:col-span-1 <%= "font-semibold" if top %>"><%= names[slug] || slug.to_s.humanize %></span>
+        <div class="h-2.5 rounded-[5px] bg-sand-200">
+          <div class="h-2.5 rounded-[5px] <%= top ? "bg-secondary" : "bg-secondary-300" %>" style="width: <%= admin_diagnostic_bar_width(score) %>%"></div>
+        </div>
+        <span class="text-right tabular-nums text-ink-700"><%= admin_diagnostic_bar_width(score) %>&nbsp;%</span>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<% if disc_scores.any? %>
+  <section class="flex flex-col gap-4 rounded-[18px] border border-border bg-white p-5 md:p-6" aria-labelledby="disc-title">
+    <%= render "admin/diagnostics/section_heading", number: "02", id: "disc-title",
+               title: t("#{scope}.disc.title"), subtitle: t("#{scope}.disc.subtitle") %>
+    <% disc_scores.sort_by { |type, score| [ -score.to_f, type.to_s ] }.each do |type, score| %>
+      <div class="grid grid-cols-[minmax(0,1fr)_56px] items-center gap-x-3 gap-y-1.5 text-[14px] sm:grid-cols-[200px_minmax(0,1fr)_56px]">
+        <span class="col-span-2 font-semibold text-foreground sm:col-span-1"><%= [ type, Diagnostics::Vocabulary::DISC_TYPES[type.to_s] ].compact.join(" · ") %></span>
+        <div class="h-2.5 rounded-[5px] bg-sand-200">
+          <div class="h-2.5 rounded-[5px] <%= admin_diagnostic_disc_bar_class(type) %>" style="width: <%= admin_diagnostic_bar_width(score) %>%"></div>
+        </div>
+        <span class="text-right tabular-nums text-ink-700"><%= admin_diagnostic_bar_width(score) %>&nbsp;%</span>
+      </div>
+    <% end %>
+  </section>
+<% end %>

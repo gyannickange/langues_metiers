@@ -3,7 +3,8 @@ module Admin
     before_action :set_user, only: %i[show update]
 
     def index
-      @pagy, @users = pagy(User.order(created_at: :desc))
+      authorize_admin User
+      @pagy, @users = pagy(admin_scope(User).order(created_at: :desc))
     end
 
     def show
@@ -20,7 +21,7 @@ module Admin
       @user.role = requested_role
 
       if @user.save
-        redirect_to admin_user_path(@user), notice: "Rôle mis à jour."
+        redirect_to admin_user_path(@user), notice: t("flash.role_updated")
       else
         render :show, status: :unprocessable_content
       end
@@ -30,6 +31,7 @@ module Admin
 
     def set_user
       @user = User.includes(:skills, :diagnostics, :payments).find(params[:id])
+      authorize_admin @user
     end
 
     def role_param

@@ -1,29 +1,36 @@
 <%# app/views/diagnostics/skills.html.erb %>
-<div class="max-w-2xl mx-auto px-4 py-8">
-  <div class="mb-8">
-    <p class="text-xs font-bold uppercase text-[var(--color-primary)] mb-2">Étape 3 sur 4</p>
-    <h1 class="text-2xl font-bold text-slate-800">Vos compétences</h1>
-    <p class="text-slate-500 mt-1">Cochez les compétences dans lesquelles vous vous reconnaissez.</p>
-  </div>
+<%= render "step_header", step: 3 %>
+<div class="min-h-screen bg-background font-sans leading-[normal] text-foreground">
+  <div class="mx-auto w-full max-w-2xl px-5 pt-6">
+    <header class="mb-4 flex flex-col gap-2">
+      <h1 class="font-display text-[28px] font-bold leading-[1.15] text-secondary"><%= t("diagnostics.skills.title") %></h1>
+      <p class="text-[15px] leading-[1.5] text-ink-700"><%= t("diagnostics.skills.intro") %></p>
+    </header>
 
-  <%= form_with url: submit_skills_diagnostic_path(@diagnostic), method: :post, data: { turbo: false } do |f| %>
-    <div class="space-y-3">
-      <% if @skills.any? %>
-        <% @skills.each do |skill| %>
-          <label class="diagnostic-choice flex items-center gap-3 min-h-11 py-3 px-4 bg-white rounded-xl border-2 border-slate-200 cursor-pointer group has-[:checked]:border-[var(--color-primary)] has-[:checked]:bg-primary-50 transition-colors">
-            <input type="checkbox" name="selected_skills[]" value="<%= skill.slug %>"
-                   class="h-5 w-5 shrink-0 accent-[var(--color-primary)] focus-visible:ring-2 focus-visible:ring-secondary-700 focus-visible:ring-offset-2">
-            <span class="text-slate-700 font-semibold text-sm"><%= skill.name %></span>
-          </label>
+    <%= form_with url: submit_skills_diagnostic_path(@diagnostic), method: :post, data: { turbo: false, **diagnostic_progress_data(@skills.size) } do |f| %>
+      <div class="flex flex-col gap-4">
+        <% if @skills.any? %>
+          <% @skills.each_with_index do |skill, position| %>
+            <fieldset class="diagnostic-motion-item flex flex-col gap-3 rounded-2xl border border-border bg-white p-4" style="--motion-index: <%= [position, 5].min %>">
+              <legend class="float-left w-full text-[16px] font-medium leading-[1.45] text-foreground"><%= skill.situation_text %></legend>
+              <div class="grid grid-cols-2 gap-2">
+                <% Diagnostics::SkillScale.labels.each_with_index do |label, value| %>
+                  <label class="cursor-pointer">
+                    <input type="radio" required name="skill_levels[<%= skill.slug %>]" value="<%= value %>"
+                           <%= "checked" if @diagnostic.skill_levels[skill.slug] == value %>
+                           class="peer sr-only">
+                    <span class="diagnostic-choice flex min-h-11 items-center justify-center rounded-xl border-[1.5px] border-secondary-200 bg-white px-2 py-2 text-center text-[14px] font-semibold text-secondary hover:border-secondary-600 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-secondary peer-focus-visible:ring-offset-2"><%= label %></span>
+                  </label>
+                <% end %>
+              </div>
+            </fieldset>
+          <% end %>
+        <% else %>
+          <p class="rounded-2xl border border-border bg-white px-4 py-3 text-[14px] text-ink-700"><%= t("diagnostics.skills.empty") %></p>
         <% end %>
-      <% else %>
-        <p class="text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">Aucune compétence spécifique n'est requise pour ces métiers — vous pouvez continuer directement.</p>
-      <% end %>
-    </div>
-
-    <div class="mt-8">
-      <%= f.submit "Continuer vers la validation →",
-            class: "diagnostic-action w-full min-h-12 py-4 bg-[var(--color-primary)] text-secondary-900 font-bold rounded-xl hover:bg-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-700 focus-visible:ring-offset-2 transition-colors cursor-pointer" %>
-    </div>
-  <% end %>
+      </div>
+      <% answered = @skills.count { |skill| Diagnostics::SkillScale.valid?(@diagnostic.skill_levels[skill.slug]) } %>
+      <%= render "step_actions", form: f, label: t("diagnostics.skills.submit"), total: @skills.size, answered: answered %>
+    <% end %>
+  </div>
 </div>

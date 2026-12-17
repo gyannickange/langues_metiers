@@ -1,51 +1,51 @@
-<%# app/views/admin/diagnostic_questions/index.html.erb %>
-<% content_for :page_title, "Questions du Diagnostic" %>
+<% scope = "admin.diagnostic_questions.index" %>
+<% content_for :page_title, t("#{scope}.page_title") %>
 
-<%= link_to edit_admin_assessment_path(@assessment), class: "inline-flex items-center gap-2 text-xs font-bold uppercase text-slate-500 hover:text-slate-600 transition-colors mb-4" do %>
-  <%= lucide_icon "arrow-left", class: "w-4 h-4" %>
-  Retour à l'évaluation
+<%= link_to edit_admin_assessment_path(@assessment), class: "mb-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+  <span aria-hidden="true">←</span>
+  <%= t("#{scope}.back") %>
 <% end %>
 
 <%= render "shared/page_header",
-    title: "Questions : #{@assessment.title}",
-    subtitle: "Gérer les questions DISC, intérêt thématique et skills",
+    title: t("#{scope}.title", name: @assessment.title),
+    subtitle: t("#{scope}.subtitle"),
     action_text: nil,
     action_url: nil %>
 
 <div data-controller="row-toggle">
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-1 bg-slate-100/50 p-1.5 rounded-2xl border border-slate-100 w-fit"
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="<%= t("#{scope}.filter_label") %>"
          data-controller="tab-activation"
-         data-tab-activation-active-class="bg-white text-[var(--color-primary)] shadow-sm border border-slate-100"
-         data-tab-activation-inactive-class="text-slate-400 hover:text-slate-600">
-      <% [["all", "Toutes"], ["interest", "Intérêt"], ["disc", "DISC"], ["skill", "Skill"]].each do |kind, label| %>
+         data-tab-activation-active-class="border-secondary bg-secondary text-white"
+         data-tab-activation-inactive-class="border-secondary-200 bg-white text-secondary hover:border-secondary">
+      <% %w[all interest disc skill].each do |kind| %>
+        <% label = t("#{scope}.filters.#{kind}") %>
         <%= link_to label,
               admin_assessment_diagnostic_questions_path(@assessment, kind: kind),
-              class: "px-4 py-2 rounded-xl text-[10px] font-black transition-all duration-300 #{@kind_filter == kind ? "bg-white text-[var(--color-primary)] shadow-sm border border-slate-100" : "text-slate-400 hover:text-slate-600"}",
+              aria: { current: ("page" if @kind_filter == kind) },
+              class: "inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 text-[14px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary #{@kind_filter == kind ? "border-secondary bg-secondary text-white" : "border-secondary-200 bg-white text-secondary hover:border-secondary"}",
               data: { tab_activation_target: "tab", action: "click->tab-activation#activate" } %>
       <% end %>
     </div>
 
     <button type="button" data-action="click->row-toggle#openNew"
-            class="inline-flex items-center justify-center bg-slate-900 text-white px-6 py-3.5 rounded-2xl transition-all duration-300 hover:shadow-xl hover:shadow-slate-200 hover:-translate-y-0.5 font-bold text-xs group">
-      <div class="w-5 h-5 rounded-lg bg-white/10 flex items-center justify-center mr-3 group-hover:bg-white/20 transition-colors">
-        <%= lucide_icon "plus", class: "w-3 h-3 text-white" %>
-      </div>
-      Nouvelle Question
+            class="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-secondary px-4 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <%= lucide_icon "plus", class: "h-4 w-4", "aria-hidden": true %>
+      <%= t("#{scope}.new") %>
     </button>
   </div>
 
-  <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-    <table class="w-full text-sm">
-      <thead class="bg-slate-50 border-b border-slate-200">
-        <tr>
-          <% if @kind_filter != "all" %><th scope="col" class="px-4 py-3 w-8"></th><% end %>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500">Type</th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500">Question</th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500">Métadonnée</th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-bold uppercase text-slate-500">Pos.</th>
-          <th scope="col" class="px-4 py-3 text-center text-xs font-bold uppercase text-slate-500">Active</th>
-          <th scope="col" class="px-4 py-3"></th>
+  <div class="relative overflow-x-auto rounded-[18px] border border-border bg-white">
+    <table class="w-full min-w-[760px] border-collapse text-[15px]">
+      <thead class="border-b border-border">
+        <tr class="text-[13px] tracking-[0.04em] text-ink-500">
+          <% if @kind_filter != "all" %><th scope="col" class="w-8 px-4 py-3"><span class="sr-only"><%= t("#{scope}.columns.order") %></span></th><% end %>
+          <th scope="col" class="px-4 py-3 text-left font-semibold"><%= t("#{scope}.columns.kind") %></th>
+          <th scope="col" class="px-4 py-3 text-left font-semibold"><%= t("#{scope}.columns.text") %></th>
+          <th scope="col" class="px-4 py-3 text-left font-semibold"><%= t("#{scope}.columns.metadata") %></th>
+          <th scope="col" class="px-4 py-3 text-left font-semibold"><%= t("#{scope}.columns.position") %></th>
+          <th scope="col" class="px-4 py-3 text-center font-semibold"><%= t("#{scope}.columns.active") %></th>
+          <th scope="col" class="px-4 py-3"><span class="sr-only"><%= t("admin.table.actions") %></span></th>
         </tr>
       </thead>
       <%= render "questions_table_body", assessment: @assessment, questions: @questions, kind_filter: @kind_filter %>

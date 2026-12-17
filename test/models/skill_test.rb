@@ -51,4 +51,10 @@ class SkillTest < ActiveSupport::TestCase
       skill.update!(name: "Compétences numériques")
     end
   end
+
+  test "situation_text prefers the situation over the name" do
+    assert_equal "Présenter un projet devant un groupe.",
+                 Skill.new(name: "Communication orale", situation: "Présenter un projet devant un groupe.").situation_text
+    assert_equal "Communication orale", Skill.new(name: "Communication orale").situation_text
+  end
 end

@@ -27,7 +27,9 @@ module Payments
           user:                @diagnostic.user,
           provider:            :pawapay,
           provider_payment_id: deposit_id,
-          status:              :pending
+          status:              :pending,
+          amount_cents:        Payment.amount_cents_for(Diagnostic.price),
+          currency:            CURRENCY
         )
         { success: true, deposit_id: deposit_id }
       else

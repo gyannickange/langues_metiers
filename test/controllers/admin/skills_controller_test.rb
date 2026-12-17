@@ -19,6 +19,12 @@ class Admin::SkillsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_skill_path(@skill)
 
-    assert_select "h3", text: "Historique des modifications"
+    assert_select "h2", text: "Historique des modifications"
+  end
+
+  test "update stores the situation shown to the candidate" do
+    patch admin_skill_path(@skill), params: { skill: { situation: "Présenter un projet devant un groupe." } }
+
+    assert_equal "Présenter un projet devant un groupe.", @skill.reload.situation
   end
 end
