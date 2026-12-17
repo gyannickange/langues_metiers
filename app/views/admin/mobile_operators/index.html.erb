@@ -1,18 +1,19 @@
-<% content_for :page_title, "Opérateurs Mobile" %>
+<% scope = "admin.mobile_operators.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: "Opérateurs Mobile",
-    subtitle: "Gérer la liste des opérateurs mobiles et codes de paiement par pays",
-    action_text: "Nouvel Opérateur",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_mobile_operator_path,
     action_icon: "plus" %>
 
 <%= render "shared/table",
   columns: [
-    { header: "Pays", cell: ->(op){ render "shared/badge", label: op.country_code, color: :blue } },
-    { header: "Nom de l'Opérateur", cell: ->(op){ content_tag(:span, op.name, class: "font-semibold text-foreground") } },
-    { header: "Code", cell: ->(op){ content_tag(:span, op.code, class: "font-mono text-[13px] text-ink-500") } },
-    { header: "Statut", cell: ->(op){ render "shared/badge", label: (op.active? ? "Actif" : "Inactif"), color: (op.active? ? :green : :gray) } }
+    { header: t("#{scope}.columns.country"), cell: ->(op){ render "shared/badge", label: op.country_code, color: :blue } },
+    { header: t("#{scope}.columns.name"), cell: ->(op){ content_tag(:span, op.name, class: "font-semibold text-foreground") } },
+    { header: t("#{scope}.columns.code"), cell: ->(op){ content_tag(:span, op.code, class: "font-mono text-[13px] text-ink-500") } },
+    { header: t("#{scope}.columns.status"), cell: ->(op){ render "shared/badge", label: (op.active? ? t("admin.common.active") : t("admin.common.inactive")), color: (op.active? ? :green : :gray) } }
   ],
   rows: @operators,
   pagy: @pagy,
@@ -21,7 +22,7 @@
       <%= link_to edit_admin_mobile_operator_path(op), class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-secondary-200 text-secondary hover:border-secondary hover:bg-secondary-50", aria: { label: t("admin.table.edit") } do %>
         <%= lucide_icon "edit-3", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
-      <%= button_to admin_mobile_operator_path(op), method: :delete, data: { turbo_confirm: "Supprimer l'opérateur #{op.name} ?" }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
+      <%= button_to admin_mobile_operator_path(op), method: :delete, data: { turbo_confirm: t("#{scope}.confirm_delete", name: op.name) }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
         <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
     <% end

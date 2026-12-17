@@ -1,10 +1,10 @@
-<%# app/views/admin/trajectories/edit.html.erb %>
-<% content_for :page_title, t("Edit Trajectory") %>
+<% scope = "admin.trajectories.edit" %>
+<% content_for :page_title, t("#{scope}.page_title") %>
 
 <%= render "shared/page_header", 
-    title: "Modifier : #{@trajectory.career.title}",
-    subtitle: "Mettre à jour les informations de la trajectoire",
-    action_text: "Retour aux trajectoires",
+    title: t("#{scope}.title", name: @trajectory.career&.title),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.trajectories.back"),
     action_url: admin_trajectories_path,
     action_icon: "arrow-left" %>
 

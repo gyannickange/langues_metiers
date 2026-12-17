@@ -4,7 +4,7 @@
       <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
         <div class="mb-1 flex items-center gap-2 font-semibold">
           <%= lucide_icon "alert-circle", class: "w-4 h-4" %>
-          <%= t("errors.messages.not_saved", count: career.errors.count, resource: "métier") %>
+          <%= t("errors.messages.not_saved", count: career.errors.count, resource: t("admin.careers.resource")) %>
         </div>
         <ul class="list-disc list-inside opacity-90">
           <% career.errors.full_messages.each do |msg| %>
@@ -14,46 +14,46 @@
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :title, label: "Titre", type: "text", placeholder: "Ex: Traducteur / Interprète" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :title, label: t("admin.careers.form.title"), type: "text", placeholder: t("admin.careers.form.title_placeholder") } %>
 
     <% if career.persisted? %>
       <div class="space-y-1">
-        <span class="text-[14px] font-semibold text-secondary">Slug</span>
+        <span class="text-[14px] font-semibold text-secondary"><%= t("admin.common.slug") %></span>
         <p class="font-mono text-[14px] text-ink-700"><%= career.slug %></p>
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :description, label: "Description", type: "text_area", rows: 6, placeholder: "Décrivez les missions et responsabilités..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :description, label: t("admin.common.description"), type: "text_area", rows: 6, placeholder: t("admin.careers.form.description_placeholder") } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :status, label: "Statut", type: "select",
-          options: Career.statuses.keys.map { |k| [k.humanize, k] } } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :status, label: t("admin.careers.form.status"), type: "select",
+          options: Career.statuses.keys.map { |k| [ t("activerecord.enums.career.status.#{k}"), k ] } } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :academic_field_slug, label: "Filières académiques", type: "select",
-          options: Diagnostics::Vocabulary.academic_field_options, include_blank: "— choisir —" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :academic_field_slug, label: t("admin.careers.form.academic_field"), type: "select",
+          options: Diagnostics::Vocabulary.academic_field_options, include_blank: t("admin.common.choose") } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :disc_types, label: "Types DISC", type: "checkbox_collection",
+    <%= render partial: "shared/form_field", locals: { form: f, field: :disc_types, label: t("admin.careers.form.disc_types"), type: "checkbox_collection",
           collection: Diagnostics::Vocabulary::DISC_TYPES.to_a, value_method: :first, text_method: :last, layout: "inline" } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :required_skills, label: "Compétences requises", type: "select",
+    <%= render partial: "shared/form_field", locals: { form: f, field: :required_skills, label: t("admin.careers.form.required_skills"), type: "select",
           options: Diagnostics::Vocabulary.skill_options, multiple: true } %>
 
     <% if career.persisted? && career.status == "published" && career.academic_field_slug.present? && career.required_skills.blank? %>
       <div class="rounded-[12px] bg-fit-explore-bg p-4 text-[14px] text-fit-explore">
-        Ce métier est publié et éligible au diagnostic mais n'a aucune compétence requise renseignée : il obtiendra toujours un score de compétences de 0 dans le diagnostic.
+        <%= t("admin.careers.form.no_skills_warning") %>
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :affirmations_text, label: "Affirmations (une par ligne)", type: "text_area", rows: 6, placeholder: "Une affirmation par ligne..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :affirmations_text, label: t("admin.careers.form.affirmations"), type: "text_area", rows: 6, placeholder: t("admin.careers.form.affirmations_placeholder") } %>
 
     <%= render partial: "shared/form_field", locals: { form: f, field: :reverse_affirmation_numbers_text, label: t("admin.diagnostic_method.reverse_affirmations_label"), type: "text", placeholder: t("admin.diagnostic_method.reverse_affirmations_placeholder") } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :first_action, label: "Première action", type: "text_area", rows: 3 } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :first_action, label: t("admin.careers.form.first_action"), type: "text_area", rows: 3 } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :premium_pitch, label: "Pitch premium", type: "text_area", rows: 3 } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :premium_pitch, label: t("admin.careers.form.premium_pitch"), type: "text_area", rows: 3 } %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= f.submit t("Save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-      <%= link_to t("Cancel"), admin_careers_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= f.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("admin.common.cancel"), admin_careers_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
     </div>
   <% end %>
 </div>

@@ -1,26 +1,27 @@
-<% content_for :page_title, "Trajectoires" %>
+<% scope = "admin.trajectories.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: "Trajectoires",
-    subtitle: "Gérer les trajectoires professionnelles et profils associés",
-    action_text: "Nouvelle Trajectoire",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_trajectory_path,
     action_icon: "plus" %>
 
 <%= render "shared/table",
     columns: [
-      { header: "Profil", cell: ->(t){ t.career&.title || "—" } },
-      { header: "Axe Principal", cell: ->(t){ content_tag(:span, t.axe_1&.truncate(60), class: "text-ink-500") } },
-      { header: "Statut", cell: ->(t){ render "shared/badge", label: (t.active? ? "Active" : "Inactive"), color: (t.active? ? :green : :gray) } }
+      { header: t("#{scope}.columns.career"), cell: ->(trajectory){ trajectory.career&.title || "—" } },
+      { header: t("#{scope}.columns.axis"), cell: ->(trajectory){ content_tag(:span, trajectory.axe_1&.truncate(60), class: "text-ink-500") } },
+      { header: t("#{scope}.columns.status"), cell: ->(trajectory){ render "shared/badge", label: (trajectory.active? ? t("admin.common.active_f") : t("admin.common.inactive_f")), color: (trajectory.active? ? :green : :gray) } }
     ],
     rows: @trajectories,
     pagy: @pagy,
-    actions: ->(t){
+    actions: ->(trajectory){
       capture do %>
-        <%= link_to edit_admin_trajectory_path(t), class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-secondary-200 text-secondary hover:border-secondary hover:bg-secondary-50", aria: { label: t("admin.table.edit") } do %>
+        <%= link_to edit_admin_trajectory_path(trajectory), class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-secondary-200 text-secondary hover:border-secondary hover:bg-secondary-50", aria: { label: t("admin.table.edit") } do %>
           <%= lucide_icon "edit-3", class: "h-4 w-4", "aria-hidden": true %>
         <% end %>
-        <%= button_to admin_trajectory_path(t), method: :delete, data: { turbo_confirm: "Confirmer la suppression ?" }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
+        <%= button_to admin_trajectory_path(trajectory), method: :delete, data: { turbo_confirm: t("admin.shared.confirm_delete") }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
           <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
         <% end %>
       <% end

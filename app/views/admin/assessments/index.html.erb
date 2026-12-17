@@ -1,32 +1,33 @@
-<% content_for :page_title, "Évaluations" %>
+<% scope = "admin.assessments.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: "Évaluations",
-    subtitle: "Gérer les différents modèles de diagnostic",
-    action_text: "Nouvelle Évaluation",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_assessment_path,
     action_icon: "plus" %>
 
 <%= render "shared/table",
   columns: [
-    { header: "Titre", cell: ->(a){ content_tag(:div, a.title, class: "font-semibold text-foreground") } },
-    { header: "Description", cell: ->(a){ content_tag(:div, a.description&.truncate(60), class: "text-[14px] text-ink-500") } },
-    { header: "Questions", cell: ->(a){
+    { header: t("#{scope}.columns.title"), cell: ->(a){ content_tag(:div, a.title, class: "font-semibold text-foreground") } },
+    { header: t("#{scope}.columns.description"), cell: ->(a){ content_tag(:div, a.description&.truncate(60), class: "text-[14px] text-ink-500") } },
+    { header: t("#{scope}.columns.questions"), cell: ->(a){
       capture do %>
-        <%= link_to admin_assessment_diagnostic_questions_path(a), class: "inline-flex min-h-9 items-center gap-1 rounded-full bg-secondary-50 px-3 text-[13px] font-semibold text-secondary transition-colors hover:bg-secondary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+        <%= link_to admin_assessment_diagnostic_questions_path(a), aria: { label: t("#{scope}.questions_label", count: a.diagnostic_questions.size) }, class: "inline-flex min-h-9 items-center gap-1 rounded-full bg-secondary-50 px-3 text-[13px] font-semibold text-secondary transition-colors hover:bg-secondary-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
           <%= a.diagnostic_questions.size %>
           <%= lucide_icon "arrow-right", class: "h-3.5 w-3.5", "aria-hidden": true %>
         <% end %>
       <% end
     } },
-    { header: "Statut", cell: ->(a){ render "shared/badge", label: (a.active? ? "Actif" : "Inactif"), color: (a.active? ? :green : :gray) } }
+    { header: t("#{scope}.columns.status"), cell: ->(a){ render "shared/badge", label: (a.active? ? t("admin.common.active_f") : t("admin.common.inactive_f")), color: (a.active? ? :green : :gray) } }
   ],
   rows: @assessments,
   pagy: @pagy,
   actions: ->(a){
     capture do %>
       <% unless a.active? %>
-        <%= button_to activate_admin_assessment_path(a), method: :patch, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-fit-strong-bg text-fit-strong hover:bg-fit-strong-bg", title: "Activer", aria: { label: "Activer" } do %>
+        <%= button_to activate_admin_assessment_path(a), method: :patch, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-fit-strong-bg text-fit-strong hover:bg-fit-strong-bg", title: t("#{scope}.activate"), aria: { label: t("#{scope}.activate") } do %>
           <%= lucide_icon "check-circle", class: "h-4 w-4", "aria-hidden": true %>
         <% end %>
       <% end %>
@@ -35,7 +36,7 @@
         <%= lucide_icon "edit-3", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
       
-      <%= button_to admin_assessment_path(a), method: :delete, data: { turbo_confirm: "Confirmer la suppression ?" }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
+      <%= button_to admin_assessment_path(a), method: :delete, data: { turbo_confirm: t("admin.shared.confirm_delete") }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
         <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
       <% end %>
     <% end

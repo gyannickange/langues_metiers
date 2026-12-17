@@ -4,7 +4,7 @@
       <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
         <div class="mb-1 flex items-center gap-2 font-semibold">
           <%= lucide_icon :alert_circle, class: "w-4 h-4" %>
-          <%= t("errors.messages.not_saved", count: academic_field.errors.count, resource: "academic field") %>
+          <%= t("errors.messages.not_saved", count: academic_field.errors.count, resource: t("admin.academic_fields.resource")) %>
         </div>
         <ul class="list-disc list-inside opacity-90">
           <% academic_field.errors.full_messages.each do |msg| %>
@@ -14,18 +14,18 @@
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: form, field: :name, label: "Nom du domaine académique", type: "text" } %>
+    <%= render partial: "shared/form_field", locals: { form: form, field: :name, label: t("admin.academic_fields.form.name"), type: "text" } %>
 
     <% if academic_field.persisted? %>
       <div class="space-y-1">
-        <span class="text-[14px] font-semibold text-secondary">Slug</span>
+        <span class="text-[14px] font-semibold text-secondary"><%= t("admin.common.slug") %></span>
         <p class="font-mono text-[14px] text-ink-700"><%= academic_field.slug %></p>
       </div>
     <% end %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= form.submit t("Save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-      <%= link_to t("Cancel"), admin_academic_fields_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= form.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("admin.common.cancel"), admin_academic_fields_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
     </div>
   <% end %>
 </div>

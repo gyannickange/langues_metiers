@@ -1,17 +1,18 @@
-<% content_for :page_title, t("Users") %>
+<% scope = "admin.users.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: t("Users"),
-    subtitle: "Gérer les comptes utilisateurs et leurs permissions",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
     action_text: nil,
     action_url: nil %>
 
 <%= render "shared/table",
   columns: [
-    { header: "Email",   cell: ->(r){ link_to r.email, admin_user_path(r), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
-    { header: "Nom",     cell: ->(r){ [r.first_name, r.last_name].select(&:present?).join(" ").presence || "—" } },
-    { header: "Rôle",    cell: ->(r){ render "shared/badge", label: r.role, color: (r.role == "admin" ? :gold : :gray) } },
-    { header: "Créé le", cell: ->(r){ l(r.created_at, format: :short) } }
+    { header: t("#{scope}.columns.email"),   cell: ->(r){ link_to r.email, admin_user_path(r), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
+    { header: t("#{scope}.columns.name"),     cell: ->(r){ [r.first_name, r.last_name].select(&:present?).join(" ").presence || "—" } },
+    { header: t("#{scope}.columns.role"), cell: ->(r){ render "shared/badge", label: t("activerecord.enums.user.role.#{r.role}"), color: (r.role == "admin" ? :gold : :gray) } },
+    { header: t("#{scope}.columns.created_at"), cell: ->(r){ l(r.created_at, format: :short) } }
   ],
   rows: @users,
   pagy: @pagy %>

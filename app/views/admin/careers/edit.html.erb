@@ -1,9 +1,10 @@
-<% content_for :page_title, t("Edit Career") %>
+<% scope = "admin.careers.edit" %>
+<% content_for :page_title, t("#{scope}.page_title") %>
 
 <%= render "shared/page_header", 
-    title: "Modifier : #{@career.title}",
-    subtitle: "Mettre à jour les informations du profil",
-    action_text: "Retour aux profils",
+    title: t("#{scope}.title", name: @career.title),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.careers.back"),
     action_url: admin_careers_path,
     action_icon: "arrow-left" %>
 

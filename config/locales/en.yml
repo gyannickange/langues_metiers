@@ -1,8 +1,5 @@
 en:
   hello: "Hello"
-  Dashboard: "Dashboard"
-  Users: "Users"
-  Academic Fields: "Academic Fields"
   auth:
     login: "Log in"
     register: "Register"
@@ -218,7 +215,7 @@ en:
       submitting: "Opening your results…"
     new:
       title: "Strategic Repositioning Diagnostic"
-      price_info: "%Immediate access + personalized PDF report"
+      price_info: "Immediate access + personalized PDF report"
       test_offer: "Free during the testing phase"
       free_title: "Your diagnostic is free"
       free_description: "Get the complete diagnostic and your personalized report free of charge during our testing phase."
@@ -445,6 +442,9 @@ en:
           title: "DISC personality"
           subtitle: "Describes the working style · removes no career, only breaks ties between two careers of the same field"
   flash:
+    career_created: "Career created."
+    career_updated: "Career updated."
+    career_deleted: "Career deleted."
     forbidden: "You are not allowed to do this."
     academic_field_created: "Academic field created."
     academic_field_deleted: "Academic field deleted."

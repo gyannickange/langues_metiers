@@ -1,0 +1,342 @@
+fr:
+  admin:
+    page_title_fallback: "Admin"
+    nav:
+      dashboard: "Tableau de bord"
+      management: "Gestion"
+      diagnostics: "Diagnostics"
+      assessments: "Évaluations"
+      trajectories: "Trajectoires"
+      careers: "Carrières"
+      skills: "Compétences"
+      academic_fields: "Filières académiques"
+      users: "Utilisateurs"
+      resources: "Ressources"
+      learning_modules: "Modules de formation"
+      mentorship: "Mentorat"
+      settings: "Paramètres"
+    common:
+      save: "Enregistrer"
+      cancel: "Annuler"
+      edit: "Modifier"
+      delete: "Supprimer"
+      back_to_list: "Retour à la liste"
+      slug: "Slug"
+      position: "Position"
+      description: "Description"
+      choose: "— choisir —"
+      active: "Actif"
+      inactive: "Inactif"
+      active_f: "Active"
+      inactive_f: "Inactive"
+
+    academic_fields:
+      resource: "filière"
+      back: "Retour aux filières académiques"
+      index:
+        title: "Filières académiques"
+        subtitle: "Gérer les filières académiques"
+        new: "Nouvelle filière académique"
+        columns:
+          name: "Nom"
+          slug: "Slug"
+          position: "Position"
+      new:
+        title: "Nouvelle filière académique"
+        subtitle: "Ajouter une filière académique"
+      edit:
+        title: "Mettre à jour la filière académique"
+        subtitle: "Mettre à jour les informations de la filière académique"
+      show:
+        title: "Filière académique"
+        subtitle: "Détails de la filière académique"
+        name: "Nom de la filière"
+      form:
+        name: "Nom du domaine académique"
+
+    skills:
+      resource: "compétence"
+      back: "Retour aux compétences"
+      index:
+        title: "Compétences"
+        subtitle: "Gérer le référentiel des compétences techniques et transversales"
+        new: "Nouvelle compétence"
+        columns:
+          name: "Nom"
+          slug: "Slug"
+          position: "Position"
+      new:
+        title: "Nouvelle compétence"
+        subtitle: "Ajouter une compétence au référentiel"
+      edit:
+        title: "Modifier la compétence"
+        subtitle: "Mettre à jour les informations de la compétence"
+      show:
+        page_title: "Détails de la compétence"
+        title: "Compétence"
+        subtitle: "Consulter les détails du référentiel de compétences"
+        name: "Nom de la compétence"
+      form:
+        name: "Nom"
+        name_placeholder: "Ex : Communication interculturelle"
+        position: "Position (ordre d'affichage)"
+        description_placeholder: "Décrivez la compétence et son importance…"
+
+    careers:
+      resource: "métier"
+      back: "Retour aux carrières"
+      index:
+        title: "Carrières"
+        subtitle: "Gérer les métiers et opportunités professionnelles"
+        new: "Nouvelle carrière"
+        search_label: "Rechercher des métiers"
+        search_placeholder: "Titre ou description…"
+        status_filter_label: "Filtrer par statut"
+        all: "Toutes les carrières"
+        columns:
+          title: "Titre"
+          status: "Statut"
+        empty_title: "Aucune carrière trouvée"
+        empty_description: "Essayez d'ajuster votre recherche ou vos filtres pour trouver ce que vous cherchez."
+      new:
+        title: "Nouvelle carrière"
+        subtitle: "Ajouter un métier au référentiel"
+      edit:
+        page_title: "Modifier la carrière"
+        title: "Modifier : %{name}"
+        subtitle: "Mettre à jour les informations du métier"
+      form:
+        title: "Titre"
+        title_placeholder: "Ex : Traducteur / Interprète"
+        description_placeholder: "Décrivez les missions et responsabilités…"
+        status: "Statut"
+        academic_field: "Filière académique"
+        disc_types: "Types DISC"
+        required_skills: "Compétences requises"
+        no_skills_warning: "Ce métier est publié et éligible au diagnostic mais n'a aucune compétence requise renseignée : il obtiendra toujours un score de compétences de 0 dans le diagnostic."
+        affirmations: "Affirmations (une par ligne)"
+        affirmations_placeholder: "Une affirmation par ligne…"
+        first_action: "Première action"
+        premium_pitch: "Pitch premium"
+
+    trajectories:
+      resource: "trajectoire"
+      back: "Retour aux trajectoires"
+      index:
+        title: "Trajectoires"
+        subtitle: "Gérer les trajectoires professionnelles et profils associés"
+        new: "Nouvelle trajectoire"
+        columns:
+          career: "Métier"
+          axis: "Axe principal"
+          status: "Statut"
+      new:
+        title: "Nouvelle trajectoire"
+        subtitle: "Associer une trajectoire à un métier"
+      edit:
+        page_title: "Modifier la trajectoire"
+        title: "Modifier : %{name}"
+        subtitle: "Mettre à jour les informations de la trajectoire"
+      form:
+        career: "Métier associé"
+        career_prompt: "Choisir un métier…"
+        axe_1: "Axe 1 — Institutionnel / ONG"
+        axe_2: "Axe 2 — Secteur privé / hybride"
+        axe_3: "Axe 3 — Spécialisation long terme"
+        axe_placeholder: "Entrez le contenu de l'axe %{number}…"
+        active: "Trajectoire active"
+
+    mobile_operators:
+      resource: "opérateur"
+      back: "Retour aux opérateurs"
+      index:
+        title: "Opérateurs mobiles"
+        subtitle: "Gérer la liste des opérateurs mobiles et codes de paiement par pays"
+        new: "Nouvel opérateur"
+        confirm_delete: "Supprimer l'opérateur %{name} ?"
+        columns:
+          country: "Pays"
+          name: "Nom de l'opérateur"
+          code: "Code"
+          status: "Statut"
+      new:
+        title: "Nouvel opérateur"
+        subtitle: "Ajouter un opérateur Mobile Money"
+      edit:
+        title: "Modifier l'opérateur"
+        subtitle: "Mettre à jour les informations de l'opérateur"
+      form:
+        country_code: "Code pays (ex : CI, SN)"
+        code: "Code opérateur (pawaPay)"
+        name: "Nom de l'opérateur"
+        name_placeholder: "Ex : Moov Africa"
+        logo_url: "URL du logo"
+        active: "Opérateur actif"
+
+    assessments:
+      back: "Retour aux évaluations"
+      index:
+        title: "Évaluations"
+        subtitle: "Gérer les différents modèles de diagnostic"
+        new: "Nouvelle évaluation"
+        activate: "Activer"
+        questions_label:
+          one: "%{count} question, voir les questions"
+          other: "%{count} questions, voir les questions"
+        columns:
+          title: "Titre"
+          description: "Description"
+          questions: "Questions"
+          status: "Statut"
+      new:
+        page_title: "Nouvelle évaluation"
+        title: "Nouvelle évaluation"
+        subtitle: "Créer un nouveau modèle de diagnostic"
+      edit:
+        page_title: "Modifier l'évaluation"
+        title: "Modifier : %{name}"
+        subtitle: "Mettre à jour les informations de l'évaluation"
+      form:
+        title: "Titre de l'évaluation"
+        description: "Description (optionnelle)"
+        active: "Définir comme évaluation active (désactivera les autres)"
+
+    users:
+      index:
+        title: "Utilisateurs"
+        subtitle: "Gérer les comptes utilisateurs et leurs permissions"
+        columns:
+          email: "E-mail"
+          name: "Nom"
+          role: "Rôle"
+          created_at: "Créé le"
+      show:
+        page_title: "Utilisateur"
+        role: "Rôle"
+        profile: "Profil"
+        first_name: "Prénom"
+        last_name: "Nom"
+        city: "Ville"
+        country: "Pays"
+        diploma: "Diplôme"
+        employment_status: "Situation"
+        signed_up_at: "Inscrit le"
+        onboarding: "Onboarding"
+        onboarded: "Complet"
+        not_onboarded: "Incomplet"
+        skills: "Compétences"
+        no_skills: "Aucune compétence enregistrée."
+        diagnostics: "Diagnostics"
+        no_diagnostics: "Aucun diagnostic."
+        payments: "Paiements"
+        no_payments: "Aucun paiement."
+        columns:
+          date: "Date"
+          status: "Statut"
+          completed_at: "Complété le"
+          amount: "Montant"
+          provider: "Fournisseur"
+
+    diagnostic_questions:
+      kinds:
+        disc: "DISC"
+        interest: "Intérêt"
+        skill: "Compétence"
+      index:
+        page_title: "Questions du diagnostic"
+        back: "Retour à l'évaluation"
+        title: "Questions : %{name}"
+        subtitle: "Gérer les questions DISC, intérêt thématique et compétences"
+        filter_label: "Filtrer par type"
+        new: "Nouvelle question"
+        filters:
+          all: "Toutes"
+          interest: "Intérêt"
+          disc: "DISC"
+          skill: "Compétences"
+        columns:
+          order: "Ordre"
+          kind: "Type"
+          text: "Question"
+          metadata: "Métadonnée"
+          position: "Pos."
+          active: "Active"
+      empty:
+        title: "Aucune question"
+        all: "Aucune question pour cette évaluation."
+        kind: "Aucune question de ce type pour cette évaluation."
+      row:
+        click_to_edit: "Cliquer pour modifier"
+        active_label: "Question active"
+        confirm_delete: "Supprimer cette question ?"
+        options:
+          one: "%{count} option"
+          other: "%{count} options"
+      form:
+        kind: "Type de question"
+        kinds:
+          disc: "DISC (personnalité)"
+          interest: "Intérêt thématique"
+          skill: "Compétence"
+        text: "Texte de la question / affirmation"
+        disc_type: "Type DISC"
+        academic_field: "Filière académique"
+        skill: "Compétence"
+        skill_label: "Libellé affiché"
+        skill_label_placeholder: "Ex : Compétences numériques"
+        active: "Active"
+        reverse_scored: "Formulation négative (inverser le score)"
+        create: "Créer"
+
+    diagnostics:
+      show:
+        trace:
+          eyebrow: "Trace des réponses"
+          title: "Réponse par réponse"
+          intro: "Chaque ligne indique ce que l’utilisateur a choisi, la règle appliquée et les métiers qui en ont bénéficié."
+          count:
+            one: "%{count} élément analysable"
+            other: "%{count} éléments analysables"
+          filter_label: "Filtrer les réponses"
+          filters:
+            all: "Toutes"
+            disc: "DISC"
+            interest: "Intérêts"
+            skill: "Compétences"
+            affirmation: "Affirmations"
+            scored: "Ont compté"
+          answer_value: "Réponse %{value}"
+          user_choice: "Choix de l’utilisateur"
+          contribution: "Contribution au calcul"
+          still_visible: "Elle reste visible pour contrôler l’intégralité des réponses."
+          affirmation_validated: "Affirmation validée"
+          legacy_bonus: "Cette validation a ajouté un bonus au score du métier concerné."
+          no_match: "Aucune réponse ne correspond à ce filtre."
+          empty_title: "Aucune réponse"
+          empty_description: "Aucune donnée enregistrée pour ce diagnostic."
+      score_overview:
+        eyebrow: "Audit du calcul"
+        title: "Pourquoi ces métiers ont-ils été proposés ?"
+        intro: "Les scores ci-dessous reconstituent la décision à partir des données enregistrées au moment du diagnostic. Ils permettent de vérifier la logique du classement, pas de noter l’utilisateur."
+        key_point_title: "À retenir"
+        legacy_key_point: "DISC et filière académique servent à filtrer les métiers en amont. Le score final ne combine que compétences et affirmations."
+        rules_label: "Règles de calcul"
+        legacy_rules:
+          - title: "DISC"
+            label: "Filtre en amont"
+            description: "Sert à retenir ce métier parmi les candidats, ne compte pas dans le score final."
+          - title: "Filière académique"
+            label: "Filtre en amont"
+            description: "Sert à retenir ce métier parmi les candidats, ne compte pas dans le score final."
+          - title: "Compétences"
+            label: "40% du score final"
+            description: "Pourcentage des compétences requises que l’utilisateur a cochées."
+          - title: "Affirmations"
+            label: "60% du score final"
+            description: "Moyenne normalisée des notes de 1 à 5 données aux affirmations du métier."
+        detail_title: "Détail par métier"
+        detail_intro: "Ouvrez un métier pour voir exactement comment son score a été construit."
+        candidates:
+          one: "%{count} candidat"
+          other: "%{count} candidats"
+        points: "%{points} pts"

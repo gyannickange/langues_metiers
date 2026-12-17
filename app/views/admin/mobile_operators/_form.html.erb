@@ -4,7 +4,7 @@
       <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
         <div class="mb-1 flex items-center gap-2 font-semibold">
           <%= lucide_icon "alert-circle", class: "w-4 h-4" %>
-          <%= t("errors.messages.not_saved", count: operator.errors.count, resource: "opérateur") %>
+          <%= t("errors.messages.not_saved", count: operator.errors.count, resource: t("admin.mobile_operators.resource")) %>
         </div>
         <ul class="list-disc list-inside opacity-90">
           <% operator.errors.full_messages.each do |msg| %>
@@ -15,19 +15,19 @@
     <% end %>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-      <%= render partial: "shared/form_field", locals: { form: f, field: :country_code, label: "Code Pays (ex: CI, SN)", type: "text", placeholder: "CI", extra_classes: "font-bold font-mono uppercase" } %>
-      <%= render partial: "shared/form_field", locals: { form: f, field: :code, label: "Code Opérateur (Pawapay)", type: "text", placeholder: "MOOV_CI", extra_classes: "font-bold font-mono uppercase" } %>
+      <%= render partial: "shared/form_field", locals: { form: f, field: :country_code, label: t("admin.mobile_operators.form.country_code"), type: "text", placeholder: "CI", extra_classes: "font-bold font-mono uppercase" } %>
+      <%= render partial: "shared/form_field", locals: { form: f, field: :code, label: t("admin.mobile_operators.form.code"), type: "text", placeholder: "MOOV_CI", extra_classes: "font-bold font-mono uppercase" } %>
     </div>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :name, label: "Nom de l'Opérateur", type: "text", placeholder: "Ex: Moov Africa" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :name, label: t("admin.mobile_operators.form.name"), type: "text", placeholder: t("admin.mobile_operators.form.name_placeholder") } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :logo_url, label: "URL du Logo", type: "text", placeholder: "https://..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :logo_url, label: t("admin.mobile_operators.form.logo_url"), type: "text", placeholder: "https://..." } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: "Opérateur Actif", type: "checkbox" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: t("admin.mobile_operators.form.active"), type: "checkbox" } %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= f.submit "Enregistrer", class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-      <%= link_to "Annuler", admin_mobile_operators_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= f.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("admin.common.cancel"), admin_mobile_operators_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
     </div>
   <% end %>
 </div>

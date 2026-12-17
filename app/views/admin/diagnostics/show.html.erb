@@ -63,11 +63,11 @@
     <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <div class="mb-6 flex flex-col gap-3 border-b border-slate-100 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p class="text-xs font-black uppercase tracking-wide text-[var(--color-primary)]">Trace des réponses</p>
-          <h3 class="mt-1 text-2xl font-bold text-slate-800">Réponse par réponse</h3>
-          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Chaque ligne indique ce que l’utilisateur a choisi, la règle appliquée et les métiers qui en ont bénéficié.</p>
+          <p class="text-xs font-black uppercase tracking-wide text-[var(--color-primary)]"><%= t("admin.diagnostics.show.trace.eyebrow") %></p>
+          <h3 class="mt-1 text-2xl font-bold text-slate-800"><%= t("admin.diagnostics.show.trace.title") %></h3>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500"><%= t("admin.diagnostics.show.trace.intro") %></p>
         </div>
-        <span class="text-xs font-bold text-slate-400"><%= @answers.size + @attribution.affirmation_rows.size %> éléments analysables</span>
+        <span class="text-xs font-bold text-slate-400"><%= t("admin.diagnostics.show.trace.count", count: @answers.size + @attribution.affirmation_rows.size) %></span>
       </div>
 
       <% affirmation_rows = @attribution.affirmation_rows %>
@@ -75,8 +75,9 @@
         <div data-controller="answer-filter"
              data-answer-filter-active-class="bg-[var(--color-secondary)] text-white shadow-sm"
              data-answer-filter-inactive-class="bg-white text-slate-500 hover:text-slate-800">
-          <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer les réponses">
-            <% [["all", "Toutes"], ["disc", "DISC"], ["interest", "Intérêts"], ["skill", "Compétences"], ["affirmation", "Affirmations"], ["scored", "Ont compté"]].each_with_index do |(value, text), i| %>
+          <div class="mb-6 flex flex-wrap gap-2" role="group" aria-label="<%= t("admin.diagnostics.show.trace.filter_label") %>">
+            <% %w[all disc interest skill affirmation scored].each_with_index do |value, i| %>
+              <% text = t("admin.diagnostics.show.trace.filters.#{value}") %>
               <button type="button"
                       class="min-h-11 rounded-full border border-slate-200 px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 <%= i.zero? ? "bg-[var(--color-secondary)] text-white shadow-sm" : "bg-white text-slate-500 hover:text-slate-800" %>"
                       data-answer-filter-target="button"
@@ -115,17 +116,17 @@
                         <span class="text-xs font-bold text-slate-400"><%= @attribution.question_kind_label(answer.diagnostic_question) %></span>
                         <h4 class="mt-1 font-bold leading-6 text-slate-800"><%= answer.diagnostic_question.text %></h4>
                       </div>
-                      <span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">Réponse <%= answer.answer_value %></span>
+                      <span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600"><%= t("admin.diagnostics.show.trace.answer_value", value: answer.answer_value) %></span>
                     </div>
 
                     <div class="mt-4 rounded-xl bg-slate-50 p-4">
-                      <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Choix de l’utilisateur</p>
+                      <p class="text-xs font-bold uppercase tracking-wide text-slate-400"><%= t("admin.diagnostics.show.trace.user_choice") %></p>
                       <p class="mt-1 font-bold text-slate-800"><%= @attribution.answer_value_label(answer) %></p>
                     </div>
 
                     <% if details.any? %>
                       <div class="mt-4 space-y-2">
-                        <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Contribution au calcul</p>
+                        <p class="text-xs font-bold uppercase tracking-wide text-slate-400"><%= t("admin.diagnostics.show.trace.contribution") %></p>
                         <% details.each do |detail| %>
                           <div class="flex flex-col gap-1 rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <div>
@@ -137,7 +138,7 @@
                         <% end %>
                       </div>
                     <% else %>
-                      <p class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500"><%= @attribution.no_contribution_text(answer.diagnostic_question) %> Elle reste visible pour contrôler l’intégralité des réponses.</p>
+                      <p class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500"><%= @attribution.no_contribution_text(answer.diagnostic_question) %> <%= t("admin.diagnostics.show.trace.still_visible") %></p>
                     <% end %>
                   </div>
                 </div>
@@ -153,23 +154,23 @@
                 <div class="flex gap-4">
                   <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-black text-amber-700"><%= @answers.size + idx + 1 %></div>
                   <div>
-                    <p class="text-xs font-bold uppercase tracking-wide text-amber-700">Affirmation validée</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-amber-700"><%= t("admin.diagnostics.show.trace.affirmation_validated") %></p>
                     <p class="mt-1 font-bold leading-6 text-slate-800"><%= row[:label] %> · « <%= row[:text] %> »</p>
-                    <p class="mt-2 text-sm text-slate-600"><%= @attribution.legacy? ? "Cette validation a ajouté un bonus au score du métier concerné." : t("admin.diagnostic_method.audit.answer_counts") %></p>
+                    <p class="mt-2 text-sm text-slate-600"><%= @attribution.legacy? ? t("admin.diagnostics.show.trace.legacy_bonus") : t("admin.diagnostic_method.audit.answer_counts") %></p>
                   </div>
                 </div>
               </article>
             <% end %>
           </div>
           <p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm text-slate-500" data-answer-filter-target="empty" hidden>
-            Aucune réponse ne correspond à ce filtre.
+            <%= t("admin.diagnostics.show.trace.no_match") %>
           </p>
         </div>
       <% else %>
         <%= render "shared/empty_state",
                    icon: "clipboard-list",
-                   title: "Aucune réponse",
-                   description: "Aucune donnée enregistrée pour ce diagnostic." %>
+                   title: t("admin.diagnostics.show.trace.empty_title"),
+                   description: t("admin.diagnostics.show.trace.empty_description") %>
       <% end %>
     </div>
   </div>

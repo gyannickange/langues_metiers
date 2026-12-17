@@ -1,0 +1,344 @@
+en:
+  admin:
+    page_title_fallback: "Admin"
+    nav:
+      dashboard: "Dashboard"
+      management: "Management"
+      diagnostics: "Diagnostics"
+      assessments: "Assessments"
+      trajectories: "Trajectories"
+      careers: "Careers"
+      skills: "Skills"
+      academic_fields: "Academic fields"
+      users: "Users"
+      resources: "Resources"
+      learning_modules: "Learning modules"
+      mentorship: "Mentorship"
+      settings: "Settings"
+    shared:
+      confirm_delete: "Confirm deletion?"
+    common:
+      save: "Save"
+      cancel: "Cancel"
+      edit: "Edit"
+      delete: "Delete"
+      back_to_list: "Back to list"
+      slug: "Slug"
+      position: "Position"
+      description: "Description"
+      choose: "— choose —"
+      active: "Active"
+      inactive: "Inactive"
+      active_f: "Active"
+      inactive_f: "Inactive"
+
+    academic_fields:
+      resource: "academic field"
+      back: "Back to academic fields"
+      index:
+        title: "Academic fields"
+        subtitle: "Manage academic fields"
+        new: "New academic field"
+        columns:
+          name: "Name"
+          slug: "Slug"
+          position: "Position"
+      new:
+        title: "New academic field"
+        subtitle: "Add an academic field"
+      edit:
+        title: "Update the academic field"
+        subtitle: "Update the academic field's details"
+      show:
+        title: "Academic field"
+        subtitle: "Academic field details"
+        name: "Field name"
+      form:
+        name: "Academic field name"
+
+    skills:
+      resource: "skill"
+      back: "Back to skills"
+      index:
+        title: "Skills"
+        subtitle: "Manage the technical and soft skills reference"
+        new: "New skill"
+        columns:
+          name: "Name"
+          slug: "Slug"
+          position: "Position"
+      new:
+        title: "New skill"
+        subtitle: "Add a skill to the reference"
+      edit:
+        title: "Edit skill"
+        subtitle: "Update the skill's details"
+      show:
+        page_title: "Skill details"
+        title: "Skill"
+        subtitle: "Skill reference details"
+        name: "Skill name"
+      form:
+        name: "Name"
+        name_placeholder: "E.g. Intercultural communication"
+        position: "Position (display order)"
+        description_placeholder: "Describe the skill and why it matters…"
+
+    careers:
+      resource: "career"
+      back: "Back to careers"
+      index:
+        title: "Careers"
+        subtitle: "Manage careers and professional opportunities"
+        new: "New career"
+        search_label: "Search careers"
+        search_placeholder: "Title or description…"
+        status_filter_label: "Filter by status"
+        all: "All careers"
+        columns:
+          title: "Title"
+          status: "Status"
+        empty_title: "No careers found"
+        empty_description: "Try adjusting your search or filters to find what you're looking for."
+      new:
+        title: "New career"
+        subtitle: "Add a career to the reference"
+      edit:
+        page_title: "Edit career"
+        title: "Edit: %{name}"
+        subtitle: "Update the career's details"
+      form:
+        title: "Title"
+        title_placeholder: "E.g. Translator / Interpreter"
+        description_placeholder: "Describe the tasks and responsibilities…"
+        status: "Status"
+        academic_field: "Academic field"
+        disc_types: "DISC types"
+        required_skills: "Required skills"
+        no_skills_warning: "This career is published and eligible for the diagnostic but has no required skill: it will always get a skills score of 0 in the diagnostic."
+        affirmations: "Statements (one per line)"
+        affirmations_placeholder: "One statement per line…"
+        first_action: "First action"
+        premium_pitch: "Premium pitch"
+
+    trajectories:
+      resource: "trajectory"
+      back: "Back to trajectories"
+      index:
+        title: "Trajectories"
+        subtitle: "Manage career trajectories and related profiles"
+        new: "New trajectory"
+        columns:
+          career: "Career"
+          axis: "Main axis"
+          status: "Status"
+      new:
+        title: "New trajectory"
+        subtitle: "Attach a trajectory to a career"
+      edit:
+        page_title: "Edit trajectory"
+        title: "Edit: %{name}"
+        subtitle: "Update the trajectory's details"
+      form:
+        career: "Related career"
+        career_prompt: "Choose a career…"
+        axe_1: "Axis 1 — Institutional / NGO"
+        axe_2: "Axis 2 — Private / hybrid sector"
+        axe_3: "Axis 3 — Long-term specialisation"
+        axe_placeholder: "Enter the content of axis %{number}…"
+        active: "Active trajectory"
+
+    mobile_operators:
+      resource: "operator"
+      back: "Back to operators"
+      index:
+        title: "Mobile operators"
+        subtitle: "Manage mobile operators and payment codes per country"
+        new: "New operator"
+        confirm_delete: "Delete operator %{name}?"
+        columns:
+          country: "Country"
+          name: "Operator name"
+          code: "Code"
+          status: "Status"
+      new:
+        title: "New operator"
+        subtitle: "Add a Mobile Money operator"
+      edit:
+        title: "Edit operator"
+        subtitle: "Update the operator's details"
+      form:
+        country_code: "Country code (e.g. CI, SN)"
+        code: "Operator code (pawaPay)"
+        name: "Operator name"
+        name_placeholder: "E.g. Moov Africa"
+        logo_url: "Logo URL"
+        active: "Active operator"
+
+    assessments:
+      back: "Back to assessments"
+      index:
+        title: "Assessments"
+        subtitle: "Manage the diagnostic templates"
+        new: "New assessment"
+        activate: "Activate"
+        questions_label:
+          one: "%{count} question, see the questions"
+          other: "%{count} questions, see the questions"
+        columns:
+          title: "Title"
+          description: "Description"
+          questions: "Questions"
+          status: "Status"
+      new:
+        page_title: "New assessment"
+        title: "New assessment"
+        subtitle: "Create a new diagnostic template"
+      edit:
+        page_title: "Edit assessment"
+        title: "Edit: %{name}"
+        subtitle: "Update the assessment's details"
+      form:
+        title: "Assessment title"
+        description: "Description (optional)"
+        active: "Make this the active assessment (deactivates the others)"
+
+    users:
+      index:
+        title: "Users"
+        subtitle: "Manage user accounts and their permissions"
+        columns:
+          email: "Email"
+          name: "Name"
+          role: "Role"
+          created_at: "Created on"
+      show:
+        page_title: "User"
+        role: "Role"
+        profile: "Profile"
+        first_name: "First name"
+        last_name: "Last name"
+        city: "City"
+        country: "Country"
+        diploma: "Degree"
+        employment_status: "Situation"
+        signed_up_at: "Signed up on"
+        onboarding: "Onboarding"
+        onboarded: "Complete"
+        not_onboarded: "Incomplete"
+        skills: "Skills"
+        no_skills: "No skill recorded."
+        diagnostics: "Diagnostics"
+        no_diagnostics: "No diagnostic."
+        payments: "Payments"
+        no_payments: "No payment."
+        columns:
+          date: "Date"
+          status: "Status"
+          completed_at: "Completed on"
+          amount: "Amount"
+          provider: "Provider"
+
+    diagnostic_questions:
+      kinds:
+        disc: "DISC"
+        interest: "Interest"
+        skill: "Skill"
+      index:
+        page_title: "Diagnostic questions"
+        back: "Back to the assessment"
+        title: "Questions: %{name}"
+        subtitle: "Manage DISC, topic interest and skill questions"
+        filter_label: "Filter by type"
+        new: "New question"
+        filters:
+          all: "All"
+          interest: "Interest"
+          disc: "DISC"
+          skill: "Skills"
+        columns:
+          order: "Order"
+          kind: "Type"
+          text: "Question"
+          metadata: "Metadata"
+          position: "Pos."
+          active: "Active"
+      empty:
+        title: "No question"
+        all: "No question for this assessment."
+        kind: "No question of this type for this assessment."
+      row:
+        click_to_edit: "Click to edit"
+        active_label: "Active question"
+        confirm_delete: "Delete this question?"
+        options:
+          one: "%{count} option"
+          other: "%{count} options"
+      form:
+        kind: "Question type"
+        kinds:
+          disc: "DISC (personality)"
+          interest: "Topic interest"
+          skill: "Skill"
+        text: "Question / statement text"
+        disc_type: "DISC type"
+        academic_field: "Academic field"
+        skill: "Skill"
+        skill_label: "Displayed label"
+        skill_label_placeholder: "E.g. Digital skills"
+        active: "Active"
+        reverse_scored: "Negative wording (reverse the score)"
+        create: "Create"
+
+    diagnostics:
+      show:
+        trace:
+          eyebrow: "Answer trace"
+          title: "Answer by answer"
+          intro: "Each line shows what the user chose, the rule applied and the careers that benefited."
+          count:
+            one: "%{count} item to analyse"
+            other: "%{count} items to analyse"
+          filter_label: "Filter answers"
+          filters:
+            all: "All"
+            disc: "DISC"
+            interest: "Interests"
+            skill: "Skills"
+            affirmation: "Statements"
+            scored: "Counted"
+          answer_value: "Answer %{value}"
+          user_choice: "User's choice"
+          contribution: "Contribution to the score"
+          still_visible: "It stays visible so every answer can be checked."
+          affirmation_validated: "Statement validated"
+          legacy_bonus: "This validation added a bonus to the related career's score."
+          no_match: "No answer matches this filter."
+          empty_title: "No answer"
+          empty_description: "No data recorded for this diagnostic."
+      score_overview:
+        eyebrow: "Score audit"
+        title: "Why were these careers suggested?"
+        intro: "The scores below rebuild the decision from the data recorded at the time of the diagnostic. They check the ranking logic; they do not grade the user."
+        key_point_title: "Key point"
+        legacy_key_point: "DISC and academic field filter careers upstream. The final score only combines skills and statements."
+        rules_label: "Scoring rules"
+        legacy_rules:
+          - title: "DISC"
+            label: "Upstream filter"
+            description: "Used to shortlist this career among candidates; does not count in the final score."
+          - title: "Academic field"
+            label: "Upstream filter"
+            description: "Used to shortlist this career among candidates; does not count in the final score."
+          - title: "Skills"
+            label: "40% of the final score"
+            description: "Share of the required skills the user ticked."
+          - title: "Statements"
+            label: "60% of the final score"
+            description: "Normalised average of the 1 to 5 ratings given to the career's statements."
+        detail_title: "Detail per career"
+        detail_intro: "Open a career to see exactly how its score was built."
+        candidates:
+          one: "%{count} candidate"
+          other: "%{count} candidates"
+        points: "%{points} pts"

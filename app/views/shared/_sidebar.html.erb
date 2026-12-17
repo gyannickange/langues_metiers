@@ -1,55 +1,55 @@
 <div class="flex flex-col h-full">
   <nav class="flex flex-1 flex-col gap-1 py-2" aria-label="<%= t("admin.navigation_label") %>">
     <%= link_to admin_root_path, class: nav_link_class(admin_root_path), aria: { current: ("page" if nav_link_active?(admin_root_path)) } do %>
-      <span><%= t("Dashboard") %></span>
+      <span><%= t("admin.nav.dashboard") %></span>
     <% end %>
 
     <div class="px-3 pb-1.5 pt-4">
-      <span class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500"><%= t("Management") %></span>
+      <span class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500"><%= t("admin.nav.management") %></span>
     </div>
 
     <%= link_to admin_diagnostics_path, class: nav_link_class(admin_diagnostics_path), aria: { current: ("page" if nav_link_active?(admin_diagnostics_path)) } do %>
-      <span><%= t("Diagnostics") %></span>
+      <span><%= t("admin.nav.diagnostics") %></span>
     <% end %>
 
     <%= link_to admin_assessments_path, class: nav_link_class(admin_assessments_path), aria: { current: ("page" if nav_link_active?(admin_assessments_path)) } do %>
-      <span><%= t("Assessments") %></span>
+      <span><%= t("admin.nav.assessments") %></span>
     <% end %>
 
     <%= link_to admin_trajectories_path, class: nav_link_class(admin_trajectories_path), aria: { current: ("page" if nav_link_active?(admin_trajectories_path)) } do %>
-      <span><%= t("Trajectories") %></span>
+      <span><%= t("admin.nav.trajectories") %></span>
     <% end %>
 
     <%= link_to admin_careers_path, class: nav_link_class(admin_careers_path), aria: { current: ("page" if nav_link_active?(admin_careers_path)) } do %>
-      <span><%= t("Careers") %></span>
+      <span><%= t("admin.nav.careers") %></span>
     <% end %>
 
     <%= link_to admin_skills_path, class: nav_link_class(admin_skills_path), aria: { current: ("page" if nav_link_active?(admin_skills_path)) } do %>
-      <span><%= t("Skills") %></span>
+      <span><%= t("admin.nav.skills") %></span>
     <% end %>
 
     <%= link_to admin_academic_fields_path, class: nav_link_class(admin_academic_fields_path), aria: { current: ("page" if nav_link_active?(admin_academic_fields_path)) } do %>
-      <span><%= t("Academic Fields") %></span>
+      <span><%= t("admin.nav.academic_fields") %></span>
     <% end %>
 
     <%= link_to admin_users_path, class: nav_link_class(admin_users_path), aria: { current: ("page" if nav_link_active?(admin_users_path)) } do %>
-      <span><%= t("Users") %></span>
+      <span><%= t("admin.nav.users") %></span>
     <% end %>
 
     <div class="px-3 pb-1.5 pt-4">
-      <span class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500"><%= t("Resources") %></span>
+      <span class="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500"><%= t("admin.nav.resources") %></span>
     </div>
 
     <%= link_to "#", class: nav_link_class("#"), aria: { current: ("page" if nav_link_active?("#")) } do %>
-      <span><%= t("Learning Modules") %></span>
+      <span><%= t("admin.nav.learning_modules") %></span>
     <% end %>
 
     <%= link_to "#", class: nav_link_class("#"), aria: { current: ("page" if nav_link_active?("#")) } do %>
-      <span><%= t("Mentorship") %></span>
+      <span><%= t("admin.nav.mentorship") %></span>
     <% end %>
 
     <%= link_to "#", class: nav_link_class("#"), aria: { current: ("page" if nav_link_active?("#")) } do %>
-      <span><%= t("Settings") %></span>
+      <span><%= t("admin.nav.settings") %></span>
     <% end %>
   </nav>
 </div>

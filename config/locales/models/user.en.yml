@@ -13,6 +13,9 @@ en:
         priority: "Priority"
     enums:
       user:
+        role:
+          user: "User"
+          admin: "Administrator"
         priority:
           emploi_rapide: "Find a job quickly"
           passion: "Do a job I am passionate about"

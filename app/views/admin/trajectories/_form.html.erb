@@ -4,7 +4,7 @@
       <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
         <div class="mb-1 flex items-center gap-2 font-semibold">
           <%= lucide_icon "alert-circle", class: "w-4 h-4" %>
-          <%= t("errors.messages.not_saved", count: trajectory.errors.count, resource: "trajectoire") %>
+          <%= t("errors.messages.not_saved", count: trajectory.errors.count, resource: t("admin.trajectories.resource")) %>
         </div>
         <ul class="list-disc list-inside opacity-90">
           <% trajectory.errors.full_messages.each do |msg| %>
@@ -14,20 +14,20 @@
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :career_id, label: "Métier associé", type: "select",
-          options: @careers.map { |c| [c.title, c.id] }, prompt: "Choisir un métier..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :career_id, label: t("admin.trajectories.form.career"), type: "select",
+          options: @careers.map { |c| [c.title, c.id] }, prompt: t("admin.trajectories.form.career_prompt") } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :axe_1, label: "Axe 1 — Institutionnel / ONG", type: "text_area", rows: 3, placeholder: "Entrez le contenu de l'axe 1..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :axe_1, label: t("admin.trajectories.form.axe_1"), type: "text_area", rows: 3, placeholder: t("admin.trajectories.form.axe_placeholder", number: 1) } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :axe_2, label: "Axe 2 — Secteur privé / hybride", type: "text_area", rows: 3, placeholder: "Entrez le contenu de l'axe 2..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :axe_2, label: t("admin.trajectories.form.axe_2"), type: "text_area", rows: 3, placeholder: t("admin.trajectories.form.axe_placeholder", number: 2) } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :axe_3, label: "Axe 3 — Spécialisation long terme", type: "text_area", rows: 3, placeholder: "Entrez le contenu de l'axe 3..." } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :axe_3, label: t("admin.trajectories.form.axe_3"), type: "text_area", rows: 3, placeholder: t("admin.trajectories.form.axe_placeholder", number: 3) } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: "Trajectoire Active", type: "checkbox" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: t("admin.trajectories.form.active"), type: "checkbox" } %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= f.submit "Enregistrer", class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-      <%= link_to "Annuler", admin_trajectories_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= f.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("admin.common.cancel"), admin_trajectories_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
     </div>
   <% end %>
 </div>

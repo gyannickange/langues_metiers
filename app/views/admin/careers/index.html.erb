@@ -1,9 +1,10 @@
-<% content_for :page_title, t("Careers") %>
+<% scope = "admin.careers.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: t("Careers"),
-    subtitle: "Gérer les métiers et opportunités professionnelles",
-    action_text: t("New Career"),
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_career_path,
     action_icon: "plus" %>
 
@@ -13,8 +14,8 @@
                 class: "flex w-full flex-wrap items-end gap-2 sm:w-auto" do %>
     <%= hidden_field_tag :status, @status if @status.present? %>
     <label class="flex min-w-0 flex-1 flex-col gap-1.5 text-[14px] font-semibold text-secondary sm:flex-none">
-      <%= t("Search careers", default: "Rechercher des métiers") %>
-      <%= search_field_tag :q, @query, placeholder: "#{t("Search careers", default: "Rechercher des métiers")}…",
+      <%= t("#{scope}.search_label") %>
+      <%= search_field_tag :q, @query, placeholder: t("#{scope}.search_placeholder"),
                            class: "h-11 w-full rounded-[10px] border-[1.5px] border-secondary-200 bg-white px-3 text-[15px] font-normal text-foreground focus:border-secondary focus:outline-none focus:ring-2 focus:ring-primary sm:w-[280px]" %>
     </label>
     <button type="submit" class="inline-flex h-11 items-center gap-2 rounded-[10px] bg-secondary px-4 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
@@ -23,10 +24,10 @@
     </button>
   <% end %>
 
-  <div class="flex flex-wrap gap-2" role="group">
+  <div class="flex flex-wrap gap-2" role="group" aria-label="<%= t("#{scope}.status_filter_label") %>">
     <% [ nil, *Career.statuses.keys ].each do |st| %>
       <% active = st.to_s == @status.to_s %>
-      <%= link_to (st ? st.humanize : t("Toutes les carrières")), admin_careers_path({ status: st, q: @query.presence }.compact),
+      <%= link_to (st ? t("activerecord.enums.career.status.#{st}") : t("#{scope}.all")), admin_careers_path({ status: st, q: @query.presence }.compact),
                   aria: { current: ("page" if active) },
                   class: "#{chip} #{active ? "border-secondary bg-secondary text-white" : "border-secondary-200 bg-white text-secondary hover:border-secondary"}" %>
     <% end %>
@@ -37,8 +38,8 @@
   <% if @careers.any? %>
     <%= render "shared/table",
       columns: [
-        { header: "Titre",  cell: ->(r){ content_tag(:span, r.title, class: "font-semibold text-foreground") } },
-        { header: "Statut", cell: ->(r){ render "shared/badge", label: r.status, color: (r.published? ? :green : :gray) } }
+        { header: t("#{scope}.columns.title"),  cell: ->(r){ content_tag(:span, r.title, class: "font-semibold text-foreground") } },
+        { header: t("#{scope}.columns.status"), cell: ->(r){ render "shared/badge", label: t("activerecord.enums.career.status.#{r.status}"), color: (r.published? ? :green : :gray) } }
       ],
       rows: @careers,
       pagy: @pagy,
@@ -47,7 +48,7 @@
           <%= link_to edit_admin_career_path(r), class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-secondary-200 text-secondary hover:border-secondary hover:bg-secondary-50", aria: { label: t("admin.table.edit") }, data: { turbo_frame: "_top" } do %>
             <%= lucide_icon "edit-3", class: "h-4 w-4", "aria-hidden": true %>
           <% end %>
-          <%= button_to admin_career_path(r), method: :delete, data: { turbo_confirm: t("Are you sure?"), turbo_frame: "_top" }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
+          <%= button_to admin_career_path(r), method: :delete, data: { turbo_confirm: t("admin.shared.confirm_delete"), turbo_frame: "_top" }, class: "inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-[10px] border-[1.5px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary border-primary-200 text-primary-700 hover:bg-primary-50", aria: { label: t("admin.table.delete") } do %>
             <%= lucide_icon "trash-2", class: "h-4 w-4", "aria-hidden": true %>
           <% end %>
         <% end
@@ -55,8 +56,8 @@
   <% else %>
     <%= render "shared/empty_state",
                icon: "search-x",
-               title: t("No careers found"),
-               description: t("Try adjusting your search or filters to find what you're looking for."),
+               title: t("#{scope}.empty_title"),
+               description: t("#{scope}.empty_description"),
                clear_url: admin_careers_path %>
   <% end %>
 </div>

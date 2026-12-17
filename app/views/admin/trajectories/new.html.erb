@@ -1,5 +1,11 @@
-<%# app/views/admin/trajectories/new.html.erb %>
-<div class="px-6 py-6">
-  <h1 class="text-xl font-bold mb-6">Nouvelle Trajectoire</h1>
-  <%= render "form", trajectory: @trajectory %>
-</div>
+<% scope = "admin.trajectories.new" %>
+<% content_for :page_title, t("#{scope}.title") %>
+
+<%= render "shared/page_header",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.trajectories.back"),
+    action_url: admin_trajectories_path,
+    action_icon: "arrow-left" %>
+
+<%= render "form", trajectory: @trajectory %>

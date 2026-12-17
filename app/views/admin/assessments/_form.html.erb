@@ -10,15 +10,15 @@
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :title, label: "Titre de l'évaluation", type: "text" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :title, label: t("admin.assessments.form.title"), type: "text" } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :description, label: "Description (optionnelle)", type: "text_area", rows: 4 } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :description, label: t("admin.assessments.form.description"), type: "text_area", rows: 4 } %>
 
-    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: "Définir comme évaluation active (désactivera les autres)", type: "checkbox" } %>
+    <%= render partial: "shared/form_field", locals: { form: f, field: :active, label: t("admin.assessments.form.active"), type: "checkbox" } %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= link_to "Annuler", admin_assessments_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
-      <%= f.submit "Enregistrer", class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("admin.common.cancel"), admin_assessments_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= f.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
     </div>
   <% end %>
 </div>

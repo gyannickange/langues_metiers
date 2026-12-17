@@ -4,28 +4,22 @@
     <div class="surface-dark rounded-3xl bg-[var(--color-secondary)] p-6 text-white shadow-sm sm:p-8">
       <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
-          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-highlight">Audit du calcul</p>
-          <h2 id="score-overview-title" class="text-2xl font-bold">Pourquoi ces métiers ont-ils été proposés ?</h2>
+          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-highlight"><%= t("admin.diagnostics.score_overview.eyebrow") %></p>
+          <h2 id="score-overview-title" class="text-2xl font-bold"><%= t("admin.diagnostics.score_overview.title") %></h2>
           <p class="mt-3 text-sm leading-6 text-white/75">
-            Les scores ci-dessous reconstituent la décision à partir des données enregistrées au moment du diagnostic.
-            Ils permettent de vérifier la logique du classement, pas de noter l’utilisateur.
+            <%= t("admin.diagnostics.score_overview.intro") %>
           </p>
         </div>
         <div class="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-sm text-white/85 lg:max-w-xs">
-          <p class="font-bold text-white">À retenir</p>
-          <p class="mt-1 leading-5"><%= attribution.legacy? ? "DISC et filière académique servent à filtrer les métiers en amont. Le score final ne combine que compétences et affirmations." : t("admin.diagnostic_method.audit.key_point") %></p>
+          <p class="font-bold text-white"><%= t("admin.diagnostics.score_overview.key_point_title") %></p>
+          <p class="mt-1 leading-5"><%= attribution.legacy? ? t("admin.diagnostics.score_overview.legacy_key_point") : t("admin.diagnostic_method.audit.key_point") %></p>
         </div>
       </div>
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Règles de calcul">
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="<%= t("admin.diagnostics.score_overview.rules_label") %>">
       <% rules = if attribution.legacy?
-           [
-             ["DISC", "Filtre en amont", "Sert à retenir ce métier parmi les candidats, ne compte pas dans le score final."],
-             ["Filière académique", "Filtre en amont", "Sert à retenir ce métier parmi les candidats, ne compte pas dans le score final."],
-             ["Compétences", "40% du score final", "Pourcentage des compétences requises que l’utilisateur a cochées."],
-             ["Affirmations", "60% du score final", "Moyenne normalisée des notes de 1 à 5 données aux affirmations du métier."]
-           ]
+           t("admin.diagnostics.score_overview.legacy_rules").map { |rule| rule.values_at(:title, :label, :description) }
          else
            t("admin.diagnostic_method.audit.rules").map { |rule| rule.values_at(:title, :label, :description) }
          end %>
@@ -73,10 +67,10 @@
     <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h3 class="text-lg font-bold text-slate-800">Détail par métier</h3>
-          <p class="mt-1 text-sm text-slate-500">Ouvrez un métier pour voir exactement comment son score a été construit.</p>
+          <h3 class="text-lg font-bold text-slate-800"><%= t("admin.diagnostics.score_overview.detail_title") %></h3>
+          <p class="mt-1 text-sm text-slate-500"><%= t("admin.diagnostics.score_overview.detail_intro") %></p>
         </div>
-        <span class="hidden rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500 sm:inline-flex"><%= attribution.score_summary.size %> candidats</span>
+        <span class="hidden rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500 sm:inline-flex"><%= t("admin.diagnostics.score_overview.candidates", count: attribution.score_summary.size) %></span>
       </div>
 
       <div class="mt-5 divide-y divide-slate-100">
@@ -97,7 +91,7 @@
                 <% card[:categories].each do |category| %>
                   <div class="flex items-center justify-between gap-4 text-sm">
                     <span class="text-slate-600"><%= category[:label] %></span>
-                    <span class="font-black text-slate-800"><%= category[:max] ? "#{category[:points]} / #{category[:max]}" : "#{category[:points]} pts" %></span>
+                    <span class="font-black text-slate-800"><%= category[:max] ? "#{category[:points]} / #{category[:max]}" : t("admin.diagnostics.score_overview.points", points: category[:points]) %></span>
                   </div>
                 <% end %>
               </div>

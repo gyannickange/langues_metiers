@@ -1,17 +1,18 @@
-<% content_for :page_title, "Filière académiques" %>
+<% scope = "admin.academic_fields.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header",
-    title: "Filière académiques",
-    subtitle: "Gérer des filières académiques",
-    action_text: "Nouvelle filière académique",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_academic_field_path,
     action_icon: "plus" %>
 
 <%= render "shared/table",
   columns: [
-    { header: "Name",     cell: ->(f){ link_to f.name, admin_academic_field_path(f), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
-    { header: "Slug",     cell: ->(f){ content_tag(:span, f.slug, class: "font-mono text-[13px] text-ink-500") } },
-    { header: "Position", cell: ->(f){ content_tag(:span, f.position, class: "text-ink-500") } }
+    { header: t("#{scope}.columns.name"),     cell: ->(f){ link_to f.name, admin_academic_field_path(f), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
+    { header: t("#{scope}.columns.slug"),     cell: ->(f){ content_tag(:span, f.slug, class: "font-mono text-[13px] text-ink-500") } },
+    { header: t("#{scope}.columns.position"), cell: ->(f){ content_tag(:span, f.position, class: "text-ink-500") } }
   ],
   rows: @academic_fields,
   pagy: @pagy,

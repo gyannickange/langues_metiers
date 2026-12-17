@@ -119,4 +119,32 @@ class Admin::CareersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 3 ], @metier.reload.reverse_affirmation_indexes
     assert_equal "4", @metier.reverse_affirmation_numbers_text
   end
+
+  test "index search treats % and _ as plain characters" do
+    get admin_careers_path(q: "%")
+
+    assert_response :success
+    assert_select "td", text: @metier.title, count: 0
+  end
+
+  test "index ignores an unknown status and shows status labels in French" do
+    get admin_careers_path(status: "bogus")
+
+    assert_response :success
+    assert_select "td", text: @metier.title
+    assert_select "span", text: "Publié"
+  end
+
+  test "create redirects with the career flash" do
+    post admin_careers_path, params: { career: { title: "Nouveau #{SecureRandom.hex(3)}", status: "draft" } }
+
+    assert_redirected_to admin_careers_path
+    assert_equal I18n.t("flash.career_created"), flash[:notice]
+  end
+
+  test "the browser tab shows the page title" do
+    get admin_careers_path
+
+    assert_select "title", text: "Carrières · Insertrix"
+  end
 end

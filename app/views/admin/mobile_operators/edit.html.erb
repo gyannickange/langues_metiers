@@ -1,5 +1,11 @@
-<%# app/views/admin/mobile_operators/edit.html.erb %>
-<div class="px-6 py-6">
-  <h1 class="text-xl font-bold mb-6">Modifier l'Opérateur</h1>
-  <%= render "form", operator: @operator %>
-</div>
+<% scope = "admin.mobile_operators.edit" %>
+<% content_for :page_title, t("#{scope}.title") %>
+
+<%= render "shared/page_header",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("admin.mobile_operators.back"),
+    action_url: admin_mobile_operators_path,
+    action_icon: "arrow-left" %>
+
+<%= render "form", operator: @operator %>

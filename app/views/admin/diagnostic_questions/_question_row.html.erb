@@ -9,7 +9,7 @@
   <td class="px-4 py-3">
     <% badge_colors = { "disc" => "bg-secondary-100 text-secondary-800", "interest" => "bg-fit-explore-bg text-fit-explore", "skill" => "bg-fit-strong-bg text-fit-strong" } %>
     <span class="inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-semibold <%= badge_colors[q.kind] %>">
-      <%= q.kind %><%= " · #{q.disc_type}" if q.disc_type.present? %>
+      <%= t("admin.diagnostic_questions.kinds.#{q.kind}", default: q.kind) %><%= " · #{q.disc_type}" if q.disc_type.present? %>
     </span>
   </td>
   <% text_invalid = inline_errors&.key?(:text) %>
@@ -18,7 +18,7 @@
       data-inline-edit-param-value="text"
       data-inline-edit-kind-filter-value="<%= kind_filter %>">
     <button type="button" data-inline-edit-target="display" data-action="click->inline-edit#edit"
-            class="truncate block w-full text-left cursor-pointer bg-transparent border-0 p-0" title="Cliquer pour modifier" <%= "hidden" if text_invalid %>><%= q.text %></button>
+            class="truncate block w-full text-left cursor-pointer bg-transparent border-0 p-0" title="<%= t("admin.diagnostic_questions.row.click_to_edit") %>" <%= "hidden" if text_invalid %>><%= q.text %></button>
     <textarea data-inline-edit-target="field" rows="2"
               data-action="blur->inline-edit#save keydown.esc->inline-edit#cancel"
               class="w-full rounded-[10px] border-[1.5px] px-2 py-1 text-[15px] <%= text_invalid ? "border-destructive" : "border-secondary-200" %>"
@@ -26,7 +26,7 @@
     <p data-inline-edit-target="error" class="mt-1 text-[13px] text-destructive" <%= "hidden" unless text_invalid %>><%= text_invalid ? inline_errors[:text].first : nil %></p>
   </td>
   <td class="px-4 py-3 text-[13px] text-ink-500">
-    <%= q.disc_type || q.skill_slug || (q.options.any? ? "#{q.options.length} options" : "—") %>
+    <%= q.disc_type || q.skill_slug || (q.options.any? ? t("admin.diagnostic_questions.row.options", count: q.options.length) : "—") %>
   </td>
   <td class="px-4 py-3 text-ink-500">
     <%= q.position %>
@@ -35,7 +35,7 @@
       data-inline-edit-url-value="<%= admin_assessment_diagnostic_question_path(assessment, q) %>"
       data-inline-edit-param-value="active"
       data-inline-edit-kind-filter-value="<%= kind_filter %>">
-    <input type="checkbox" data-action="change->inline-edit#toggle"
+    <input type="checkbox" data-action="change->inline-edit#toggle" aria-label="<%= t("admin.diagnostic_questions.row.active_label") %>"
            class="h-5 w-5 cursor-pointer rounded border-secondary-200 text-secondary focus:ring-primary"
            <%= "checked" if q.active %>>
   </td>
@@ -44,9 +44,9 @@
     <button type="button" data-action="click->row-toggle#openEdit"
             data-row-toggle-display-id-param="<%= dom_id(q) %>"
             data-row-toggle-edit-id-param="<%= dom_id(q) %>_edit"
-            class="inline-flex min-h-10 cursor-pointer items-center border-0 bg-transparent text-[14px] font-semibold text-primary hover:text-primary-600">Modifier</button>
-    <%= button_to "Supprimer", admin_assessment_diagnostic_question_path(assessment, q), method: :delete,
-          data: { turbo_confirm: "Supprimer cette question ?" },
+            class="inline-flex min-h-10 cursor-pointer items-center border-0 bg-transparent text-[14px] font-semibold text-primary hover:text-primary-600"><%= t("admin.common.edit") %></button>
+    <%= button_to t("admin.common.delete"), admin_assessment_diagnostic_question_path(assessment, q), method: :delete,
+          data: { turbo_confirm: t("admin.diagnostic_questions.row.confirm_delete") },
           class: "inline-flex min-h-10 cursor-pointer items-center border-0 bg-transparent text-[14px] font-semibold text-primary-700 hover:text-primary-800" %>
     </div>
   </td>

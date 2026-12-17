@@ -1,17 +1,18 @@
-<% content_for :page_title, "Compétences" %>
+<% scope = "admin.skills.index" %>
+<% content_for :page_title, t("#{scope}.title") %>
 
 <%= render "shared/page_header", 
-    title: "Compétences",
-    subtitle: "Gérer le référentiel des compétences techniques et transversales",
-    action_text: "Nouvelle Compétence",
+    title: t("#{scope}.title"),
+    subtitle: t("#{scope}.subtitle"),
+    action_text: t("#{scope}.new"),
     action_url: new_admin_skill_path,
     action_icon: "plus" %>
 
 <%= render "shared/table",
   columns: [
-    { header: "Nom",      cell: ->(s){ link_to s.name, admin_skill_path(s), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
-    { header: "Slug",     cell: ->(s){ content_tag(:span, s.slug, class: "font-mono text-[13px] text-ink-500") } },
-    { header: "Position", cell: ->(s){ content_tag(:span, s.position, class: "text-ink-500") } }
+    { header: t("#{scope}.columns.name"),      cell: ->(s){ link_to s.name, admin_skill_path(s), class: "font-semibold text-primary hover:text-primary-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" } },
+    { header: t("#{scope}.columns.slug"),     cell: ->(s){ content_tag(:span, s.slug, class: "font-mono text-[13px] text-ink-500") } },
+    { header: t("#{scope}.columns.position"), cell: ->(s){ content_tag(:span, s.position, class: "text-ink-500") } }
   ],
   rows: @skills,
   pagy: @pagy,

@@ -4,7 +4,7 @@
       <div class="rounded-[12px] border border-primary-200 bg-primary-50 p-4 text-[14px] text-primary-800" role="alert">
         <div class="mb-1 flex items-center gap-2 font-semibold">
           <%= lucide_icon :alert_circle, class: "w-4 h-4" %>
-          <%= t("errors.messages.not_saved", count: skill.errors.count, resource: "skill") %>
+          <%= t("errors.messages.not_saved", count: skill.errors.count, resource: t("admin.skills.resource")) %>
         </div>
         <ul class="list-disc list-inside opacity-90">
           <% skill.errors.full_messages.each do |msg| %>
@@ -14,24 +14,24 @@
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: form, field: :name, type: "text", placeholder: "Ex: Communication Interculturelle" } %>
+    <%= render partial: "shared/form_field", locals: { form: form, field: :name, label: t("admin.skills.form.name"), type: "text", placeholder: t("admin.skills.form.name_placeholder") } %>
 
     <% if skill.persisted? %>
       <div class="space-y-1">
-        <span class="text-[14px] font-semibold text-secondary">Slug</span>
+        <span class="text-[14px] font-semibold text-secondary"><%= t("admin.common.slug") %></span>
         <p class="font-mono text-[14px] text-ink-700"><%= skill.slug %></p>
       </div>
     <% end %>
 
-    <%= render partial: "shared/form_field", locals: { form: form, field: :position, label: "Position (ordre d'affichage)", type: "number", min: 1 } %>
+    <%= render partial: "shared/form_field", locals: { form: form, field: :position, label: t("admin.skills.form.position"), type: "number", min: 1 } %>
 
     <%= render partial: "shared/form_field", locals: { form: form, field: :situation, label: t("admin.diagnostic_method.situation_label"), type: "text_area", rows: 2, placeholder: t("admin.diagnostic_method.situation_placeholder") } %>
 
-    <%= render partial: "shared/form_field", locals: { form: form, field: :description, type: "text_area", rows: 4, placeholder: "Décrivez la skill et son importance..." } %>
+    <%= render partial: "shared/form_field", locals: { form: form, field: :description, label: t("admin.common.description"), type: "text_area", rows: 4, placeholder: t("admin.skills.form.description_placeholder") } %>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">
-      <%= form.submit t("Save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
-      <%= link_to t("Cancel"), admin_skills_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+      <%= form.submit t("admin.common.save"), class: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[10px] bg-secondary px-5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" %>
+      <%= link_to t("admin.common.cancel"), admin_skills_path, class: "inline-flex min-h-11 items-center px-2 text-[15px] font-semibold text-ink-500 transition-colors hover:text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
     </div>
   <% end %>
 </div>
